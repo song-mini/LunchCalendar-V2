@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Nanum+Myeongjo:wght@400;700;800&family=Gaegu:wght@400;700&family=Jua&family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Nanum+Gothic+Coding:wght@400;700&family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
 <!-- 픽셀 폰트(갈무리) — 고른 사람만 쓰니 첫 화면을 막지 않게 늦게 붙인다 (글꼴 파일은 실제로 쓸 때만 받음) -->
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -104,9 +104,9 @@
 
   /* ============================================================
      팔레트 — 각자 성격이 분명하도록 배경·카드·글자 톤까지 통째로 물들인다.
-     (예전엔 전부 크림 배경에 액센트만 달라 고르는 맛이 없었다)
-     라떼 ☕ 갈색 단색조 카페 / 말차 🍵 싱그러운 초록 + 꿀 / 베리 🫐 보라 + 핑크
-     잉크 🖋️ 차갑고 선명한 파랑 + 코랄 / 로즈 🌹 분홍 + 잎사귀 초록
+     살구(기본, 따뜻한 크림) / 모노(무채색 그래파이트) / 오션(하늘색 + 코발트)
+     / 숲(이끼 초록 + 나무색) / 선셋(노을 분홍 + 보라) / 레트로(70년대 크림 + 번트 오렌지)
+     id 를 바꾸면 <head> 의 PAL_IDS · 예전 id 변환표, 설정 패널 PALETTES 도 같이 고칠 것
      다크 버전은 아래 'Dark theme' 에 팔레트마다 따로 있다.
      설정 패널 미리보기도 이 값을 그대로 읽는다 — 색은 여기만 고치면 된다.
      ============================================================ */
@@ -122,124 +122,124 @@
       var(--bg);
   }
 
-  /* === 라떼 ☕ — 캐러멜 크림 배경 · 에스프레소 · 캐러멜 === */
-  [data-palette="latte"] {
-    --bg:#e6d2ba; --surface:#f8eee1; --surface-solid:#f8eee1;
-    --surface-2:#efe0cd; --surface-3:#e5d0b7;
-    --bd:rgba(70,40,18,.14); --bd-strong:rgba(70,40,18,.28);
-    --text:#2e1c10; --text-2:#634831; --text-3:#8d725a;
-    --teal:#b8763a; --teal-2:#c98b4f; --teal-3:#f2dcc2; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
-    --coral:#6f3f22; --coral-2:#ead3bd;
-    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#cda580;
+  /* === 모노 — 그래파이트 · 흑백 · 오렌지 포인트 (애플 같은 무채색) === */
+  [data-palette="mono"] {
+    --bg:#ececee; --surface:#fbfbfd; --surface-solid:#fbfbfd;
+    --surface-2:#f2f2f5; --surface-3:#e5e5ea;
+    --bd:rgba(0,0,0,.10); --bd-strong:rgba(0,0,0,.20);
+    --text:#1d1d1f; --text-2:#515154; --text-3:#86868b;
+    --teal:#6e6e73; --teal-2:#8e8e93; --teal-3:#e8e8ed; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
+    --coral:#1d1d1f; --coral-2:#e6e6eb;
+    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#c7c7cc;
     --secondary: var(--teal);
-    --highlight:#d99a45; --highlight-soft:#f3ddbb;
-    --hol-bg:#eed5bf; --hol-bd:#d1a682; --hol-t:#6a3a1c;
-    --off-bg:#f0e0bf; --off-bd:#d4b577; --off-t:#6b4b14;
-    --wk-bg:#eadac4; --wk-bd:#d6bfa2;
-    --today-bg:#f6e0c4;
-    --sun:#9a4f25; --sat:#a87339;
+    --highlight:#ff9f0a; --highlight-soft:#ffefd6;
+    --hol-bg:#f6e8e7; --hol-bd:#e3c3c0; --hol-t:#b3261e;
+    --off-bg:#f5efe1; --off-bd:#ddcfa9; --off-t:#7a5c12;
+    --wk-bg:#efeff2; --wk-bd:#dedee3;
+    --today-bg:#e9e9ee;
+    --sun:#c4332b; --sat:#6e6e73;
   }
 
-  /* === 말차 🍵 — 연두 배경 · 진한 녹차 · 꿀 === */
-  [data-palette="matcha"] {
-    --bg:#d4e7c4; --surface:#f1f8e8; --surface-solid:#f1f8e8;
-    --surface-2:#e2efd3; --surface-3:#d2e4bf;
-    --bd:rgba(20,50,15,.13); --bd-strong:rgba(20,50,15,.26);
-    --text:#142a10; --text-2:#3d5732; --text-3:#66815a;
-    --teal:#b6720e; --teal-2:#c98822; --teal-3:#f6e2bf; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
-    --coral:#2c7a30; --coral-2:#cfe8c3;
-    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#98cb85;
+  /* === 오션 — 맑은 하늘색 · 코발트 · 청록 === */
+  [data-palette="ocean"] {
+    --bg:#e4eef7; --surface:#f8fbfe; --surface-solid:#f8fbfe;
+    --surface-2:#edf3f9; --surface-3:#dde8f2;
+    --bd:rgba(10,40,80,.11); --bd-strong:rgba(10,40,80,.22);
+    --text:#0b1f33; --text-2:#3c5670; --text-3:#7189a1;
+    --teal:#0e9f9a; --teal-2:#2bb3ae; --teal-3:#d4f0ee; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
+    --coral:#0a6cd6; --coral-2:#dbeafb;
+    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#a9caf0;
     --secondary: var(--teal);
-    --highlight:#bf9f1e; --highlight-soft:#ece3ae;
-    --hol-bg:#d7ebca; --hol-bd:#9cc885; --hol-t:#255c1c;
-    --off-bg:#efe7c0; --off-bd:#d1be6e; --off-t:#5f4f0e;
-    --wk-bg:#dae8c9; --wk-bd:#bed3a4;
-    --today-bg:#f5e2c2;
-    --sun:#b8600f; --sat:#2c7a30;
+    --highlight:#f2a93b; --highlight-soft:#fbecd2;
+    --hol-bg:#fde8e6; --hol-bd:#f2bcb6; --hol-t:#b4362a;
+    --off-bg:#fbf0d8; --off-bd:#e8cf93; --off-t:#8a6316;
+    --wk-bg:#e8f0f8; --wk-bd:#d3e0ee;
+    --today-bg:#dcf2f1;
+    --sun:#d4453a; --sat:#0a6cd6;
   }
 
-  /* === 베리 🫐 — 라벤더 배경 · 블루베리 보라 · 라즈베리 === */
-  [data-palette="berry"] {
-    --bg:#e5d8f5; --surface:#faf5ff; --surface-solid:#faf5ff;
-    --surface-2:#efe5fb; --surface-3:#e2d2f4;
-    --bd:rgba(50,20,80,.12); --bd-strong:rgba(50,20,80,.24);
-    --text:#26143d; --text-2:#574475; --text-3:#7f6d99;
-    --teal:#d63a80; --teal-2:#e25a97; --teal-3:#fad8e8; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
-    --coral:#7230bc; --coral-2:#e7d7fa;
-    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#c5a2ec;
+  /* === 숲 — 이끼 초록 · 짙은 녹색 · 나무색 === */
+  [data-palette="forest"] {
+    --bg:#e3e8dc; --surface:#f8faf5; --surface-solid:#f8faf5;
+    --surface-2:#eef2e8; --surface-3:#dfe6d5;
+    --bd:rgba(25,45,20,.12); --bd-strong:rgba(25,45,20,.24);
+    --text:#16241a; --text-2:#46594a; --text-3:#7b8d7d;
+    --teal:#a86b2d; --teal-2:#bd8243; --teal-3:#f1e2cf; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
+    --coral:#2e6b3f; --coral-2:#dbe9dc;
+    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#a9c8ae;
     --secondary: var(--teal);
-    --highlight:#ec9234; --highlight-soft:#fbe2c6;
-    --hol-bg:#efdaf8; --hol-bd:#cfa4ea; --hol-t:#64249a;
-    --off-bg:#f9e7d2; --off-bd:#e2bd86; --off-t:#784d16;
-    --wk-bg:#e9ddf6; --wk-bd:#cfbde7;
-    --today-bg:#fadbe9;
-    --sun:#d63a80; --sat:#7230bc;
+    --highlight:#d9a23a; --highlight-soft:#f5e6c4;
+    --hol-bg:#f4e1d8; --hol-bd:#ddb7a4; --hol-t:#9a4527;
+    --off-bg:#f3ead0; --off-bd:#dcc98f; --off-t:#6f5614;
+    --wk-bg:#e9eee2; --wk-bd:#d5ddc9;
+    --today-bg:#dceadb;
+    --sun:#b5502e; --sat:#2e6b3f;
   }
 
-  /* === 잉크 🖋️ — 하늘색 종이 · 잉크 블루 · 코랄 === */
-  [data-palette="ink"] {
-    --bg:#d8e3f5; --surface:#f4f8ff; --surface-solid:#f4f8ff;
-    --surface-2:#e5ecfa; --surface-3:#d4dff2;
-    --bd:rgba(10,30,70,.12); --bd-strong:rgba(10,30,70,.24);
-    --text:#0d1a35; --text-2:#3a4c6f; --text-3:#677a9d;
-    --teal:#dc5524; --teal-2:#e8713f; --teal-3:#fcdccf; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
-    --coral:#1c4cd4; --coral-2:#d6e2fc;
-    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#a5bdf1;
+  /* === 선셋 — 노을빛 분홍 · 핫핑크 · 보라 === */
+  [data-palette="sunset"] {
+    --bg:#fbe3dc; --surface:#fffaf7; --surface-solid:#fffaf7;
+    --surface-2:#fdeee8; --surface-3:#f8ddd3;
+    --bd:rgba(80,20,40,.11); --bd-strong:rgba(80,20,40,.22);
+    --text:#2a0f1c; --text-2:#6b3a4c; --text-3:#a0717f;
+    --teal:#7a5af0; --teal-2:#8f74f3; --teal-3:#e9e3fd; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
+    --coral:#ea3f6e; --coral-2:#fde0e7;
+    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#f5aabd;
     --secondary: var(--teal);
-    --highlight:#efa923; --highlight-soft:#fbe9c2;
-    --hol-bg:#dae5fb; --hol-bd:#a4baed; --hol-t:#1942ae;
-    --off-bg:#faedcb; --off-bd:#e0c277; --off-t:#6b500e;
-    --wk-bg:#dde6f5; --wk-bd:#c0cde5;
-    --today-bg:#fcdfd2;
-    --sun:#1c4cd4; --sat:#dc5524;
+    --highlight:#ff9f1c; --highlight-soft:#ffe8c7;
+    --hol-bg:#fde0e0; --hol-bd:#f3b3b3; --hol-t:#b52a3a;
+    --off-bg:#fff0d4; --off-bd:#f1cf8a; --off-t:#8a5a0c;
+    --wk-bg:#fbe9e3; --wk-bd:#f0d4ca;
+    --today-bg:#ece6fe;
+    --sun:#ea3f6e; --sat:#7a5af0;
   }
 
-  /* === 로즈 🌹 — 분홍 배경 · 장미 · 잎사귀 초록 === */
-  [data-palette="rose"] {
-    --bg:#f8dbe5; --surface:#fff5f8; --surface-solid:#fff5f8;
-    --surface-2:#fbe7ee; --surface-3:#f4d5df;
-    --bd:rgba(80,15,35,.11); --bd-strong:rgba(80,15,35,.23);
-    --text:#3a111f; --text-2:#6e3d4d; --text-3:#9a6a7a;
-    --teal:#468f41; --teal-2:#5aa555; --teal-3:#dbeed6; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
-    --coral:#d22f66; --coral-2:#fcd6e3;
-    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#efa5bd;
+  /* === 레트로 — 70년대 크림 · 번트 오렌지 · 머스터드 · 청록 === */
+  [data-palette="retro"] {
+    --bg:#efe2c6; --surface:#fbf5e8; --surface-solid:#fbf5e8;
+    --surface-2:#f5ead3; --surface-3:#eadbbb;
+    --bd:rgba(70,45,15,.14); --bd-strong:rgba(70,45,15,.28);
+    --text:#2f2114; --text-2:#634b33; --text-3:#92795c;
+    --teal:#2f7d6d; --teal-2:#3f9483; --teal-3:#d3e9e2; --teal-glow: color-mix(in oklch, var(--teal) 22%, transparent);
+    --coral:#c4501b; --coral-2:#f5dccb;
+    --accent: var(--coral); --accent-soft: var(--coral-2); --accent-bd:#e2aa86;
     --secondary: var(--teal);
-    --highlight:#ee8e3c; --highlight-soft:#fce1cc;
-    --hol-bg:#fcd8e4; --hol-bd:#eca2b9; --hol-t:#a8224d;
-    --off-bg:#fae6d0; --off-bd:#e5bf86; --off-t:#7a5018;
-    --wk-bg:#f6dfe6; --wk-bd:#e7c5cf;
-    --today-bg:#dff0da;
-    --sun:#d22f66; --sat:#468f41;
+    --highlight:#e0a21b; --highlight-soft:#f6e2b0;
+    --hol-bg:#f4d9c9; --hol-bd:#e0ae92; --hol-t:#9c3d12;
+    --off-bg:#f4e3b5; --off-bd:#dcc07a; --off-t:#6b4f0c;
+    --wk-bg:#f0e3c8; --wk-bd:#e0cfa9;
+    --today-bg:#dcebe2;
+    --sun:#c4501b; --sat:#2f7d6d;
   }
 
   /* === 폰트 (설정에서 선택) — 6가지, 고르면 화면 전체 글자가 바뀐다 (제목·날짜·후보 이름·버튼까지).
-         기본(Pretendard·Geist, 깔끔) / 명조(나눔명조, 책처럼) / 손글씨(개구, 다정)
-         / 동글(주아, 귀엽게) / 포스터(검은고딕 + 도현, 굵고 힘있게) / 픽셀(갈무리, 8비트 게임).
+         기본(Pretendard·Geist) / 명조(고운바탕) / 펜글씨(나눔손글씨 펜) / 포스터(검은고딕 + 도현)
+         / 타자기(나눔고딕코딩) / 픽셀(갈무리).
          --ff 본문 · --ff-display 제목·요일 · --ff-numeric 날짜 숫자 · --ff-mono 작은 라벨.
          id 를 바꾸면 <head> 의 FONT_IDS · 예전 id 변환표, 설정 패널 FONTS 도 같이 고칠 것 === */
   [data-font="serif"] {
-    --ff: 'Nanum Myeongjo', 'Pretendard Variable', serif;
-    --ff-display: 'Nanum Myeongjo', 'Pretendard Variable', serif;
-    --ff-numeric: 'Nanum Myeongjo', 'Pretendard Variable', serif;
-    --ff-mono: 'Nanum Myeongjo', serif;
+    --ff: 'Gowun Batang', 'Pretendard Variable', serif;
+    --ff-display: 'Gowun Batang', 'Pretendard Variable', serif;
+    --ff-numeric: 'Gowun Batang', 'Pretendard Variable', serif;
+    --ff-mono: 'Gowun Batang', serif;
   }
-  [data-font="hand"] {
-    --ff: 'Gaegu', 'Pretendard Variable', cursive;
-    --ff-display: 'Gaegu', 'Pretendard Variable', cursive;
-    --ff-numeric: 'Gaegu', 'Pretendard Variable', cursive;
-    --ff-mono: 'Gaegu', cursive;
-  }
-  [data-font="round"] {
-    --ff: 'Jua', 'Pretendard Variable', sans-serif;
-    --ff-display: 'Jua', 'Pretendard Variable', sans-serif;
-    --ff-numeric: 'Jua', 'Pretendard Variable', sans-serif;
-    --ff-mono: 'Jua', sans-serif;
+  [data-font="pen"] {
+    --ff: 'Nanum Pen Script', 'Pretendard Variable', cursive;
+    --ff-display: 'Nanum Pen Script', 'Pretendard Variable', cursive;
+    --ff-numeric: 'Nanum Pen Script', 'Pretendard Variable', cursive;
+    --ff-mono: 'Nanum Pen Script', cursive;
   }
   [data-font="poster"] {
     --ff: 'Do Hyeon', 'Pretendard Variable', sans-serif;
     --ff-display: 'Black Han Sans', 'Do Hyeon', 'Pretendard Variable', sans-serif;
     --ff-numeric: 'Black Han Sans', 'Pretendard Variable', sans-serif;
     --ff-mono: 'Do Hyeon', sans-serif;
+  }
+  [data-font="mono"] {
+    --ff: 'Nanum Gothic Coding', 'Pretendard Variable', monospace;
+    --ff-display: 'Nanum Gothic Coding', 'Pretendard Variable', monospace;
+    --ff-numeric: 'Nanum Gothic Coding', monospace;
+    --ff-mono: 'Nanum Gothic Coding', monospace;
   }
   [data-font="pixel"] {
     --ff: 'Galmuri11', 'Pretendard Variable', monospace;
@@ -248,11 +248,11 @@
     --ff-mono: 'GalmuriMono11', 'Galmuri11', monospace;
   }
   /* 굵기가 하나뿐인 폰트에 600 을 요청해도 가짜 볼드로 뭉개지지 않게 */
-  [data-font="round"], [data-font="poster"] { font-synthesis: none; }
+  [data-font="pen"], [data-font="poster"] { font-synthesis: none; }
   /* 검은고딕은 작은 요일 글자에선 뭉개진다 — 요일은 도현으로 */
   [data-font="poster"] :is(.dow, .bd-wl, .ds-dow) { font-family: 'Do Hyeon', sans-serif; }
-  /* 개구는 같은 크기에서 글자가 작게 그려져서 살짝 키운다 (아이콘은 그대로) */
-  [data-font="hand"] body { font-size-adjust: 0.43; }
+  /* 펜글씨는 같은 크기에서 글자가 작게 그려져서 키운다 (아이콘은 그대로) */
+  [data-font="pen"] body { font-size-adjust: 0.5; }
   .ti { font-size-adjust: none; }
 
   /* === 아이콘 — Tabler Icons(MIT) 중 쓰는 것만 SVG 마스크로 내장 (예전엔 CDN 웹폰트).
@@ -275,6 +275,8 @@
   .ti-check{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
   .ti-chevron-left{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E"); }
   .ti-chevron-right{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E"); }
+  .ti-chart-bar{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M4 20h14'/%3E%3C/svg%3E"); }
+  .ti-clock{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 7v5l3 3'/%3E%3C/svg%3E"); }
   .ti-circle-dot{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E"); }
   .ti-clipboard-list{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12l.01 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3Cpath d='M9 16l.01 0'/%3E%3Cpath d='M13 16l2 0'/%3E%3C/svg%3E"); }
   .ti-cloud{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'/%3E%3C/svg%3E"); }
@@ -295,8 +297,8 @@
   .ti-x{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6l-12 12'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E"); }
 
   /* ============================================================
-     Dark theme — 팔레트마다 배경·카드까지 물든 6가지 밤 (살구=숯, 라떼=에스프레소,
-     말차=숲, 베리=자두, 잉크=남색, 로즈=와인). 아래 공통 블록은 그림자·하이라이트 등
+     Dark theme — 팔레트마다 배경·카드까지 물든 6가지 밤 (살구=숯, 모노=검정,
+     오션=남색, 숲=짙은 초록, 선셋=자두, 레트로=고동). 아래 공통 블록은 그림자·하이라이트 등
      색 외의 값, 그 다음이 팔레트별 색. .pc-preview 셀렉터는 설정 패널 미리보기용
      (다크 모드에선 미리보기도 다크 색으로 보인다).
      ============================================================ */
@@ -337,89 +339,89 @@
     --sun:#ef875e; --sat:#86a8ec;
   }
 
-  /* === 라떼 (다크) — 에스프레소 갈색 · 우유 거품 · 캐러멜 === */
-  [data-theme="dark"][data-palette="latte"],
-  [data-theme="dark"] .pc-preview[data-palette="latte"] {
-    --bg:#1e1209; --surface:#2a1a0e; --surface-solid:#2a1a0e;
-    --surface-2:#372416; --surface-3:#452f1e;
-    --bd:rgba(255,220,180,.11); --bd-strong:rgba(255,220,180,.21);
-    --text:#f6e8d6; --text-2:#c8ad90; --text-3:#93795f;
-    --teal:#e6a25c; --teal-3:rgba(230,162,92,.17);
-    --coral:#ecc59a; --coral-2:rgba(236,197,154,.16); --accent-bd:rgba(236,197,154,.44);
-    --highlight:#f2b860; --highlight-soft:rgba(242,184,96,.15);
-    --hol-bg:rgba(236,160,110,.13); --hol-bd:rgba(236,160,110,.36); --hol-t:#f2b48a;
-    --off-bg:rgba(242,184,96,.11); --off-bd:rgba(242,184,96,.32); --off-t:#f1c57c;
-    --wk-bg:rgba(255,220,180,.05); --wk-bd:rgba(255,220,180,.15);
-    --today-bg:rgba(230,162,92,.17);
-    --sun:#eba57c; --sat:#d8b38a;
+  /* === 모노 (다크) === */
+  [data-theme="dark"][data-palette="mono"],
+  [data-theme="dark"] .pc-preview[data-palette="mono"] {
+    --bg:#000000; --surface:#1c1c1e; --surface-solid:#1c1c1e;
+    --surface-2:#2c2c2e; --surface-3:#3a3a3c;
+    --bd:rgba(255,255,255,.10); --bd-strong:rgba(255,255,255,.20);
+    --text:#f5f5f7; --text-2:#aeaeb2; --text-3:#8e8e93;
+    --teal:#98989d; --teal-3:rgba(255,255,255,.08);
+    --coral:#f5f5f7; --coral-2:rgba(255,255,255,.12); --accent-bd:rgba(255,255,255,.35);
+    --highlight:#ffd60a; --highlight-soft:rgba(255,214,10,.14);
+    --hol-bg:rgba(255,69,58,.12); --hol-bd:rgba(255,69,58,.35); --hol-t:#ff6961;
+    --off-bg:rgba(255,214,10,.10); --off-bd:rgba(255,214,10,.30); --off-t:#ffd60a;
+    --wk-bg:rgba(255,255,255,.04); --wk-bd:rgba(255,255,255,.12);
+    --today-bg:rgba(255,255,255,.08);
+    --sun:#ff6961; --sat:#98989d;
   }
 
-  /* === 말차 (다크) — 깊은 숲 초록 · 말차 · 꿀 === */
-  [data-theme="dark"][data-palette="matcha"],
-  [data-theme="dark"] .pc-preview[data-palette="matcha"] {
-    --bg:#0b190f; --surface:#122517; --surface-solid:#122517;
-    --surface-2:#19321f; --surface-3:#223f28;
-    --bd:rgba(200,255,190,.10); --bd-strong:rgba(200,255,190,.19);
-    --text:#e4f4de; --text-2:#a7c49f; --text-3:#6f8c68;
-    --teal:#f2b347; --teal-3:rgba(242,179,71,.15);
-    --coral:#86d46e; --coral-2:rgba(134,212,110,.16); --accent-bd:rgba(134,212,110,.42);
-    --highlight:#d9c856; --highlight-soft:rgba(217,200,86,.14);
-    --hol-bg:rgba(134,212,110,.12); --hol-bd:rgba(134,212,110,.34); --hol-t:#9fe187;
-    --off-bg:rgba(217,200,86,.10); --off-bd:rgba(217,200,86,.30); --off-t:#e0d279;
-    --wk-bg:rgba(200,255,190,.045); --wk-bd:rgba(200,255,190,.13);
-    --today-bg:rgba(242,179,71,.14);
-    --sun:#f2b347; --sat:#86d46e;
+  /* === 오션 (다크) === */
+  [data-theme="dark"][data-palette="ocean"],
+  [data-theme="dark"] .pc-preview[data-palette="ocean"] {
+    --bg:#06111e; --surface:#0c1a2b; --surface-solid:#0c1a2b;
+    --surface-2:#13243a; --surface-3:#1b2f49;
+    --bd:rgba(170,210,255,.10); --bd-strong:rgba(170,210,255,.20);
+    --text:#e6f0fa; --text-2:#9fb6cf; --text-3:#6d859f;
+    --teal:#35c9c1; --teal-3:rgba(53,201,193,.14);
+    --coral:#4ea1ff; --coral-2:rgba(78,161,255,.16); --accent-bd:rgba(78,161,255,.42);
+    --highlight:#ffc15e; --highlight-soft:rgba(255,193,94,.14);
+    --hol-bg:rgba(255,107,94,.12); --hol-bd:rgba(255,107,94,.34); --hol-t:#ff8a7e;
+    --off-bg:rgba(255,193,94,.10); --off-bd:rgba(255,193,94,.30); --off-t:#ffcf80;
+    --wk-bg:rgba(170,210,255,.05); --wk-bd:rgba(170,210,255,.14);
+    --today-bg:rgba(53,201,193,.13);
+    --sun:#ff7b6e; --sat:#4ea1ff;
   }
 
-  /* === 베리 (다크) — 자두빛 밤 · 블루베리 · 라즈베리 === */
-  [data-theme="dark"][data-palette="berry"],
-  [data-theme="dark"] .pc-preview[data-palette="berry"] {
-    --bg:#140b22; --surface:#1f132f; --surface-solid:#1f132f;
-    --surface-2:#2a1b3e; --surface-3:#35244c;
-    --bd:rgba(230,210,255,.10); --bd-strong:rgba(230,210,255,.20);
-    --text:#f2e9fe; --text-2:#bba8d6; --text-3:#86739f;
-    --teal:#ff78b4; --teal-3:rgba(255,120,180,.15);
-    --coral:#c29aff; --coral-2:rgba(194,154,255,.17); --accent-bd:rgba(194,154,255,.44);
-    --highlight:#ffb25a; --highlight-soft:rgba(255,178,90,.14);
-    --hol-bg:rgba(194,154,255,.13); --hol-bd:rgba(194,154,255,.36); --hol-t:#d4b5ff;
-    --off-bg:rgba(255,178,90,.10); --off-bd:rgba(255,178,90,.30); --off-t:#ffc683;
-    --wk-bg:rgba(230,210,255,.05); --wk-bd:rgba(230,210,255,.14);
-    --today-bg:rgba(255,120,180,.14);
-    --sun:#ff78b4; --sat:#c29aff;
+  /* === 숲 (다크) === */
+  [data-theme="dark"][data-palette="forest"],
+  [data-theme="dark"] .pc-preview[data-palette="forest"] {
+    --bg:#0a120c; --surface:#111c14; --surface-solid:#111c14;
+    --surface-2:#18271c; --surface-3:#213326;
+    --bd:rgba(200,230,190,.10); --bd-strong:rgba(200,230,190,.19);
+    --text:#e8f0e5; --text-2:#a7b9a6; --text-3:#748673;
+    --teal:#d49a5a; --teal-3:rgba(212,154,90,.14);
+    --coral:#6cc287; --coral-2:rgba(108,194,135,.15); --accent-bd:rgba(108,194,135,.42);
+    --highlight:#e8b64e; --highlight-soft:rgba(232,182,78,.14);
+    --hol-bg:rgba(230,120,80,.12); --hol-bd:rgba(230,120,80,.32); --hol-t:#f09a78;
+    --off-bg:rgba(232,182,78,.10); --off-bd:rgba(232,182,78,.30); --off-t:#ebc271;
+    --wk-bg:rgba(200,230,190,.05); --wk-bd:rgba(200,230,190,.13);
+    --today-bg:rgba(108,194,135,.13);
+    --sun:#f09a78; --sat:#6cc287;
   }
 
-  /* === 잉크 (다크) — 한밤의 남색 · 밝은 파랑 · 코랄 === */
-  [data-theme="dark"][data-palette="ink"],
-  [data-theme="dark"] .pc-preview[data-palette="ink"] {
-    --bg:#07101f; --surface:#0e1b31; --surface-solid:#0e1b31;
-    --surface-2:#162742; --surface-3:#1f3254;
-    --bd:rgba(190,215,255,.10); --bd-strong:rgba(190,215,255,.20);
-    --text:#e6eeff; --text-2:#a5b5d4; --text-3:#6e7f9f;
-    --teal:#ff9464; --teal-3:rgba(255,148,100,.15);
-    --coral:#77a5ff; --coral-2:rgba(119,165,255,.17); --accent-bd:rgba(119,165,255,.44);
-    --highlight:#ffc84c; --highlight-soft:rgba(255,200,76,.14);
-    --hol-bg:rgba(119,165,255,.13); --hol-bd:rgba(119,165,255,.36); --hol-t:#9dbdff;
-    --off-bg:rgba(255,200,76,.10); --off-bd:rgba(255,200,76,.30); --off-t:#ffd475;
-    --wk-bg:rgba(190,215,255,.05); --wk-bd:rgba(190,215,255,.14);
-    --today-bg:rgba(255,148,100,.14);
-    --sun:#77a5ff; --sat:#ff9464;
-  }
-
-  /* === 로즈 (다크) — 와인빛 밤 · 장미 · 잎사귀 === */
-  [data-theme="dark"][data-palette="rose"],
-  [data-theme="dark"] .pc-preview[data-palette="rose"] {
-    --bg:#1c0a13; --surface:#29101d; --surface-solid:#29101d;
-    --surface-2:#37192a; --surface-3:#452336;
+  /* === 선셋 (다크) === */
+  [data-theme="dark"][data-palette="sunset"],
+  [data-theme="dark"] .pc-preview[data-palette="sunset"] {
+    --bg:#170a14; --surface:#22101d; --surface-solid:#22101d;
+    --surface-2:#2e1628; --surface-3:#3b1e34;
     --bd:rgba(255,200,220,.10); --bd-strong:rgba(255,200,220,.20);
-    --text:#fce8ef; --text-2:#d3a6b7; --text-3:#9c7183;
-    --teal:#8fd486; --teal-3:rgba(143,212,134,.14);
-    --coral:#ff79a2; --coral-2:rgba(255,121,162,.17); --accent-bd:rgba(255,121,162,.44);
-    --highlight:#ffaa69; --highlight-soft:rgba(255,170,105,.14);
-    --hol-bg:rgba(255,121,162,.13); --hol-bd:rgba(255,121,162,.36); --hol-t:#ff9cbb;
-    --off-bg:rgba(255,170,105,.10); --off-bd:rgba(255,170,105,.30); --off-t:#ffbc89;
+    --text:#fdeaf1; --text-2:#d4a6b8; --text-3:#9b7182;
+    --teal:#a48bff; --teal-3:rgba(164,139,255,.15);
+    --coral:#ff5f8a; --coral-2:rgba(255,95,138,.17); --accent-bd:rgba(255,95,138,.44);
+    --highlight:#ffb44d; --highlight-soft:rgba(255,180,77,.14);
+    --hol-bg:rgba(255,95,138,.13); --hol-bd:rgba(255,95,138,.36); --hol-t:#ff8eab;
+    --off-bg:rgba(255,180,77,.10); --off-bd:rgba(255,180,77,.30); --off-t:#ffc677;
     --wk-bg:rgba(255,200,220,.05); --wk-bd:rgba(255,200,220,.14);
-    --today-bg:rgba(143,212,134,.13);
-    --sun:#ff79a2; --sat:#8fd486;
+    --today-bg:rgba(164,139,255,.14);
+    --sun:#ff5f8a; --sat:#a48bff;
+  }
+
+  /* === 레트로 (다크) === */
+  [data-theme="dark"][data-palette="retro"],
+  [data-theme="dark"] .pc-preview[data-palette="retro"] {
+    --bg:#17110a; --surface:#221a10; --surface-solid:#221a10;
+    --surface-2:#2d2317; --surface-3:#3a2d1e;
+    --bd:rgba(255,230,190,.10); --bd-strong:rgba(255,230,190,.19);
+    --text:#f5ead6; --text-2:#c9b393; --text-3:#927c60;
+    --teal:#5cc0a8; --teal-3:rgba(92,192,168,.14);
+    --coral:#ee7a3e; --coral-2:rgba(238,122,62,.16); --accent-bd:rgba(238,122,62,.42);
+    --highlight:#f0bb3c; --highlight-soft:rgba(240,187,60,.14);
+    --hol-bg:rgba(238,122,62,.12); --hol-bd:rgba(238,122,62,.34); --hol-t:#f59a68;
+    --off-bg:rgba(240,187,60,.10); --off-bd:rgba(240,187,60,.30); --off-t:#f2c860;
+    --wk-bg:rgba(255,230,190,.05); --wk-bd:rgba(255,230,190,.13);
+    --today-bg:rgba(92,192,168,.13);
+    --sun:#f59a68; --sat:#5cc0a8;
   }
 
   html, body { height: 100%; }
@@ -751,6 +753,9 @@
     gap: 8px; margin-bottom: 12px;
   }
   .today-card .ti-head .ti-titles { min-width: 0; }
+  .today-card .ti-sub { margin-top: 4px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .today-leader.fixed { border-color: color-mix(in oklch, var(--accent) 40%, transparent); background: color-mix(in oklch, var(--accent-soft) 55%, var(--surface-2)); }
+  .today-leader .ptags { margin-top: 6px; }
   .today-card h2 {
     display: flex; align-items: center; gap: 8px;
     font-family: var(--ff-display);
@@ -1520,7 +1525,6 @@
   .cell:hover .add-hint, .cell:focus-visible .add-hint { opacity: 1; transform: none; }
   .add-hint i{ font-size: 14px; }
 
-  .notice{ margin-top: 16px; text-align:center; font-size: 12px; color: var(--text-3); padding: 8px 12px; }
 
   /* === modal === */
   @keyframes backdrop-in {
@@ -1638,6 +1642,24 @@
     transition: all var(--dur-fast) var(--ease-out);
   }
   .edel:hover{ background: var(--hol-bg); color: var(--hol-t); }
+  .emap{
+    width: 26px; height: 26px; border-radius: var(--r-sm); color: var(--text-3);
+    display:flex; align-items:center; justify-content:center; text-decoration: none;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .emap:hover{ background: var(--surface-3); color: var(--accent); }
+  .evote[disabled]{ cursor: default; opacity: .6; }
+  .evote[disabled]:hover{ border-color: var(--bd); }
+  .evote[disabled]:hover i{ transform: none; }
+  .ptags{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ptag{
+    padding: 1px 7px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; line-height: 1.6;
+    color: var(--text-2); background: var(--surface-3); font-variant-numeric: tabular-nums;
+  }
+  .fixed-tag{
+    margin-left: 6px; padding: 1px 7px; border-radius: 9999px; vertical-align: 1px;
+    font-size: 10.5px; font-weight: 700; color: var(--surface-solid); background: var(--accent);
+  }
 
   .empty-state{ text-align:center; padding: 22px 0 14px; color: var(--text-3); font-size: 13px; }
   .empty-state i{ display:block; margin: 0 auto 8px; font-size: 26px; opacity: .35; }
@@ -1863,6 +1885,70 @@
   .twk-btn-wide:hover{ opacity: .88; }
   .twk-btn-wide:active{ transform: scale(.98); }
   .twk-hint{ font-size: 11px; color: var(--text-3); line-height: 1.55; }
+  .twk-row{
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; color: var(--text-2); margin-bottom: 8px;
+  }
+  .twk-row > span{ display: inline-flex; align-items: center; gap: 6px; }
+  .twk-row .ti{ font-size: 14px; color: var(--text-3); }
+  .twk-select{
+    height: 30px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--bd);
+    background: var(--surface-solid); color: var(--text); font-size: 12.5px; cursor: pointer;
+  }
+  .twk-btn-line{
+    width: 100%; height: 36px; padding: 0 12px; border-radius: var(--r-sm);
+    border: 1px solid var(--bd); background: var(--surface-2); color: var(--text);
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .twk-btn-line:hover{ border-color: var(--bd-strong); }
+  .twk-btn-line .ti{ font-size: 14px; color: var(--text-3); }
+  .twk-btn-line span{ margin-left: auto; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  /* 통계 */
+  .modal-stats{ width: min(520px, 100%); }
+  .st-segs{ display: inline-flex; gap: 2px; padding: 3px; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--bd); margin-bottom: 14px; }
+  .st-seg{ border: 0; background: transparent; padding: 5px 14px; border-radius: 9999px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+  .st-seg.on{ background: var(--surface-solid); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .st-tiles{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .st-tile{ padding: 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--bd); }
+  .st-tile b{ display: block; font-family: var(--ff-numeric); font-size: 22px; font-weight: 600; letter-spacing: -.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .st-tile span{ font-size: 11.5px; color: var(--text-3); }
+  .st-h{ font-size: 12px; font-weight: 600; color: var(--text-2); margin: 4px 0 8px; }
+  .st-bars{ list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+  .st-bars li{ display: grid; grid-template-columns: 16px minmax(0, 9em) 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+  .st-rk{ color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  .st-nm{ color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-bar{ height: 8px; border-radius: 9999px; background: var(--surface-3); overflow: hidden; }
+  .st-bar span{ display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: 0 50%; animation: st-grow .5s var(--ease-out) both; }
+  .st-bars li:first-child .st-bar span{ background: var(--accent); }
+  .st-bars li:not(:first-child) .st-bar span{ background: color-mix(in oklch, var(--accent) 55%, var(--surface-3)); }
+  @keyframes st-grow{ from { transform: scaleX(0); } }
+  .st-n{ color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  .st-empty{ padding: 14px 0 18px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+
+  /* 식당 관리 */
+  .modal-places{ width: min(560px, 100%); }
+  .pm-warn{ margin-bottom: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--off-bg); color: var(--off-t); }
+  .pm-search{ margin-bottom: 10px; }
+  .pm-list{ max-height: min(56vh, 460px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+  .pm-row{
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--bd);
+  }
+  .pm-row.hidden-place .pm-name span{ color: var(--text-3); text-decoration: line-through; }
+  .pm-name{ display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+  .pm-name span{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm-ctrls{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pm-price{ display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--surface-3); }
+  .pm-price button{ border: 0; background: transparent; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 9999px; font-size: 11.5px; color: var(--text-3); cursor: pointer; }
+  .pm-price button.on{ background: var(--surface-solid); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .pm-walk{ height: 28px; padding: 0 6px; border-radius: 9999px; border: 1px solid var(--bd); background: var(--surface-solid); color: var(--text-2); font-size: 11.5px; }
+  .pm-hide{ display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--text-3); font-size: 11.5px; cursor: pointer; padding: 0 2px; }
+  .pm-hide.on{ color: var(--accent); }
+  .pm-hide.on .twk-switch{ background: var(--accent); }
+  .pm-hide.on .twk-switch::after{ transform: translateX(12px); }
 
   /* ============================================================
      기록 모달 — 후보 목록(순위 · 수정/삭제 · 투표) + 하단 입력폼
@@ -2213,20 +2299,6 @@
     100% { opacity: 0; transform: translate(var(--bx,0), var(--by,-20px)) scale(.4); }
   }
 
-  /* === tip rotator === */
-  .tip-rotator{
-    display: inline-block; min-height: 16px;
-    color: var(--text-3);
-  }
-  .tip-rotator .tip{
-    display: inline-block;
-    animation: tip-cycle .4s var(--ease);
-  }
-  @keyframes tip-cycle {
-    from { opacity: 0; transform: translateY(4px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
   /* === RESPONSIVE === */
   @media (max-width: 960px){
     .stage { padding: 20px 14px 72px; }
@@ -2343,7 +2415,6 @@
       content: ''; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
       border-radius: 9999px; background: var(--bd-strong);
     }
-    .notice { font-size: 11px; }
 
     .dinner-banner { padding: 10px 12px; gap: 9px; }
     .db-emoji { font-size: 20px; }
@@ -2385,7 +2456,6 @@
       mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
     }
     .cell.empty { min-height: 0; }
-    .notice { margin-top: 8px; padding: 0 12px; flex-shrink: 0; }
     .tabs-wrap { margin-bottom: 12px; flex-shrink: 0; }
     .dinner-banner { margin-bottom: 12px; flex-shrink: 0; }
   }
@@ -2520,18 +2590,20 @@
     var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var theme = saved || (prefersDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', theme);
-    // 팔레트 id 를 화면 이름에 맞춰 바꿨다 (살구 apricot · 라떼 latte · 말차 matcha · 베리 berry ·
-    // 잉크 ink · 로즈 rose) — 예전 저장값은 새 id 로 옮기고, 모르는 값이면 기본으로
-    var PAL_IDS = ['apricot', 'latte', 'matcha', 'berry', 'ink', 'rose'];
+    // 팔레트 — 살구 apricot · 모노 mono · 오션 ocean · 숲 forest · 선셋 sunset · 레트로 retro.
+    // 예전 저장값은 가장 가까운 새 팔레트로 옮기고, 모르는 값이면 기본으로
+    var PAL_IDS = ['apricot', 'mono', 'ocean', 'forest', 'sunset', 'retro'];
     var pal = localStorage.getItem('gtl-palette') || 'apricot';
-    pal = ({ buttercream: 'apricot', mango: 'latte', forest: 'matcha', linen: 'berry', midnight: 'ink', sakura: 'rose' })[pal] || pal;
+    pal = ({ buttercream: 'apricot', latte: 'retro', mango: 'retro', matcha: 'forest', berry: 'sunset', linen: 'sunset',
+             ink: 'ocean', midnight: 'ocean', rose: 'sunset', sakura: 'sunset' })[pal] || pal;
     if(PAL_IDS.indexOf(pal) < 0) pal = 'apricot';
     localStorage.setItem('gtl-palette', pal);
     document.documentElement.setAttribute('data-palette', pal);
-    // 폰트 id — 없어진 폰트는 가장 비슷한 것으로 (함렛·바탕·송명 = 명조, 돋움 = 동글)
-    var FONT_IDS = ['default', 'serif', 'hand', 'round', 'poster', 'pixel'];
+    // 폰트 — 기본 default · 명조 serif · 펜글씨 pen · 포스터 poster · 타자기 mono · 픽셀 pixel.
+    // 없어진 폰트는 가장 비슷한 것으로 (손글씨 → 펜글씨, 동글·돋움 → 기본, 함렛·바탕·송명 → 명조)
+    var FONT_IDS = ['default', 'serif', 'pen', 'poster', 'mono', 'pixel'];
     var fnt = localStorage.getItem('gtl-font') || 'default';
-    fnt = ({ hahmlet: 'serif', batang: 'serif', song: 'serif', dodum: 'round' })[fnt] || fnt;
+    fnt = ({ hand: 'pen', round: 'default', dodum: 'default', hahmlet: 'serif', batang: 'serif', song: 'serif' })[fnt] || fnt;
     if(FONT_IDS.indexOf(fnt) < 0) fnt = 'default';
     localStorage.setItem('gtl-font', fnt);
     document.documentElement.setAttribute('data-font', fnt);
@@ -2580,6 +2652,9 @@
           <span class="sync-dot" id="syncDot"></span>
           <span id="syncText">불러오는 중…</span>
         </div>
+        <button class="icon-btn" type="button" onclick="openStats()" aria-label="통계" title="통계">
+          <i class="ti ti-chart-bar"></i>
+        </button>
         <button class="icon-btn theme-btn" type="button" onclick="toggleTheme()" aria-label="다크 모드 전환" title="다크 모드">
           <i class="ti" id="themeIcon"></i>
         </button>
@@ -2612,7 +2687,6 @@
 
         <div class="cal" id="calGrid" role="grid" aria-label="월간 캘린더" aria-busy="true"></div>
 
-        <p class="notice" id="notice"></p>
       </div>
     </div>
   </div>
@@ -2682,6 +2756,15 @@
     {place_id:2, voter_id:'p4'},
   ];
 
+  // 식당 정보 · 팀 설정 seed
+  const places = [
+    {key:'한판돼지삼겹살', name:'한판돼지 삼겹살', price:2, walk:5, hidden:false},
+    {key:'이대로국밥', name:'이대로 국밥', price:1, walk:3, hidden:false},
+    {key:'스시노부', name:'스시노부', price:3, walk:10, hidden:false},
+    {key:'김밥천국', name:'김밥천국', price:1, walk:2, hidden:false},
+  ];
+  const app_settings = [ {key:'vote_deadline', value:'11:30'} ];
+
   function makeFilter(rows){
     const ctx = { rows: rows.slice(), filters: [] };
     const api = {
@@ -2694,7 +2777,7 @@
     };
     return api;
   }
-  const tables = { entries, votes, dinners, dinner_places, dinner_votes };
+  const tables = { entries, votes, dinners, dinner_places, dinner_votes, places, app_settings };
   const idCounters = { entries: 100, dinners: 50, dinner_places: 500 };
 
   // Mock realtime — mirrors Supabase postgres_changes so the app code path
@@ -2739,6 +2822,14 @@
         arr.push(row);
         rtEmit(name, 'INSERT', row, null);
         return Promise.resolve({ data: row, error: null });
+      },
+      // upsert(rec, { onConflict: 'key' }) — 같은 키가 있으면 합치고 없으면 넣는다
+      upsert(rec, opts){
+        const k = (opts && opts.onConflict) || 'key';
+        const cur = arr.find(r => r[k] === rec[k]);
+        if(cur){ Object.assign(cur, rec); rtEmit(name, 'UPDATE', cur, cur); }
+        else { const row = Object.assign({}, rec); arr.push(row); rtEmit(name, 'INSERT', row, null); }
+        return Promise.resolve({ data: null, error: null });
       },
       update(patch){
         return {
@@ -3112,7 +3203,8 @@ async function loadAll(){
     fetchAllRows(o => sb.from('entries').select('id,year,month,day,name,memo', o).in('year', YEARS).order('id'), afterId),
     fetchAllRows(o => sb.from('votes').select('entry_id,voter_id', o).order('entry_id').order('voter_id'), afterVote('entry_id')),
     loadAllHolidays(),
-    loadDinners()
+    loadDinners(),
+    loadPlaces()
   ]);
   const { data: entries, error: e1 } = entriesRes;
   if(e1){ setSyncState('err'); console.error(e1); return; }
@@ -3143,6 +3235,122 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'entries'}, onEntryChange)
     .on('postgres_changes',{event:'*',schema:'public',table:'votes'},   onVoteChange)
     .subscribe();
+}
+
+/* ---------- 식당 정보(places) · 팀 설정(app_settings) ---------- */
+// 식당 정보는 이름 대신 _menuKey(공백 제거·소문자) 로 묶는다 — 띄어쓰기만 다른 같은 식당을 하나로.
+// 테이블이 없으면(schema.sql 미적용) 태그·숨김·마감 시간 변경만 꺼지고 나머지는 그대로 동작한다.
+let PLACES = new Map();          // key -> { key, name, price, walk, hidden }
+let SETTINGS = {};               // key -> value
+let _placesReady = false, _placesSubscribed = false;
+const DEFAULT_DEADLINE = '11:30';
+const PRICE_LABEL = ['', '₩', '₩₩', '₩₩₩'];
+const PRICE_DESC  = ['', '만 원 이하', '1~1.5만 원', '1.5만 원 이상'];
+async function loadPlaces(){
+  try{
+    const [pRes, sRes] = await Promise.all([
+      sb.from('places').select('key,name,price,walk,hidden').order('key'),
+      sb.from('app_settings').select('key,value'),
+    ]);
+    for(const r of [pRes, sRes]) if(r.error) throw r.error;
+    PLACES = new Map((pRes.data || []).map(r => [r.key, { key:r.key, name:r.name, price:r.price||0, walk:r.walk||0, hidden:!!r.hidden }]));
+    SETTINGS = {};
+    (sRes.data || []).forEach(r => { SETTINGS[r.key] = r.value || ''; });
+    _placesReady = true;
+  }catch(e){
+    console.warn('[식당 정보] 로드 실패 — supabase/schema.sql 재실행이 필요할 수 있어요:', e && e.message);
+    PLACES = new Map(); SETTINGS = {};
+    _placesReady = false;
+  }
+}
+function subscribePlaces(){
+  if(_placesSubscribed || !_placesReady || !sb) return;
+  _placesSubscribed = true;
+  sb.channel('gtl-places')
+    .on('postgres_changes',{event:'*',schema:'public',table:'places'}, p => {
+      const r = p.eventType === 'DELETE' ? p.old : p.new;
+      if(p.eventType === 'DELETE') PLACES.delete(r.key);
+      else PLACES.set(r.key, { key:r.key, name:r.name, price:r.price||0, walk:r.walk||0, hidden:!!r.hidden });
+      rerender();
+      if(window._refreshPlaceManager) window._refreshPlaceManager();
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'app_settings'}, p => {
+      const r = p.new || {};
+      if(r.key) SETTINGS[r.key] = r.value || '';
+      rerender();
+      if(window._refreshTweaks) window._refreshTweaks();
+    })
+    .subscribe();
+}
+function placeInfo(name){ return PLACES.get(_menuKey(name)) || null; }
+function mapUrl(name){ return 'https://map.naver.com/p/search/' + encodeURIComponent(name); }
+// 가격대 · 도보 거리 태그 (정보가 있을 때만)
+function placeTagsHTML(name){
+  const p = placeInfo(name);
+  if(!p || (!p.price && !p.walk)) return '';
+  return '<div class="ptags">' +
+    (p.price ? '<span class="ptag" title="' + PRICE_DESC[p.price] + '">' + PRICE_LABEL[p.price] + '</span>' : '') +
+    (p.walk ? '<span class="ptag">도보 ' + p.walk + '분</span>' : '') +
+  '</div>';
+}
+// 식당 정보 한 줄 수정 — 화면 먼저 바꾸고 저장, 실패하면 되돌린다
+async function savePlace(name, patch){
+  if(!_placesReady){ showToast('식당 정보를 쓰려면 supabase/schema.sql 을 한 번 더 실행해 주세요', 'err'); return; }
+  const key = _menuKey(name);
+  const before = PLACES.get(key);
+  const row = Object.assign({ key, name, price:0, walk:0, hidden:false }, before || {}, patch, { key, name: (before && before.name) || name });
+  PLACES.set(key, row);
+  rerender();
+  setSyncState('sv');
+  const { error } = await sb.from('places').upsert(
+    { key, name: row.name, price: row.price, walk: row.walk, hidden: row.hidden, updated_at: new Date().toISOString() },
+    { onConflict: 'key' });
+  if(error){
+    if(before) PLACES.set(key, before); else PLACES.delete(key);
+    rerender(); setSyncState('err'); showToast('저장 실패: ' + error.message, 'err'); return;
+  }
+  setSyncState('ok');
+}
+async function saveSetting(key, value){
+  if(!_placesReady){ showToast('팀 설정을 바꾸려면 supabase/schema.sql 을 한 번 더 실행해 주세요', 'err'); return false; }
+  const before = SETTINGS[key];
+  SETTINGS[key] = value;
+  rerender();
+  setSyncState('sv');
+  const { error } = await sb.from('app_settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if(error){ SETTINGS[key] = before; rerender(); setSyncState('err'); showToast('저장 실패: ' + error.message, 'err'); return false; }
+  setSyncState('ok');
+  return true;
+}
+
+/* ---------- 투표 마감 ---------- */
+// 팀 설정 vote_deadline ('HH:MM', 빈 값이면 마감 없음). 행이 없으면 기본 11:30.
+// 마감이 지나면 그날 투표가 잠기고 1위가 '확정'으로 바뀐다. 지난 날짜도 잠긴다.
+function voteDeadline(){
+  const v = SETTINGS.vote_deadline;
+  return v === undefined ? DEFAULT_DEADLINE : v;
+}
+function _deadlineDate(y, m, d){
+  const v = voteDeadline();
+  const mt = /^(\d{1,2}):(\d{2})$/.exec(v || '');
+  if(!mt) return null;
+  return new Date(y, m - 1, d, +mt[1], +mt[2]);
+}
+function isVoteLocked(y, m, d){
+  const now = new Date();
+  const day0 = new Date(y, m - 1, d);
+  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(day0 < today0) return !!voteDeadline();
+  if(day0 > today0) return false;
+  const dl = _deadlineDate(y, m, d);
+  return !!dl && now >= dl;
+}
+// 오늘 마감까지 남은 분 (마감 없음·지남이면 null)
+function minutesToDeadline(){
+  const t = new Date();
+  const dl = _deadlineDate(t.getFullYear(), t.getMonth() + 1, t.getDate());
+  if(!dl || t >= dl) return null;
+  return Math.ceil((dl - t) / 60000);
 }
 
 /* ---------- 회식: load + realtime ---------- */
@@ -3484,6 +3692,10 @@ async function _toggleVote(item, table, row, rowId){
 }
 function toggleVoteAsync(entryId){
   const f = findEntry(entryId);
+  if(f && isVoteLocked(f.y, f.m, f.d)){
+    showToast('투표가 마감됐어요 (' + voteDeadline() + ')');
+    return;
+  }
   return _toggleVote(f && f.entry, 'votes', { entry_id: entryId, voter_id: MY_VOTER_ID }, entryId);
 }
 
@@ -3584,11 +3796,18 @@ function renderSidebarHero(){
     '</button>' : '';
 
 
+  const locked = isVoteLocked(t.y, t.m, t.d);
+  const left = minutesToDeadline();
+  const fixed = locked && leader && leader.voters.size > 0;
+  const deadlineHTML = !entries.length ? '' : fixed ? '<div class="ti-sub">투표 마감 · 오늘 점심 확정</div>'
+    : locked ? '<div class="ti-sub">투표 마감</div>'
+    : left != null ? '<div class="ti-sub">' + voteDeadline() + ' 투표 마감 · ' + (left >= 60 ? Math.floor(left/60) + '시간 ' + (left%60 ? left%60 + '분 ' : '') : left + '분 ') + '남음</div>' : '';
   const leaderHTML = leader ? `
-    <div class="today-leader" data-entry-id="${leader.id}" onclick="openModalForToday(${t.d})">
-      <div class="rank"><i class="ti ti-trophy"></i>1위</div>
+    <div class="today-leader${fixed ? ' fixed' : ''}" data-entry-id="${leader.id}" onclick="openModalForToday(${t.d})">
+      <div class="rank">${fixed ? '<i class="ti ti-check"></i>확정' : '<i class="ti ti-trophy"></i>1위'}</div>
       <div class="name">${esc(leader.name)}${skip && isRecent(leader) ? '<span class="recent-tag">최근</span>' : ''}</div>
       ${leader.memo ? '<div class="memo">'+esc(leader.memo)+'</div>' : ''}
+      ${placeTagsHTML(leader.name)}
       <div class="vote-row">
         <i class="ti ti-heart-filled"></i>
         <span class="voter-count">${leader.voters.size}표</span>
@@ -3620,6 +3839,7 @@ function renderSidebarHero(){
       <div class="ti-head">
         <div class="ti-titles">
           <h2>오늘의 점심${entries.length ? '<span class="ti-count">'+entries.length+'</span>' : ''}</h2>
+          ${deadlineHTML}
         </div>
         <button class="ti-add" type="button" onclick="openModalForToday(${t.d})" aria-label="메뉴 추가" title="메뉴 추가">
           <i class="ti ti-plus"></i>
@@ -4039,10 +4259,6 @@ function buildDinnerModalShellHTML(d){
           </span>
         </div>
 
-        <div class="mfooter">
-          <i class="ti ti-cloud" style="font-size:13px"></i>
-          실시간 동기화 · 가장 많은 표를 받은 곳이 1위가 돼요
-        </div>
       </div>
     </div>`;
 }
@@ -4330,7 +4546,6 @@ function render(animate){
       sk.className = 'cell skeleton';
       g.appendChild(sk);
     }
-    document.getElementById('notice').textContent = '';
     g.setAttribute('aria-busy', 'true');
     return;
   }
@@ -4450,12 +4665,6 @@ function render(animate){
     g.appendChild(cell);
   }
 
-  const cnt=Object.values(dat).reduce((s,d)=>s+(d.entries||[]).length,0);
-  document.getElementById('notice').textContent =
-    cnt>0 ? curYear+'년 '+MN[cur]+' · 총 '+cnt+'개 기록 · 팀원 모두와 실시간 공유 중'
-          : '날짜 칸을 클릭해서 이번 달을 기록해보세요!';
-  if(cnt === 0 && window._startTips) window._startTips();
-
   if(animate){
     // 리플이 퍼지기 시작할 때 진원지(오늘 칸)에서 소나 링을 쏜다
     const tc = g.querySelector('.cell.today');
@@ -4547,7 +4756,7 @@ function buildModalShellHTML(dn){
         <div class="mhdr">
           <div class="mhdr-titles">
             <div class="mtitle">${MN[cur]} ${dn}일 <span class="lm-dow">${dow}요일</span></div>
-            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · 👍 <b id="mVotes">0</b>표</span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
+            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · 👍 <b id="mVotes">0</b>표</span><span id="mDeadline"></span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
           </div>
           <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
         </div>
@@ -4581,10 +4790,6 @@ function buildModalShellHTML(dn){
           </button>
         </div>
 
-        <div class="mfooter">
-          <i class="ti ti-cloud" style="font-size:13px"></i>
-          실시간 동기화 · 👍 를 눌러 투표 · 한 사람당 1표
-        </div>
       </div>
     </div>`;
 }
@@ -4617,6 +4822,7 @@ function refreshModalContent(dn, modalEl){
   const sorted = entries.slice().sort((a,b)=> (b.voters.size - a.voters.size) || (a.id - b.id));
 
   const totalV = sorted.reduce((s,e)=>s+e.voters.size, 0);
+  const locked = isVoteLocked(curYear, cur, dn);
   const eHTML = sorted.length ? sorted.map((e,i)=>{
     const v=e.voters.size, my=e.voters.has(MY_VOTER_ID);
     const win = i===0 && v>0;
@@ -4643,16 +4849,18 @@ function refreshModalContent(dn, modalEl){
     <div class="erow${win?' winner':''}" data-eid="${e.id}">
       <div class="erank">${win?'👑':(i+1)}</div>
       <div class="einfo">
-        <div class="ename">${esc(e.name)}</div>
+        <div class="ename">${esc(e.name)}${win && locked ? '<span class="fixed-tag">확정</span>' : ''}</div>
         ${e.memo?'<div class="ememo">'+esc(e.memo)+'</div>':''}
+        ${placeTagsHTML(e.name)}
       </div>
       <div class="eacts">
+        <a class="emap" href="${mapUrl(e.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 보기" title="네이버지도에서 보기"><i class="ti ti-map-pin"></i></a>
         <button class="eedit" type="button" onclick="onEditClick(${e.id})" aria-label="수정"><i class="ti ti-pencil"></i></button>
         <button class="edel" type="button" onclick="onDeleteClick(${e.id})" aria-label="삭제">
           <i class="ti ti-x"></i>
         </button>
       </div>
-      <button class="evote${my?' voted':''}" type="button" aria-pressed="${my}" aria-label="투표" onclick="toggleVoteAsync(${e.id})">
+      <button class="evote${my?' voted':''}" type="button" aria-pressed="${my}" aria-label="투표"${locked ? ' disabled title="투표 마감"' : ''} onclick="toggleVoteAsync(${e.id})">
         <i class="ti ti-thumb-up"></i><span class="vote-num">${v}</span>
       </button>
     </div>`;
@@ -4666,6 +4874,13 @@ function refreshModalContent(dn, modalEl){
   const vEl = modalEl.querySelector('#mVotes');
   if(vWrap) vWrap.hidden = totalV === 0;
   if(vEl) vEl.textContent = totalV;
+  const dlEl = modalEl.querySelector('#mDeadline');
+  if(dlEl){
+    const t = todayInfo();
+    const isToday = t.y === curYear && t.m === cur && t.d === dn;
+    const left = isToday ? minutesToDeadline() : null;
+    dlEl.textContent = locked ? ' · 투표 마감' : (left != null ? ' · ' + voteDeadline() + ' 마감' : '');
+  }
   if(_editingId != null){
     const el = document.getElementById('editName_'+_editingId);
     if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
@@ -4697,13 +4912,13 @@ function onDeleteClick(entryId){
   return deleteEntryWithUndo(entryId);
 }
 // 랜덤 추가 — 지금까지 한 번이라도 올라온 식당 중에서 하나를 골라 바로 후보에 넣는다.
-// 구내식당, 그날 이미 있는 후보, 최근 3일 1위 메뉴는 뺀다 (최근 것까지 빼면 남는 게 없을 땐 최근 것은 허용)
+// 구내식당, 식당 관리에서 '랜덤 제외'한 곳, 그날 이미 있는 후보, 최근 3일 1위 메뉴는 뺀다 (최근 것까지 빼면 남는 게 없을 땐 최근 것은 허용)
 let _randBusy = false;
 async function onRandomAddClick(dn, btn){
   if(_randBusy) return;
   const today = ((((D[curYear]||{})[cur])||{})[dn] || {}).entries || [];
   const have = new Set(today.map(e => _menuKey(e.name)));
-  const all = getAllRestaurantNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)));
+  const all = getAllRestaurantNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)) && !(placeInfo(n) || {}).hidden);
   const recent = recentLunchKeys();
   const fresh = all.filter(n => !recent.has(_menuKey(n)));
   const pool = fresh.length ? fresh : all;
@@ -4753,6 +4968,142 @@ async function onSaveEditClick(entryId){
   await updateEntryAsync(editId, name, memo);
 }
 
+/* ---------- 통계 ---------- */
+// 기간(이번 달 · 올해 · 전체) 안의 점심 기록을 모아 1위 횟수 · 후보 횟수 순위를 보여준다.
+// 1위 = 그날 표를 가장 많이 받은 후보 (표가 하나도 없으면 그날은 1위 없음)
+let _statsRange = 'month';
+function _statsDays(range){
+  const t = todayInfo();
+  const out = [];
+  YEARS.forEach(y => MONTHS.forEach(m => {
+    if(range === 'month' && !(y === curYear && m === cur)) return;
+    if(range === 'year' && y !== curYear) return;
+    Object.keys((D[y]||{})[m] || {}).forEach(d => {
+      const list = D[y][m][d].entries || [];
+      if(list.length) out.push({ y, m, d: +d, list });
+    });
+  }));
+  return out;
+}
+function _rankBars(rows, unit){
+  if(!rows.length) return '<div class="st-empty">아직 기록이 없어요</div>';
+  const max = rows[0][1];
+  return '<ol class="st-bars">' + rows.map((r, i) =>
+    '<li><span class="st-rk">' + (i + 1) + '</span>' +
+    '<span class="st-nm">' + esc(r[0]) + '</span>' +
+    '<span class="st-bar"><span style="width:' + Math.max(6, Math.round(r[1] / max * 100)) + '%"></span></span>' +
+    '<span class="st-n">' + r[1] + unit + '</span></li>').join('') + '</ol>';
+}
+function statsHTML(){
+  const days = _statsDays(_statsRange);
+  const wins = new Map(), picks = new Map(), label = new Map();
+  let cands = 0, votes = 0;
+  days.forEach(({ list }) => {
+    cands += list.length;
+    list.forEach(e => {
+      votes += e.voters.size;
+      const k = _menuKey(e.name);
+      label.set(k, label.get(k) || e.name);
+      picks.set(k, (picks.get(k) || 0) + 1);
+    });
+    const top = list.slice().sort((a,b) => (b.voters.size - a.voters.size) || (a.id - b.id))[0];
+    if(top.voters.size > 0){ const k = _menuKey(top.name); wins.set(k, (wins.get(k) || 0) + 1); }
+  });
+  const top5 = m => [...m.entries()].sort((a,b) => b[1] - a[1] || label.get(a[0]).localeCompare(label.get(b[0]), 'ko')).slice(0, 5).map(([k, n]) => [label.get(k), n]);
+  const seg = [['month', MN[cur]], ['year', curYear + '년'], ['all', '전체']].map(([id, txt]) =>
+    '<button type="button" class="st-seg' + (_statsRange === id ? ' on' : '') + '" onclick="_statsRange=\'' + id + '\';_renderStats()">' + txt + '</button>').join('');
+  return '' +
+    '<div class="st-segs">' + seg + '</div>' +
+    '<div class="st-tiles">' +
+      '<div class="st-tile"><b>' + days.length + '</b><span>기록한 날</span></div>' +
+      '<div class="st-tile"><b>' + cands + '</b><span>후보</span></div>' +
+      '<div class="st-tile"><b>' + votes + '</b><span>투표</span></div>' +
+    '</div>' +
+    '<div class="st-h">1위를 가장 많이 한 곳</div>' + _rankBars(top5(wins), '번') +
+    '<div class="st-h">후보로 가장 많이 올라온 곳</div>' + _rankBars(top5(picks), '번');
+}
+function _renderStats(){
+  const box = document.getElementById('statsBody');
+  if(box) box.innerHTML = statsHTML();
+}
+function openStats(){
+  openDay = null; openDinnerId = null;
+  document.getElementById('mw').innerHTML = `
+    <div class="backdrop" onclick="closeMod(event,this)">
+      <div class="modal modal-stats" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-label="통계">
+        <div class="mhdr">
+          <div>
+            <div class="mtitle">통계</div>
+            <div class="msub">표를 가장 많이 받은 후보를 그날의 1위로 셉니다</div>
+          </div>
+          <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
+        </div>
+        <div id="statsBody">${statsHTML()}</div>
+      </div>
+    </div>`;
+  _modalOpened();
+}
+
+/* ---------- 식당 관리 (설정 → 식당 목록) ---------- */
+// 지금까지 올라온 식당 전부 + 정보만 있는 식당. 가격대 · 도보 거리 태그를 달고,
+// '랜덤 제외'를 켜면 랜덤 추가에서 빠진다 (폐업 · 다시 가기 싫은 곳).
+let _pmQuery = '';
+function _allPlaceNames(){
+  const byKey = new Map();
+  getAllRestaurantNames().forEach(n => { const k = _menuKey(n); if(!byKey.has(k)) byKey.set(k, n); });
+  PLACES.forEach(p => { if(!byKey.has(p.key)) byKey.set(p.key, p.name); });
+  return [...byKey.values()].sort((a,b) => a.localeCompare(b, 'ko'));
+}
+function placeRowsHTML(){
+  const q = _menuKey(_pmQuery);
+  const names = _allPlaceNames().filter(n => !q || _menuKey(n).includes(q));
+  if(!names.length) return '<div class="st-empty">' + (q ? '검색 결과가 없어요' : '아직 올라온 식당이 없어요') + '</div>';
+  return names.map(n => {
+    const p = placeInfo(n) || { price:0, walk:0, hidden:false };
+    const nm = esc(n).replace(/'/g, '&#39;');
+    const js = "'" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + "'";
+    return '<div class="pm-row' + (p.hidden ? ' hidden-place' : '') + '">' +
+      '<div class="pm-name"><span>' + nm + '</span>' +
+        '<a class="emap" href="' + mapUrl(n) + '" target="_blank" rel="noopener" aria-label="네이버지도"><i class="ti ti-map-pin"></i></a></div>' +
+      '<div class="pm-ctrls">' +
+        '<div class="pm-price" role="group" aria-label="가격대">' +
+          [0,1,2,3].map(v => '<button type="button" class="' + (p.price === v ? 'on' : '') + '" title="' + (PRICE_DESC[v] || '가격 미정') + '" onclick="savePlace(' + js + ',{price:' + v + '})">' + (v ? PRICE_LABEL[v] : '–') + '</button>').join('') +
+        '</div>' +
+        '<select class="pm-walk" aria-label="도보 거리" onchange="savePlace(' + js + ',{walk:+this.value})">' +
+          [0,3,5,10,15,20].map(v => '<option value="' + v + '"' + (p.walk === v ? ' selected' : '') + '>' + (v ? '도보 ' + v + '분' : '거리 –') + '</option>').join('') +
+        '</select>' +
+        '<button type="button" class="pm-hide' + (p.hidden ? ' on' : '') + '" aria-pressed="' + p.hidden + '" onclick="savePlace(' + js + ',{hidden:' + !p.hidden + '})" title="랜덤 추가에서 빼기">' +
+          '<span>랜덤 제외</span><span class="twk-switch"></span></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+function _refreshPlaceManager(){
+  const box = document.getElementById('pmList');
+  if(box) box.innerHTML = placeRowsHTML();
+}
+window._refreshPlaceManager = _refreshPlaceManager;
+function openPlaceManager(){
+  openDay = null; openDinnerId = null;
+  _pmQuery = '';
+  document.getElementById('mw').innerHTML = `
+    <div class="backdrop" onclick="closeMod(event,this)">
+      <div class="modal modal-places" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-label="식당 관리">
+        <div class="mhdr">
+          <div>
+            <div class="mtitle">식당 관리</div>
+            <div class="msub">가격대 · 거리 태그는 후보 옆에 표시되고, 랜덤 제외한 곳은 랜덤 추가에서 빠져요</div>
+          </div>
+          <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
+        </div>
+        ${_placesReady ? '' : '<div class="twk-hint pm-warn">식당 정보를 저장하려면 Supabase SQL Editor 에서 <b>supabase/schema.sql</b> 을 한 번 더 실행해 주세요.</div>'}
+        <input class="inp pm-search" type="search" placeholder="식당 검색" autocomplete="off" oninput="_pmQuery=this.value;_refreshPlaceManager()" />
+        <div class="pm-list" id="pmList">${placeRowsHTML()}</div>
+      </div>
+    </div>`;
+  _modalOpened();
+}
+
 function openHelp(){
   openDay=null; openDinnerId=null;  // mw 를 점유
   document.getElementById('mw').innerHTML = `
@@ -4767,12 +5118,13 @@ function openHelp(){
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:1.2rem">
           ${[
-            ['ti-bowl','오늘의 점심','왼쪽 카드에 오늘 후보와 1위가 정리돼요. 후보가 2개 이상이면 <b>메뉴 정해줘!</b> 로 오늘 후보 전부 중에서 무작위 추첨.'],
-            ['ti-beer','회식','설정(왼쪽 위 ●●●, 모바일은 오른쪽 위 ⚙️)에서 날짜를 잡으면 달력에 🍻 태그와 상단 배너가 생겨요. 배너를 눌러 장소 후보를 올리고 투표로 정합니다.'],
-            ['ti-bolt','실시간 공유','다른 팀원의 추가·투표·삭제가 새로고침 없이 즉시 반영됩니다.'],
-            ['ti-calendar-event','달 이동 · 오늘로','← → 키, 달력 위 마우스 휠, 모바일은 좌우로 밀기. T 또는 Home 키(다른 달을 볼 땐 왼쪽 카드의 <b>오늘로 가기</b>)로 오늘로 돌아와요.'],
-            ['ti-moon','다크 모드','오른쪽 위 달/해 버튼이나 D 키로 토글. 처음엔 시스템 설정을 따라요.'],
-            ['ti-thumb-up','투표','항목 옆 👍 버튼으로 투표. 한 사람당 항목별 1표.']
+            ['ti-bowl','오늘의 점심','왼쪽 카드에 오늘 후보와 1위가 정리됩니다. 후보가 2개 이상이면 <b>메뉴 정해줘</b>로 무작위 추첨할 수 있고, 최근 3일 1위 메뉴는 빼고 뽑을 수 있어요.'],
+            ['ti-thumb-up','투표와 마감','후보마다 한 사람당 1표. 설정한 마감 시간(기본 11:30)이 지나면 투표가 잠기고 1위가 확정됩니다.'],
+            ['ti-dice-5','랜덤 추가','후보 추가 창에서 지금까지 올라온 식당 중 하나를 골라 바로 넣어요. 구내식당과 랜덤 제외한 곳은 빠집니다.'],
+            ['ti-map-pin','식당 관리','설정 → 식당 관리에서 가격대와 도보 거리를 적고, 랜덤에서 뺄 곳을 고릅니다. 후보의 지도 버튼은 네이버지도로 연결돼요.'],
+            ['ti-chart-bar','통계','상단의 통계 버튼에서 이번 달 · 올해 · 전체 기간의 1위 횟수와 자주 올라온 식당을 봅니다.'],
+            ['ti-beer','회식','설정에서 날짜를 잡으면 달력과 상단 배너에 표시되고, 배너에서 장소 후보를 올려 투표합니다.'],
+            ['ti-calendar-event','달 이동','← → 키, 마우스 휠, 모바일은 좌우로 밀기. T 키는 오늘로, D 키는 다크 모드 전환.']
           ].map(r => {
             return '<div><div style="font-weight:800;color:var(--text);margin-bottom:2px;display:flex;align-items:center;gap:7px">'+
               '<i class="ti '+r[0]+'" style="color:var(--teal);font-size:15px"></i>'+r[1]+'</div>'+
@@ -4888,12 +5240,21 @@ document.addEventListener('touchend', () => _endSwipe(false), { passive: true })
 document.addEventListener('touchcancel', () => _endSwipe(true), { passive: true });
 
 // 켜둔 채로 자정이 지나면 '오늘'이 바뀐다 — 달력의 오늘 칸·오늘 카드·회식 D-day 를 새 날짜로 다시 그린다
+// 오늘 카드의 '투표 마감까지 N분' 도 1분마다 새로 쓰고, 마감 순간엔 전체를 다시 그려 투표를 잠근다
 let _todayKey = new Date().toDateString();
+let _lockedKey = null;
 setInterval(() => {
   const k = new Date().toDateString();
-  if(k === _todayKey) return;
-  _todayKey = k;
-  rerender();
+  const t = todayInfo();
+  const lk = isVoteLocked(t.y, t.m, t.d);
+  if(k !== _todayKey || lk !== _lockedKey){
+    _todayKey = k; _lockedKey = lk;
+    rerender();
+    const mw = document.querySelector('#mw .modal[data-day]');
+    if(mw && openDay) refreshModalContent(openDay, mw);
+    return;
+  }
+  renderSidebarHero();
 }, 60*1000);
 
 </script>
@@ -4913,19 +5274,19 @@ setInterval(() => {
   // id 를 바꾸면 <head> 의 PAL_IDS · 예전 id 변환표도 같이 고칠 것
   const PALETTES = [
     { id: 'apricot', label: '살구', emoji: '🍑', desc: '따뜻한 기본' },
-    { id: 'latte',   label: '라떼', emoji: '☕', desc: '포근한 카페' },
-    { id: 'matcha',  label: '말차', emoji: '🍵', desc: '싱그러운 초록' },
-    { id: 'berry',   label: '베리', emoji: '🫐', desc: '새콤달콤 보라' },
-    { id: 'ink',     label: '잉크', emoji: '🖋️', desc: '선명하고 차분' },
-    { id: 'rose',    label: '로즈', emoji: '🌹', desc: '로맨틱 핑크' },
+    { id: 'mono',    label: '모노',   emoji: '◐', desc: '무채색 그래파이트' },
+    { id: 'ocean',   label: '오션',   emoji: '🌊', desc: '맑은 코발트' },
+    { id: 'forest',  label: '숲',     emoji: '🌲', desc: '짙은 초록 · 나무' },
+    { id: 'sunset',  label: '선셋',   emoji: '🌇', desc: '노을 핑크 · 보라' },
+    { id: 'retro',   label: '레트로', emoji: '📻', desc: '70년대 오렌지' },
   ];
   const FONTS = [
     { id: 'default', label: '기본 · 깔끔',   family: "'Pretendard Variable', Pretendard, sans-serif" },
-    { id: 'serif',   label: '명조 · 책처럼', family: "'Nanum Myeongjo', serif", weight: 800 },
-    { id: 'hand',    label: '손글씨 · 다정', family: "'Gaegu', cursive", size: 23, weight: 700 },
-    { id: 'round',   label: '동글 · 귀여움', family: "'Jua', sans-serif" },
-    { id: 'poster',  label: '포스터 · 힘참', family: "'Black Han Sans', sans-serif" },
-    { id: 'pixel',   label: '픽셀 · 레트로', family: "'Galmuri11', monospace", size: 17, weight: 700 },
+    { id: 'serif',   label: '명조 · 단정',   family: "'Gowun Batang', serif", weight: 700 },
+    { id: 'pen',     label: '펜글씨 · 메모', family: "'Nanum Pen Script', cursive", size: 26 },
+    { id: 'poster',  label: '포스터 · 굵게', family: "'Black Han Sans', sans-serif" },
+    { id: 'mono',    label: '타자기 · 코드', family: "'Nanum Gothic Coding', monospace", weight: 700 },
+    { id: 'pixel',   label: '픽셀 · 게임',   family: "'Galmuri11', monospace", size: 17, weight: 700 },
   ];
 
   function getState(){
@@ -4964,6 +5325,21 @@ setInterval(() => {
   }
 
   // 회식 섹션 — 자주 없는 일정이라 메인 UI 대신 설정 안에서 날짜를 잡는다.
+  // 점심 — 팀 공용 투표 마감 시간 + 식당 관리 (둘 다 app_settings / places 테이블에 저장돼 팀 전체에 적용)
+  function lunchSectionHTML(){
+    const dl = voteDeadline();
+    const opts = ['', '11:00', '11:30', '11:45', '12:00', '12:30'];
+    if(dl && opts.indexOf(dl) < 0) opts.push(dl);
+    return '<div class="twk-section">'+
+      '<div class="twk-section-title">점심</div>'+
+      '<div class="twk-row"><span><i class="ti ti-clock"></i>투표 마감</span>'+
+        '<select class="twk-select" data-twk-deadline aria-label="투표 마감 시간">'+
+          opts.map(function(v){ return '<option value="'+v+'"'+(v===dl?' selected':'')+'>'+(v||'마감 없음')+'</option>'; }).join('')+
+        '</select></div>'+
+      '<button class="twk-btn-line" type="button" data-twk-places><i class="ti ti-map-pin"></i>식당 관리<span>'+_allPlaceNames().length+'곳</span></button>'+
+    '</div>';
+  }
+
   function dinnerSectionHTML(){
     let inner;
     if(!_loaded){
@@ -5006,6 +5382,7 @@ setInterval(() => {
         '</div>'+
       '</div>'+
       '<div class="twk-body">'+
+        lunchSectionHTML()+
         dinnerSectionHTML()+
         '<div class="twk-section">'+
           '<div class="twk-section-title">컬러 팔레트</div>'+
@@ -5067,6 +5444,12 @@ setInterval(() => {
       btn.addEventListener('click', function(){
         onDeleteDinnerClick(+btn.getAttribute('data-twk-dinner-del'));
       });
+    });
+    panel.querySelectorAll('[data-twk-deadline]').forEach(function(sel){
+      sel.addEventListener('change', function(){ saveSetting('vote_deadline', sel.value); });
+    });
+    panel.querySelectorAll('[data-twk-places]').forEach(function(btn){
+      btn.addEventListener('click', function(){ closeTweaks(); openPlaceManager(); });
     });
     panel.querySelectorAll('[data-twk-dinner-create]').forEach(function(btn){
       btn.addEventListener('click', openDinnerScheduler);
@@ -5157,6 +5540,7 @@ setInterval(() => {
   await loadAll();
   subscribe();
   subscribeDinners();
+  subscribePlaces();
 })();
 </script>
 </body>

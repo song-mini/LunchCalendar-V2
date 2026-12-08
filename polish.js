@@ -1,8 +1,8 @@
 /* =================================================================
-   v2 polish — 연출 모음 (셀 미리보기 · 컨페티 · 소나 · 도장 · 모달 모핑 · 팁).
+   v2 polish — 연출 모음 (셀 미리보기 · 컨페티 · 소나 · 도장 · 모달 모핑).
    index.html 의 메인 스크립트 다음, 부팅 스크립트 앞에서 읽힌다 (전역 함수·상태를 그대로 쓴다).
    메인 코드는 window._animateModalOpen / _animateModalClose / _onDiceWinner /
-   _voteBurst / _sonar / _startTips 로만 부른다 — 이 파일이 없어도 앱은 동작한다.
+   _voteBurst / _sonar 로만 부른다 — 이 파일이 없어도 앱은 동작한다.
    ================================================================= */
 (function v2Polish(){
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -450,25 +450,5 @@
   // 모달을 여는 쪽(_modalOpened)·닫는 쪽(closeMod)에서 부른다
   window._animateModalOpen = animateModalOpen;
   window._animateModalClose = animateModalClose;
-
-  /* (6) 팁 로테이터 — 이번 달에 기록이 하나도 없으면 아래 안내 자리에서 팁을 돌린다.
-     render() 가 빈 달을 그릴 때마다 _startTips() 를 부르고, 기록이 생기면 다음 차례에 스스로 멈춘다. */
-  const TIPS = [
-    '🎲 메뉴 정해줘! 는 오늘 후보 전부 중에서 무작위로 뽑아요',
-    '⌨️ ← → 키로 달 이동 · T 또는 Home 으로 오늘로',
-    '🌙 D 키로 다크 모드 바로 토글',
-    '👥 한 사람당 항목별 1표 · 한 디바이스 = 1명',
-    '📌 매달 마지막 금요일은 자동으로 공동휴무 표시',
-  ];
-  let _tipIdx = 0, _tipTimer = null;
-  function showTip(){
-    const n = document.getElementById('notice');
-    if(!n || hasDat(curYear, cur)){ clearInterval(_tipTimer); _tipTimer = null; return; }
-    n.innerHTML = '<span class="tip-rotator"><span class="tip">'+TIPS[_tipIdx]+'</span></span>';
-  }
-  window._startTips = function(){
-    showTip();
-    if(!_tipTimer) _tipTimer = setInterval(() => { _tipIdx = (_tipIdx + 1) % TIPS.length; showTip(); }, 5500);
-  };
 
 })();

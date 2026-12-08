@@ -172,4 +172,63 @@ CREATE POLICY "anyone reads dinner votes"    ON public.dinner_votes  FOR SELECT 
 CREATE POLICY "anyone inserts dinner votes"  ON public.dinner_votes  FOR INSERT WITH CHECK (true);
 CREATE POLICY "anyone deletes dinner votes"  ON public.dinner_votes  FOR DELETE USING (true);
 
+
+-- ===========================================================
+-- 7) 식당 정보 · 팀 설정 — places / app_settings
+--    places: 식당별 가격대·도보 거리 태그와 '랜덤 추가에서 숨김' 여부.
+--            key 는 이름에서 공백을 빼고 소문자로 만든 값 (같은 식당을 띄어쓰기만 다르게 적어도 하나로).
+--    app_settings: 팀 공용 설정 (예: vote_deadline = '11:30', 빈 값이면 마감 없음).
+--    기존 배포에 추가하려면 이 파일 전체를 SQL Editor 에서 다시 실행 (idempotent).
+-- ===========================================================
+CREATE TABLE IF NOT EXISTS public.places (
+  key         text      PRIMARY KEY CHECK (char_length(key) >= 1 AND char_length(key) <= 40),
+  name        text      NOT NULL CHECK (char_length(name) >= 1 AND char_length(name) <= 30),
+  price       smallint  DEFAULT 0 CHECK (price BETWEEN 0 AND 3),
+  walk        smallint  DEFAULT 0 CHECK (walk BETWEEN 0 AND 60),
+  hidden      boolean   DEFAULT false,
+  updated_at  timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.app_settings (
+  key         text PRIMARY KEY CHECK (char_length(key) <= 40),
+  value       text DEFAULT '' CHECK (char_length(value) <= 200),
+  updated_at  timestamptz DEFAULT now()
+);
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.places;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.app_settings;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+ALTER TABLE public.places       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.places       TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE         ON public.app_settings TO anon, authenticated, service_role;
+
+DROP POLICY IF EXISTS "anyone reads places"     ON public.places;
+DROP POLICY IF EXISTS "anyone inserts places"   ON public.places;
+DROP POLICY IF EXISTS "anyone updates places"   ON public.places;
+DROP POLICY IF EXISTS "anyone deletes places"   ON public.places;
+DROP POLICY IF EXISTS "anyone reads settings"   ON public.app_settings;
+DROP POLICY IF EXISTS "anyone inserts settings" ON public.app_settings;
+DROP POLICY IF EXISTS "anyone updates settings" ON public.app_settings;
+
+CREATE POLICY "anyone reads places"     ON public.places       FOR SELECT USING (true);
+CREATE POLICY "anyone inserts places"   ON public.places       FOR INSERT WITH CHECK (true);
+CREATE POLICY "anyone updates places"   ON public.places       FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "anyone deletes places"   ON public.places       FOR DELETE USING (true);
+CREATE POLICY "anyone reads settings"   ON public.app_settings FOR SELECT USING (true);
+CREATE POLICY "anyone inserts settings" ON public.app_settings FOR INSERT WITH CHECK (true);
+CREATE POLICY "anyone updates settings" ON public.app_settings FOR UPDATE USING (true) WITH CHECK (true);
+
 -- Verify with:  SELECT count(*) FROM public.entries;

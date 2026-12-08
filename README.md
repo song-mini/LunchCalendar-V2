@@ -1,134 +1,139 @@
 # 팀 GTL 캘린더
 
-> "오늘 뭐 먹지?" 를 하루 30분씩 고민하는 팀을 위한 실시간 점심 달력
+팀 점심 메뉴를 달력 위에서 정하는 작은 웹앱입니다.
+날짜마다 식당 후보를 올리고, 투표하고, 정해진 시각이 되면 1위로 확정합니다.
+모든 변경은 새로고침 없이 팀원 화면에 바로 반영됩니다.
 
-날짜 칸에 식당을 올리고, 👍 로 투표하고, 그래도 못 정하겠으면 주사위한테 맡깁니다.
-팀원 누가 뭘 올리든 새로고침 없이 바로 보입니다.
+<p align="center">
+  <img src="docs/screenshot-light.png" width="49%" alt="라이트 모드" />
+  <img src="docs/screenshot-dark.png" width="49%" alt="다크 모드" />
+</p>
 
-의존성 0개짜리 Node 서버 하나 + 단일 `index.html` — 데이터와 실시간 동기화는 전부
-브라우저가 Supabase 와 직접 주고받습니다.
+`index.html` 한 파일과 의존성 없는 Node 서버로 구성되어 있습니다.
+데이터 저장과 실시간 동기화는 브라우저가 Supabase와 직접 처리하고, 서버는 정적 파일과 설정만 내려줍니다.
 
-<br/>
+## 기능
 
-## 뭘 할 수 있나
+### 점심
 
-**점심**
-- 날짜 칸을 클릭해 식당 후보 등록 (메모, 이전 입력 자동완성 지원)
-- 후보마다 👍 투표 — 한 디바이스 1표, 1위엔 왕관 👑
-- 왼쪽 "오늘의 점심" 카드에 오늘 날짜 · 이번 주 · 오늘 후보와 현재 1위가 정리됨
-- **메뉴 정해줘!** 버튼 — 오늘 후보 전부 중에서 셔플 스포트라이트 후 랜덤 당첨, 도장 쾅 + 음식 콘페티 🎲
+- 날짜 칸을 눌러 식당 후보를 추가합니다. 메모를 붙일 수 있고, 예전에 입력한 이름은 자동완성됩니다.
+- 후보마다 한 사람 한 표로 투표합니다. 계정 없이 브라우저별 익명 ID로 구분합니다.
+- **투표 마감.** 설정한 시각(기본 11:30)이 지나면 투표가 잠기고 1위가 확정으로 표시됩니다. 지난 날짜도 같이 잠깁니다.
+- **랜덤 추가.** 구내식당, 그날 이미 올라온 후보, 최근 3일 동안의 1위, 랜덤 제외로 지정한 식당을 빼고 하나를 골라 후보에 넣습니다.
+- **메뉴 정해줘.** 오늘 후보 중 하나를 무작위로 뽑습니다. 최근 3일 동안 1위였던 메뉴는 빼고 뽑도록 할 수 있습니다.
+- 후보를 지우면 5초 동안 되돌릴 수 있습니다.
 
-**회식**
-- 설정(왼쪽 위 ●●●, 모바일은 ⚙️)에서 미니 캘린더로 날짜를 잡으면 달력에 🍻 배지 + D-day 배너 생성
-- 배너를 눌러 장소 후보를 올리고 투표로 결정 (여기도 주사위 있음)
+### 식당 정보
 
-**보는 재미**
-- 컬러 팔레트 6종 (살구 · 라떼 · 말차 · 베리 · 잉크 · 로즈) — 라이트/다크 각각 배경·카드까지 그 색으로 물듦
-- 폰트 6종 (기본 · 명조 · 손글씨 · 동글 · 포스터 · 픽셀) — 제목부터 후보 이름까지 화면 전체 글자가 바뀜
-- FHD 화면에선 스크롤 없이 꽉 차게, 모바일에선 오늘 카드가 달력 위로
-- 한국 공휴일 자동 표시 (KASI 특일 정보 API), 매달 마지막 금요일은 공동 휴무로 표시
+- 설정의 **식당 관리**에서 지금까지 올라온 식당 전체를 목록으로 관리합니다.
+- 식당마다 가격대(₩ ~ ₩₩₩), 도보 시간, 랜덤 제외 여부를 지정할 수 있습니다.
+- 지정한 정보는 후보 옆에 태그로 표시되고, 네이버 지도 검색 링크가 함께 붙습니다.
 
-**조작**
-| 동작 | 방법 |
+### 통계
+
+- 상단 막대그래프 아이콘으로 엽니다. 이번 달, 올해, 전체 기간 중에서 고를 수 있습니다.
+- 점심을 정한 날 수, 올라온 후보 수, 총 투표 수, 가장 많이 1위를 한 식당과 가장 자주 후보에 오른 식당을 보여줍니다.
+
+### 회식
+
+- 설정에서 날짜를 잡으면 달력에 배지가, 상단에 D-day 배너가 생깁니다.
+- 배너에서 장소 후보를 올리고 점심과 같은 방식으로 투표합니다.
+
+### 화면
+
+- 상단 바, 월 선택, 팝오버처럼 조작하는 영역에만 반투명 유리 효과를 쓰고, 달력과 카드는 불투명하게 두어 글자가 잘 읽히게 했습니다.
+- 컬러 팔레트 6종: 살구, 모노, 오션, 숲, 선셋, 레트로. 라이트와 다크 모드 각각에 맞춰져 있습니다.
+- 글꼴 6종: 기본(Pretendard), 명조(고운바탕), 펜글씨(나눔손글씨 펜), 포스터(검은고딕), 타자기(나눔고딕코딩), 픽셀(갈무리).
+- 한국 공휴일을 자동으로 표시하고, 매달 마지막 금요일은 공동 휴무일로 표시합니다.
+- 휴대폰에서는 팝업이 바텀 시트로 열리고, 손가락을 따라 달이 넘어갑니다.
+
+### 단축키
+
+| 키 | 동작 |
 | --- | --- |
-| 월 이동 | `←` `→` 키, 달력 위 마우스 휠, 모바일 스와이프 |
-| 오늘로 점프 | `T` 또는 `Home` |
-| 다크 모드 토글 | `D` |
-| 설정 열기 | 좌측 상단 ●●● (모바일은 우측 상단 ⚙️) |
+| `←` `→` | 이전 달, 다음 달 |
+| `T` 또는 `Home` | 오늘로 이동 |
+| `D` | 다크 모드 전환 |
+| `Esc` | 열린 창 닫기 |
 
-<br/>
-
-## 바로 돌려보기
+## 로컬 실행
 
 ```bash
 node server.js
 ```
 
-이게 전부입니다. `npm install` 필요 없음 (의존성 0개).
-Supabase 환경 변수가 없으면 시드 데이터가 들어간 인메모리 mock 으로 떠서,
-`http://localhost:3000` 에서 모든 기능을 그대로 만져볼 수 있습니다.
+설치할 패키지는 없습니다. Supabase 환경 변수가 없으면 샘플 데이터가 들어간 메모리 저장소로 실행되므로,
+`http://localhost:3000`에서 모든 기능을 바로 써볼 수 있습니다.
 
-실제 데이터로 붙이려면:
+실제 데이터베이스에 연결하려면 다음과 같이 실행합니다.
 
 ```bash
-cp .env.example .env        # SUPABASE_URL, SUPABASE_ANON_KEY 채우기
+cp .env.example .env    # SUPABASE_URL, SUPABASE_ANON_KEY 입력
 node --env-file=.env server.js
 ```
 
-<br/>
+## 배포
 
-## 배포 (Render + Supabase, 둘 다 무료)
+Supabase(데이터베이스)와 Render(웹 서버)를 사용하며, 둘 다 무료 플랜으로 충분합니다.
 
-요약하면 ① Supabase 프로젝트 만들고 ② 스키마 넣고 ③ Render 에 리포 연결 + 환경 변수 두 개.
+### 1. Supabase
 
-<details>
-<summary><b>따라하기 (처음이면 펼치세요)</b></summary>
+1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다. 리전은 `Northeast Asia (Seoul)`을 권장합니다.
+2. **SQL Editor**에 `supabase/schema.sql` 전체를 붙여넣고 실행합니다.
+3. **Project Settings → API**에서 Project URL과 `anon` 키를 복사합니다. `service_role` 키는 브라우저에 노출되므로 사용하지 않습니다.
 
-### 1. Supabase 프로젝트
+`schema.sql`은 몇 번을 다시 실행해도 기존 데이터를 건드리지 않습니다.
+새 버전에서 테이블이 추가되면 같은 파일을 한 번 더 실행하면 됩니다.
 
-1. [supabase.com](https://supabase.com) → New project
-2. Region 은 `Northeast Asia (Seoul)`, Plan 은 Free
-3. 프로비저닝이 끝나면 **SQL Editor** → `supabase/schema.sql` 내용 전체 붙여넣고 Run
-4. Table Editor 에 `entries` `votes` `dinners` `dinner_places` `dinner_votes` 가 보이면 성공
-5. 같은 SQL Editor 에서 `supabase/keepalive.sql` 도 붙여넣고 Run — 공휴일 뺀 평일 08~14시에
-   Render 가 잠들지 않게 12분마다 깨워주는 pg_cron 잡이 등록됩니다 (Render 배포 후 아무 때나 해도 됨)
+### 2. Render
 
-이미 운영 중인 DB 에 새 테이블만 추가할 때도 `schema.sql` 을 통째로 다시 실행하면
-됩니다 — 전부 idempotent 라 기존 데이터는 건드리지 않습니다.
+**New → Web Service**에서 이 저장소를 연결하고 아래처럼 설정합니다.
 
-### 2. 키 복사
-
-Project Settings → API 에서 두 값을 복사합니다.
-
-- **Project URL** (`https://xxxx.supabase.co`)
-- **anon public** key
-
-`service_role` 키는 브라우저에 노출되면 안 되므로 절대 쓰지 않습니다.
-
-### 3. Render
-
-1. [dashboard.render.com](https://dashboard.render.com) → New → Web Service → 이 리포 연결
-2. Branch `main` / Build Command 비움 / Start Command `node server.js` / Free
-3. Environment Variables:
-
-   | Key | Value |
-   | --- | --- |
-   | `SUPABASE_URL` | 위에서 복사한 URL |
-   | `SUPABASE_ANON_KEY` | 위에서 복사한 anon key |
-   | `HOLIDAY_API_KEY` | 공공데이터포털 "특일 정보" 서비스키 *(선택 — 없으면 공휴일 표시만 꺼짐)* |
-
-4. 배포 후 우측 상단 표시가 **"서버에 저장됨"** 으로 바뀌면 끝.
-   다른 브라우저에서 열어 실시간으로 같이 움직이는지 확인해보세요.
-
-</details>
-
-<br/>
-
-## 파일 구성
-
-| 파일 | 역할 |
+| 항목 | 값 |
 | --- | --- |
-| `index.html` | 앱 전체. UI·로직·CSS 가 한 파일에 들어있는 SPA |
-| `server.js` | 정적 서빙 + `/config.js`(env 주입) + `/api/holidays/:year`(공휴일 프록시) + `/healthz`·`/healthz/db` |
-| `supabase/schema.sql` | 테이블 + RLS. SQL Editor 에 붙여넣기용, 재실행 안전 |
-| `supabase/keepalive.sql` | 평일 오전 Render 웨이크업 핑 (pg_cron). SQL Editor 에 붙여넣기용, 재실행 안전 |
-| `.env.example` | 로컬 개발용 환경 변수 템플릿 |
+| Branch | `main` |
+| Build Command | 비워둠 |
+| Start Command | `node server.js` |
 
-<br/>
+환경 변수:
 
-## 자주 막히는 부분
+| 이름 | 설명 |
+| --- | --- |
+| `SUPABASE_URL` | Supabase Project URL |
+| `SUPABASE_ANON_KEY` | Supabase `anon` 키 |
+| `HOLIDAY_API_KEY` | 공공데이터포털 특일 정보 API 키. 선택 사항이며, 없으면 공휴일 표시만 빠집니다. |
+
+배포가 끝나고 상단 상태 표시가 **서버에 저장됨**으로 바뀌면 연결된 것입니다.
+
+### 3. 슬립 방지 (선택)
+
+무료 플랜은 일정 시간 요청이 없으면 잠듭니다. 이를 줄이기 위한 장치가 두 가지 들어 있습니다.
+
+- **`supabase/keepalive.sql`**: SQL Editor에서 한 번 실행하면, 공휴일을 뺀 평일 08:07~13:55(KST)에 12분 간격으로 Render 서버를 깨웁니다. 밤과 주말에는 일부러 깨우지 않으므로 그 시간대 첫 접속은 조금 느릴 수 있습니다.
+- **`.github/workflows/supabase-keepalive.yml`**: Supabase 무료 프로젝트는 7일 동안 활동이 없으면 일시 중지됩니다. 이 워크플로가 매일 데이터베이스를 한 번 조회해 이를 막습니다. GitHub는 60일 동안 커밋이 없는 저장소의 예약 워크플로를 끄므로, 가끔 Actions 탭에서 켜져 있는지 확인해 주세요.
+
+## 구조
+
+| 경로 | 역할 |
+| --- | --- |
+| `index.html` | 앱 전체. 화면, 로직, 스타일이 한 파일에 있습니다. |
+| `polish.js` | 애니메이션과 연출. 없어도 앱은 동작합니다. |
+| `server.js` | 정적 파일 제공, `/config.js` 환경 변수 주입, `/api/holidays/:year` 공휴일 프록시, `/healthz` 헬스체크 |
+| `supabase/schema.sql` | 테이블, 실시간 구독, 접근 정책 |
+| `supabase/keepalive.sql` | 평일 오전 서버 깨우기 작업 (pg_cron) |
+
+## 문제 해결
 
 | 증상 | 확인할 것 |
 | --- | --- |
-| "설정 누락" 표시 | Render Environment 에 `SUPABASE_URL` / `SUPABASE_ANON_KEY` 둘 다 있는지. env 를 바꿨으면 Manual Deploy 한 번 더 |
-| "연결 오류 · 재시도" | 스키마를 적용했는지, anon key 를 썼는지 (`service_role` 아님). 표시줄 클릭 시 재연결 시도 |
-| 설정에 "회식 기능을 켜려면…" 안내 | `schema.sql` 재실행 필요 (dinners 테이블이 아직 없음) |
-| 추가는 되는데 남에게 안 보임 | Supabase → Database → Replication 에서 `supabase_realtime` publication 에 테이블들이 들어있는지 |
-| 첫 접속이 수십 초 느림 | Render Free 의 sleep. 공휴일 뺀 평일 08:07~14시(KST)엔 Supabase pg_cron 이 12분마다 `/healthz` 를 핑해 깨워둠 — **SQL Editor 에서 `supabase/keepalive.sql` 을 한 번 실행해야 켜짐.** 밤·주말·공휴일엔 일부러 잠들게 둬서 첫 접속만 느림. 그 시간대까지 원하면 UptimeRobot 으로 `/healthz` 를 5분마다 핑 |
-| Supabase 에서 "프로젝트 일시중지 예정" 메일 | Supabase Free 는 7일간 요청이 없으면 자동 일시중지. `.github/workflows/supabase-keepalive.yml` 이 **매일**(주말·공휴일 포함) `/healthz/db` 를 쳐서 활동을 남김. 메일이 계속 오면 Actions 탭에서 이 워크플로가 켜져 있는지 확인 |
+| 상태 표시가 "설정 누락" | Render에 `SUPABASE_URL`, `SUPABASE_ANON_KEY`가 모두 있는지 확인하고 다시 배포합니다. |
+| 상태 표시가 "연결 오류" | `schema.sql`을 실행했는지, `anon` 키를 넣었는지 확인합니다. 표시를 누르면 다시 연결합니다. |
+| 식당 관리나 마감 시각이 저장되지 않음 | 최신 `schema.sql`을 다시 실행합니다. `places`, `app_settings` 테이블이 필요합니다. |
+| 다른 사람의 변경이 바로 안 보임 | Supabase **Database → Replication**에서 `supabase_realtime`에 테이블이 포함되어 있는지 확인합니다. |
+| 첫 접속이 수십 초 걸림 | Render 무료 플랜이 잠든 상태입니다. 위의 슬립 방지 설정을 참고하세요. |
 
-투표는 계정 없이 localStorage 의 익명 id 로 구분합니다. 시크릿 모드나 캐시 삭제 후엔
-새 사람으로 취급되는데, 점심 정하는 용도엔 이 정도가 적당하다고 판단했습니다.
+## 참고
 
-데이터 백업은 Supabase 가 무료 플랜에서도 일일 백업 7일치를 자동 보관하고,
-급하면 SQL Editor 에서 `select * from entries;` 찍고 Download CSV 하면 됩니다.
+- 별도 로그인이 없어서, 링크를 아는 사람은 누구나 읽고 쓸 수 있습니다. 팀 내부용으로만 공유해 주세요.
+- 투표자는 브라우저에 저장된 익명 ID로 구분하므로, 시크릿 창이나 브라우저 데이터를 지운 뒤에는 새 사람으로 인식됩니다.
+- Supabase는 무료 플랜에서도 최근 7일치 백업을 자동으로 보관합니다.
