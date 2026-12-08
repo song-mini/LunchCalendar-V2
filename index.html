@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-glass="on">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -275,7 +275,6 @@
   .ti-check{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
   .ti-chevron-left{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E"); }
   .ti-chevron-right{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E"); }
-  .ti-droplet{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z'/%3E%3C/svg%3E"); }
   .ti-circle-dot{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E"); }
   .ti-clipboard-list{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12l.01 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3Cpath d='M9 16l.01 0'/%3E%3Cpath d='M13 16l2 0'/%3E%3C/svg%3E"); }
   .ti-cloud{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'/%3E%3C/svg%3E"); }
@@ -1906,6 +1905,11 @@
   .msub b{ color: var(--text-2); font-weight: 600; }
   .msub .msub-hl{ color: var(--hol-t); }
   .btn-block{ width: 100%; justify-content: center; }
+  .add-row{ display: flex; gap: 8px; }
+  .add-row .btn-block{ flex: 1; width: auto; }
+  .add-rand{ flex-shrink: 0; white-space: nowrap; }
+  .add-rand .ti{ transition: transform .5s var(--ease-spring); }
+  .add-rand:hover .ti, .add-rand.rolling .ti{ transform: rotate(180deg); }
 
   /* ============================================================
      회식 날짜 잡기 — 미니 캘린더
@@ -2387,10 +2391,10 @@
   }
 
   /* ============================================================
-     유리 효과 (리퀴드 글래스) — 설정의 '유리' 스위치, <html data-glass="on">.
-     애플 HIG 원칙대로 '조작 레이어'에만 쓴다: 상단 바 · 월 선택 · 설정 팝오버 · 모달 · 토스트.
-     콘텐츠(달력 칸 · 오늘 카드 · 회식 배너)와 배경은 손대지 않는다 — 유리가 콘텐츠를 돋보이게
-     해야지 콘텐츠가 유리가 되면 위계가 무너진다. 유리 위에 유리를 겹치지도 않는다.
+     유리 (리퀴드 글래스) — 유일한 디자인 모드라 <html data-glass="on"> 은 항상 붙어 있다
+     (예전엔 설정 스위치였다. 셀렉터를 그대로 둔 건 특이도를 바꾸지 않으려고).
+     애플 HIG 원칙: 유리는 위에 떠 있는 것 — 창 · 상단 바 · 월 선택 · 오늘 위젯 · 설정 팝오버 · 모달 · 토스트.
+     달력 칸과 회식 배너(콘텐츠)는 불투명 — 콘텐츠까지 유리면 위계가 무너지고 요란해진다.
      regular 변형: 블러 + 채도·밝기 보정으로 뒤가 비쳐도 글자가 읽히게. 색 입히기는 최소.
      모서리는 동심원 — 안쪽 반경 = 바깥 반경 − 안쪽 여백.
      ============================================================ */
@@ -2408,6 +2412,24 @@
     --glass-rim:   inset 0 0 0 .5px rgba(255,255,255,.10), inset 0 1px 0 rgba(255,255,255,.12);
     --glass-lift:  0 10px 28px -10px rgba(0,0,0,.55);
   }
+
+  /* 창과 오늘 위젯 — 뒤의 은은한 팔레트 빛(.bg-aurora)이 비치는 얇은 유리 (넓은 화면만.
+     폰은 창 전체 블러가 스크롤마다 비싸서 거의 불투명하게) */
+  [data-glass="on"] .window{
+    background: color-mix(in oklch, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(32px) saturate(170%); backdrop-filter: blur(32px) saturate(170%);
+    border-color: transparent; border-radius: 22px;
+    box-shadow: var(--glass-rim), var(--shadow-window);
+  }
+  [data-glass="on"] .today-card{
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    border-color: transparent; border-radius: 18px;
+    box-shadow: var(--glass-rim), var(--glass-lift);
+  }
+  [data-glass="on"] .big-date{ background-color: transparent; }
+  [data-glass="on"] .bg-aurora.a1{ background: radial-gradient(circle, color-mix(in oklch, var(--accent) 24%, transparent), transparent 68%); }
+  [data-glass="on"] .bg-aurora.a2{ background: radial-gradient(circle, color-mix(in oklch, var(--teal) 22%, transparent), transparent 68%); }
 
   /* 상단 바 — 스크롤해도 위에 붙어 있고, 밑으로 지나가는 내용이 흐리게 비친다.
      창의 overflow 를 hidden → clip 으로 바꿔야 sticky 가 페이지 스크롤에 붙는다 */
@@ -2471,10 +2493,12 @@
     /* 두 줄 세그먼트 — 캡슐이면 덩어리처럼 보여 둥근 사각형으로 (바깥 19 = 안쪽 15 + 여백 4) */
     [data-glass="on"] .tabs-wrap{ border-radius: 19px; }
     [data-glass="on"]{ --glass-blur: blur(18px) saturate(170%); }
+    [data-glass="on"] .window{ -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklch, var(--surface) 92%, transparent); }
   }
   /* 기기에서 '투명도 줄이기'나 '대비 높이기'를 켰으면 불투명하게 */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more){
     [data-glass="on"]{ --glass-fill: var(--surface-solid); --glass-thick: var(--surface-solid); --glass-blur: none; }
+    [data-glass="on"] .window{ background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -2511,7 +2535,7 @@
     if(FONT_IDS.indexOf(fnt) < 0) fnt = 'default';
     localStorage.setItem('gtl-font', fnt);
     document.documentElement.setAttribute('data-font', fnt);
-    if(localStorage.getItem('gtl-glass') === 'on') document.documentElement.setAttribute('data-glass', 'on');
+    localStorage.removeItem('gtl-glass');   // 유리 스위치는 없어졌다 (이제 항상 유리)
     // 예전 '상단 카드' 레이아웃 설정은 없어졌다 — 남은 저장값 정리
     localStorage.removeItem('gtl-layout');
   } catch(e) {}
@@ -4548,9 +4572,14 @@ function buildModalShellHTML(dn){
                    onkeydown="if(event.key==='Enter'){event.preventDefault();onAddClick(${dn})}" />
           </div>
         </div>
-        <button class="btn btn-primary btn-block" type="button" onclick="onAddClick(${dn})">
-          <i class="ti ti-plus"></i>후보 추가
-        </button>
+        <div class="add-row">
+          <button class="btn btn-ghost add-rand" type="button" onclick="onRandomAddClick(${dn}, this)" title="지금까지 올라온 식당 중 하나를 무작위로 (구내식당 제외)">
+            <i class="ti ti-dice-5"></i>랜덤 추가
+          </button>
+          <button class="btn btn-primary btn-block" type="button" onclick="onAddClick(${dn})">
+            <i class="ti ti-plus"></i>후보 추가
+          </button>
+        </div>
 
         <div class="mfooter">
           <i class="ti ti-cloud" style="font-size:13px"></i>
@@ -4666,6 +4695,37 @@ async function onAddClick(dn){
 }
 function onDeleteClick(entryId){
   return deleteEntryWithUndo(entryId);
+}
+// 랜덤 추가 — 지금까지 한 번이라도 올라온 식당 중에서 하나를 골라 바로 후보에 넣는다.
+// 구내식당, 그날 이미 있는 후보, 최근 3일 1위 메뉴는 뺀다 (최근 것까지 빼면 남는 게 없을 땐 최근 것은 허용)
+let _randBusy = false;
+async function onRandomAddClick(dn, btn){
+  if(_randBusy) return;
+  const today = ((((D[curYear]||{})[cur])||{})[dn] || {}).entries || [];
+  const have = new Set(today.map(e => _menuKey(e.name)));
+  const all = getAllRestaurantNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)));
+  const recent = recentLunchKeys();
+  const fresh = all.filter(n => !recent.has(_menuKey(n)));
+  const pool = fresh.length ? fresh : all;
+  if(!pool.length){ showToast('랜덤으로 고를 식당이 아직 없어요', 'err'); return; }
+  const name = pool[Math.floor(Math.random() * pool.length)];
+  _randBusy = true;
+  const inp = document.getElementById('nName');
+  // 입력칸에서 이름이 몇 번 바뀌다 멈춘다 — 무엇이 들어가는지 보이게
+  if(inp && !prefersReducedMotion() && pool.length > 1){
+    if(btn) btn.classList.add('rolling');
+    for(let k = 0; k < 7; k++){
+      inp.value = pool[Math.floor(Math.random() * pool.length)];
+      await new Promise(r => setTimeout(r, 45 + k * 18));
+    }
+    if(btn) btn.classList.remove('rolling');
+  }
+  if(inp) inp.value = name;
+  const ok = await addEntryAsync(dn, name, '');
+  _randBusy = false;
+  if(inp) inp.value = '';
+  es.name = '';
+  if(ok) showToast('\u2018' + name + '\u2019 후보에 넣었어요', 'ok');
 }
 
 function onEditClick(entryId){
@@ -4874,7 +4934,6 @@ setInterval(() => {
       palette: root.getAttribute('data-palette') || 'apricot',
       font:    root.getAttribute('data-font')    || 'default',
       dark:    (root.getAttribute('data-theme') === 'dark'),
-      glass:   (root.getAttribute('data-glass') === 'on'),
     };
   }
   function setState(part){
@@ -4887,10 +4946,6 @@ setInterval(() => {
     if(part.font){
       root.setAttribute('data-font', part.font);
       try { localStorage.setItem('gtl-font', part.font); } catch(e){}
-    }
-    if(typeof part.glass === 'boolean'){
-      if(part.glass) root.setAttribute('data-glass', 'on'); else root.removeAttribute('data-glass');
-      try { localStorage.setItem('gtl-glass', part.glass ? 'on' : 'off'); } catch(e){}
     }
     if(typeof part.dark === 'boolean'){
       const t = part.dark ? 'dark' : 'light';
@@ -4947,9 +5002,6 @@ setInterval(() => {
           '<button class="twk-mode'+(s.dark?' on':'')+'" type="button" data-twk-act="dark" aria-pressed="'+s.dark+'" aria-label="다크 모드">'+
             '<i class="ti '+(s.dark?'ti-moon':'ti-sun')+'"></i>다크<span class="twk-switch"></span>'+
           '</button>'+
-          '<button class="twk-mode'+(s.glass?' on':'')+'" type="button" data-twk-act="glass" aria-pressed="'+s.glass+'" aria-label="유리 효과" title="유리 효과 — 상단 바·월 선택·팝업을 반투명 유리로">'+
-            '<i class="ti ti-droplet"></i>유리<span class="twk-switch"></span>'+
-          '</button>'+
           '<button class="twk-close" type="button" data-twk-act="close" aria-label="닫기"><i class="ti ti-x" style="font-size:16px"></i></button>'+
         '</div>'+
       '</div>'+
@@ -5000,9 +5052,6 @@ setInterval(() => {
     });
     panel.querySelectorAll('[data-twk-act="dark"]').forEach(function(el){
       el.addEventListener('click', function(){ setState({ dark: !getState().dark }); });
-    });
-    panel.querySelectorAll('[data-twk-act="glass"]').forEach(function(el){
-      el.addEventListener('click', function(){ setState({ glass: !getState().glass }); });
     });
     panel.querySelectorAll('[data-twk-act="close"]').forEach(function(el){
       el.addEventListener('click', closeTweaks);
