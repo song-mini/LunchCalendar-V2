@@ -175,7 +175,7 @@ CREATE POLICY "anyone deletes dinner votes"  ON public.dinner_votes  FOR DELETE 
 
 -- ===========================================================
 -- 7) 식당 정보 — places
---    식당별 가격대 태그와 '랜덤 추가에서 제외' 여부.
+--    식당별 가격대 태그, '랜덤 추가에서 제외' 여부, 식당 관리에서 직접 추가·삭제한 식당.
 --    key 는 이름에서 공백을 빼고 소문자로 만든 값 (같은 식당을 띄어쓰기만 다르게 적어도 하나로).
 --    기존 배포에 추가하려면 이 파일 전체를 SQL Editor 에서 다시 실행 (idempotent).
 -- ===========================================================
@@ -186,6 +186,9 @@ CREATE TABLE IF NOT EXISTS public.places (
   hidden      boolean   DEFAULT false,
   updated_at  timestamptz DEFAULT now()
 );
+
+-- 식당 관리에서 X 로 지운 식당 (지난 기록은 그대로, 목록·랜덤·자동완성에서만 빠짐)
+ALTER TABLE public.places ADD COLUMN IF NOT EXISTS removed boolean DEFAULT false;
 
 DO $$
 BEGIN

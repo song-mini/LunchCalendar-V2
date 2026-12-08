@@ -1911,7 +1911,18 @@
   /* 식당 관리 */
   .modal-places{ width: min(560px, 100%); }
   .pm-warn{ margin-bottom: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--off-bg); color: var(--off-t); }
-  .pm-search{ margin-bottom: 10px; }
+  .pm-top{ display: flex; gap: 8px; margin-bottom: 10px; }
+  .pm-search{ flex: 1; min-width: 0; }
+  .pm-add{
+    flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 0 14px; border: 0; border-radius: var(--r-sm);
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .pm-add[disabled]{ opacity: .35; cursor: default; }
+  .pm-del{
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 9999px;
+    background: transparent; color: var(--text-3); cursor: pointer;
+  }
+  .pm-del:hover{ background: var(--hol-bg); color: var(--hol-t); }
   .pm-list{ max-height: min(56vh, 460px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
   .pm-row{
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -3218,15 +3229,15 @@ function subscribe(){
 /* ---------- 식당 정보(places) ---------- */
 // 식당 정보는 이름 대신 _menuKey(공백 제거·소문자) 로 묶는다 — 띄어쓰기만 다른 같은 식당을 하나로.
 // 테이블이 없으면(schema.sql 미적용) 가격 태그·랜덤 제외만 꺼지고 나머지는 그대로 동작한다.
-let PLACES = new Map();          // key -> { key, name, price, hidden }
+let PLACES = new Map();          // key -> { key, name, price, hidden, removed }
 let _placesReady = false, _placesSubscribed = false;
 const PRICE_LABEL = ['', '₩', '₩₩', '₩₩₩'];
 const PRICE_DESC  = ['', '만 원 이하', '1~1.5만 원', '1.5만 원 이상'];
 async function loadPlaces(){
   try{
-    const pRes = await sb.from('places').select('key,name,price,hidden').order('key');
+    const pRes = await sb.from('places').select('*').order('key');
     if(pRes.error) throw pRes.error;
-    PLACES = new Map((pRes.data || []).map(r => [r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden }]));
+    PLACES = new Map((pRes.data || []).map(r => [r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden, removed:!!r.removed }]));
     _placesReady = true;
   }catch(e){
     console.warn('[식당 정보] 로드 실패 — supabase/schema.sql 재실행이 필요할 수 있어요:', e && e.message);
@@ -3241,7 +3252,7 @@ function subscribePlaces(){
     .on('postgres_changes',{event:'*',schema:'public',table:'places'}, p => {
       const r = p.eventType === 'DELETE' ? p.old : p.new;
       if(p.eventType === 'DELETE') PLACES.delete(r.key);
-      else PLACES.set(r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden });
+      else PLACES.set(r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden, removed:!!r.removed });
       rerender();
       if(window._refreshPlaceManager) window._refreshPlaceManager();
     })
@@ -3260,12 +3271,12 @@ async function savePlace(name, patch){
   if(!_placesReady){ showToast('식당 정보를 쓰려면 supabase/schema.sql 을 한 번 더 실행해 주세요', 'err'); return; }
   const key = _menuKey(name);
   const before = PLACES.get(key);
-  const row = Object.assign({ key, name, price:0, hidden:false }, before || {}, patch, { key, name: (before && before.name) || name });
+  const row = Object.assign({ key, name, price:0, hidden:false, removed:false }, before || {}, patch, { key, name: (before && before.name) || name });
   PLACES.set(key, row);
   rerender();
   setSyncState('sv');
   const { error } = await sb.from('places').upsert(
-    { key, name: row.name, price: row.price, hidden: row.hidden, updated_at: new Date().toISOString() },
+    { key, name: row.name, price: row.price, hidden: row.hidden, removed: row.removed, updated_at: new Date().toISOString() },
     { onConflict: 'key' });
   if(error){
     if(before) PLACES.set(key, before); else PLACES.delete(key);
@@ -4657,7 +4668,7 @@ function buildModalShellHTML(dn){
   const dow=DOW_KR[new Date(curYear,cur-1,dn).getDay()];
   const dnr=getDinnerOn(curYear,cur,dn);
 
-  const dataListHTML = datalistHTML('restNames', getAllRestaurantNames());
+  const dataListHTML = datalistHTML('restNames', _allPlaceNames());
 
   return `
     <div class="backdrop" onclick="closeMod(event,this)">
@@ -4819,7 +4830,7 @@ async function onRandomAddClick(dn, btn){
   if(_randBusy) return;
   const today = ((((D[curYear]||{})[cur])||{})[dn] || {}).entries || [];
   const have = new Set(today.map(e => _menuKey(e.name)));
-  const all = getAllRestaurantNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)) && !(placeInfo(n) || {}).hidden);
+  const all = _allPlaceNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)) && !(placeInfo(n) || {}).hidden);
   const recent = recentLunchKeys();
   const fresh = all.filter(n => !recent.has(_menuKey(n)));
   const pool = fresh.length ? fresh : all;
@@ -4947,18 +4958,45 @@ function openStats(){
 
 /* ---------- 식당 관리 (설정 → 식당 목록) ---------- */
 // 지금까지 올라온 식당 전부 + 정보만 있는 식당. 가격대 태그를 달고,
-// '랜덤 제외'를 켜면 랜덤 추가에서 빠진다 (폐업 · 다시 가기 싫은 곳).
+// '랜덤 제외'를 켜면 랜덤 추가에서 빠진다. 직접 추가한 식당도 목록·랜덤·자동완성에 들어가고,
+// X 로 지운 식당(removed)은 지난 기록이 있어도 목록·랜덤·자동완성에서 빠진다 (통계에는 그대로 남음).
 let _pmQuery = '';
 function _allPlaceNames(){
   const byKey = new Map();
   getAllRestaurantNames().forEach(n => { const k = _menuKey(n); if(!byKey.has(k)) byKey.set(k, n); });
   PLACES.forEach(p => { if(!byKey.has(p.key)) byKey.set(p.key, p.name); });
+  PLACES.forEach(p => { if(p.removed) byKey.delete(p.key); });
   return [...byKey.values()].sort((a,b) => a.localeCompare(b, 'ko'));
+}
+function _pmAddState(){
+  const name = _pmQuery.trim();
+  const k = _menuKey(name);
+  if(!name) return { ok:false };
+  if(name.length > 30) return { ok:false, why:'30자까지' };
+  if(_allPlaceNames().some(n => _menuKey(n) === k)) return { ok:false, why:'이미 있어요' };
+  return { ok:true, name };
+}
+async function onPlaceAdd(){
+  const st = _pmAddState();
+  if(!st.ok){ if(st.why) showToast(st.why, 'err'); return; }
+  const inp = document.getElementById('pmSearch');
+  _pmQuery = '';
+  if(inp) inp.value = '';
+  await savePlace(st.name, { removed:false });
+  _refreshPlaceManager();
+  showToast('\u2018' + st.name + '\u2019 추가했어요', 'ok');
+}
+function onPlaceRemove(name){
+  savePlace(name, { removed:true }).then(() => _refreshPlaceManager());
+  showToast('\u2018' + name + '\u2019 목록에서 뺐어요', '', {
+    icon: 'ti-trash', action: '되돌리기', duration: 5000,
+    onAction: () => savePlace(name, { removed:false }).then(() => _refreshPlaceManager()),
+  });
 }
 function placeRowsHTML(){
   const q = _menuKey(_pmQuery);
   const names = _allPlaceNames().filter(n => !q || _menuKey(n).includes(q));
-  if(!names.length) return '<div class="st-empty">' + (q ? '검색 결과가 없어요' : '아직 올라온 식당이 없어요') + '</div>';
+  if(!names.length) return '<div class="st-empty">' + (q ? '목록에 없어요 · 추가를 누르면 새로 넣어요' : '아직 식당이 없어요') + '</div>';
   return names.map(n => {
     const p = placeInfo(n) || { price:0, hidden:false };
     const nm = esc(n).replace(/'/g, '&#39;');
@@ -4972,6 +5010,7 @@ function placeRowsHTML(){
         '</div>' +
         '<button type="button" class="pm-hide' + (p.hidden ? ' on' : '') + '" aria-pressed="' + p.hidden + '" onclick="savePlace(' + js + ',{hidden:' + !p.hidden + '})" title="랜덤 추가에서 빼기">' +
           '<span>랜덤 제외</span><span class="twk-switch"></span></button>' +
+        '<button type="button" class="pm-del" onclick="onPlaceRemove(' + js + ')" aria-label="목록에서 삭제" title="목록에서 삭제"><i class="ti ti-x"></i></button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -4979,6 +5018,10 @@ function placeRowsHTML(){
 function _refreshPlaceManager(){
   const box = document.getElementById('pmList');
   if(box) box.innerHTML = placeRowsHTML();
+  const add = document.getElementById('pmAdd');
+  if(add) add.disabled = !_pmAddState().ok;
+  const cnt = document.getElementById('pmCount');
+  if(cnt) cnt.textContent = _allPlaceNames().length;
 }
 window._refreshPlaceManager = _refreshPlaceManager;
 function openPlaceManager(){
@@ -4990,12 +5033,17 @@ function openPlaceManager(){
         <div class="mhdr">
           <div>
             <div class="mtitle">식당 관리</div>
-            <div class="msub">가격대 태그는 후보 옆에 표시되고, 랜덤 제외한 곳은 랜덤 추가에서 빠져요</div>
+            <div class="msub"><b id="pmCount">${_allPlaceNames().length}</b>곳 · 랜덤 제외한 곳은 랜덤 추가에서 빠져요</div>
           </div>
           <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
         </div>
         ${_placesReady ? '' : '<div class="twk-hint pm-warn">식당 정보를 저장하려면 Supabase SQL Editor 에서 <b>supabase/schema.sql</b> 을 한 번 더 실행해 주세요.</div>'}
-        <input class="inp pm-search" type="search" placeholder="식당 검색" autocomplete="off" oninput="_pmQuery=this.value;_refreshPlaceManager()" />
+        <div class="pm-top">
+          <input class="inp pm-search" id="pmSearch" type="search" maxlength="30" placeholder="식당 검색 또는 새 식당 이름" autocomplete="off"
+                 oninput="_pmQuery=this.value;_refreshPlaceManager()"
+                 onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();onPlaceAdd()}" />
+          <button class="pm-add" id="pmAdd" type="button" onclick="onPlaceAdd()" disabled><i class="ti ti-plus"></i>추가</button>
+        </div>
         <div class="pm-list" id="pmList">${placeRowsHTML()}</div>
       </div>
     </div>`;
@@ -5019,7 +5067,7 @@ function openHelp(){
             ['ti-bowl','오늘의 점심','왼쪽 카드에 오늘 후보와 1위가 정리됩니다. 후보가 2개 이상이면 <b>메뉴 정해줘</b>로 무작위 추첨할 수 있고, 최근 3일 1위 메뉴는 빼고 뽑을 수 있어요.'],
             ['ti-thumb-up','투표','후보마다 한 사람당 1표. 가장 많이 받은 후보가 1위로 올라갑니다.'],
             ['ti-dice-5','랜덤 추가','후보 추가 창에서 지금까지 올라온 식당 중 하나를 골라 바로 넣어요. 구내식당과 랜덤 제외한 곳은 빠집니다.'],
-            ['ti-map-pin','식당 관리','설정 → 식당 관리에서 가격대를 적고, 랜덤에서 뺄 곳을 고릅니다. 후보의 지도 버튼은 네이버지도로 연결돼요.'],
+            ['ti-map-pin','식당 관리','설정 → 식당 관리에서 식당을 추가하거나 X 로 지우고, 가격대와 랜덤 제외를 정합니다. 후보의 지도 버튼은 네이버지도로 연결돼요.'],
             ['ti-chart-bar','통계','상단의 통계 버튼에서 이번 달 · 올해 · 전체 기간의 1위 횟수와 자주 올라온 식당을 봅니다.'],
             ['ti-beer','회식','설정에서 날짜를 잡으면 달력과 상단 배너에 표시되고, 배너에서 장소 후보를 올려 투표합니다.'],
             ['ti-calendar-event','달 이동','← → 키, 마우스 휠, 모바일은 좌우로 밀기. T 키는 오늘로, D 키는 다크 모드 전환.']
