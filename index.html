@@ -276,7 +276,6 @@
   .ti-chevron-left{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E"); }
   .ti-chevron-right{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E"); }
   .ti-chart-bar{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M4 20h14'/%3E%3C/svg%3E"); }
-  .ti-clock{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 7v5l3 3'/%3E%3C/svg%3E"); }
   .ti-circle-dot{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E"); }
   .ti-clipboard-list{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12l.01 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3Cpath d='M9 16l.01 0'/%3E%3Cpath d='M13 16l2 0'/%3E%3C/svg%3E"); }
   .ti-cloud{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'/%3E%3C/svg%3E"); }
@@ -753,8 +752,6 @@
     gap: 8px; margin-bottom: 12px;
   }
   .today-card .ti-head .ti-titles { min-width: 0; }
-  .today-card .ti-sub { margin-top: 4px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-  .today-leader.fixed { border-color: color-mix(in oklch, var(--accent) 40%, transparent); background: color-mix(in oklch, var(--accent-soft) 55%, var(--surface-2)); }
   .today-leader .ptags { margin-top: 6px; }
   .today-card h2 {
     display: flex; align-items: center; gap: 8px;
@@ -1648,17 +1645,10 @@
     transition: all var(--dur-fast) var(--ease-out);
   }
   .emap:hover{ background: var(--surface-3); color: var(--accent); }
-  .evote[disabled]{ cursor: default; opacity: .6; }
-  .evote[disabled]:hover{ border-color: var(--bd); }
-  .evote[disabled]:hover i{ transform: none; }
   .ptags{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
   .ptag{
     padding: 1px 7px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; line-height: 1.6;
     color: var(--text-2); background: var(--surface-3); font-variant-numeric: tabular-nums;
-  }
-  .fixed-tag{
-    margin-left: 6px; padding: 1px 7px; border-radius: 9999px; vertical-align: 1px;
-    font-size: 10.5px; font-weight: 700; color: var(--surface-solid); background: var(--accent);
   }
 
   .empty-state{ text-align:center; padding: 22px 0 14px; color: var(--text-3); font-size: 13px; }
@@ -1885,16 +1875,6 @@
   .twk-btn-wide:hover{ opacity: .88; }
   .twk-btn-wide:active{ transform: scale(.98); }
   .twk-hint{ font-size: 11px; color: var(--text-3); line-height: 1.55; }
-  .twk-row{
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; color: var(--text-2); margin-bottom: 8px;
-  }
-  .twk-row > span{ display: inline-flex; align-items: center; gap: 6px; }
-  .twk-row .ti{ font-size: 14px; color: var(--text-3); }
-  .twk-select{
-    height: 30px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--bd);
-    background: var(--surface-solid); color: var(--text); font-size: 12.5px; cursor: pointer;
-  }
   .twk-btn-line{
     width: 100%; height: 36px; padding: 0 12px; border-radius: var(--r-sm);
     border: 1px solid var(--bd); background: var(--surface-2); color: var(--text);
@@ -1944,7 +1924,6 @@
   .pm-price{ display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--surface-3); }
   .pm-price button{ border: 0; background: transparent; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 9999px; font-size: 11.5px; color: var(--text-3); cursor: pointer; }
   .pm-price button.on{ background: var(--surface-solid); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-  .pm-walk{ height: 28px; padding: 0 6px; border-radius: 9999px; border: 1px solid var(--bd); background: var(--surface-solid); color: var(--text-2); font-size: 11.5px; }
   .pm-hide{ display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--text-3); font-size: 11.5px; cursor: pointer; padding: 0 2px; }
   .pm-hide.on{ color: var(--accent); }
   .pm-hide.on .twk-switch{ background: var(--accent); }
@@ -2758,12 +2737,11 @@
 
   // 식당 정보 · 팀 설정 seed
   const places = [
-    {key:'한판돼지삼겹살', name:'한판돼지 삼겹살', price:2, walk:5, hidden:false},
-    {key:'이대로국밥', name:'이대로 국밥', price:1, walk:3, hidden:false},
-    {key:'스시노부', name:'스시노부', price:3, walk:10, hidden:false},
-    {key:'김밥천국', name:'김밥천국', price:1, walk:2, hidden:false},
+    {key:'한판돼지삼겹살', name:'한판돼지 삼겹살', price:2, hidden:false},
+    {key:'이대로국밥', name:'이대로 국밥', price:1, hidden:false},
+    {key:'스시노부', name:'스시노부', price:3, hidden:false},
+    {key:'김밥천국', name:'김밥천국', price:1, hidden:false},
   ];
-  const app_settings = [ {key:'vote_deadline', value:'11:30'} ];
 
   function makeFilter(rows){
     const ctx = { rows: rows.slice(), filters: [] };
@@ -2777,7 +2755,7 @@
     };
     return api;
   }
-  const tables = { entries, votes, dinners, dinner_places, dinner_votes, places, app_settings };
+  const tables = { entries, votes, dinners, dinner_places, dinner_votes, places };
   const idCounters = { entries: 100, dinners: 50, dinner_places: 500 };
 
   // Mock realtime — mirrors Supabase postgres_changes so the app code path
@@ -3237,29 +3215,22 @@ function subscribe(){
     .subscribe();
 }
 
-/* ---------- 식당 정보(places) · 팀 설정(app_settings) ---------- */
+/* ---------- 식당 정보(places) ---------- */
 // 식당 정보는 이름 대신 _menuKey(공백 제거·소문자) 로 묶는다 — 띄어쓰기만 다른 같은 식당을 하나로.
-// 테이블이 없으면(schema.sql 미적용) 태그·숨김·마감 시간 변경만 꺼지고 나머지는 그대로 동작한다.
-let PLACES = new Map();          // key -> { key, name, price, walk, hidden }
-let SETTINGS = {};               // key -> value
+// 테이블이 없으면(schema.sql 미적용) 가격 태그·랜덤 제외만 꺼지고 나머지는 그대로 동작한다.
+let PLACES = new Map();          // key -> { key, name, price, hidden }
 let _placesReady = false, _placesSubscribed = false;
-const DEFAULT_DEADLINE = '11:30';
 const PRICE_LABEL = ['', '₩', '₩₩', '₩₩₩'];
 const PRICE_DESC  = ['', '만 원 이하', '1~1.5만 원', '1.5만 원 이상'];
 async function loadPlaces(){
   try{
-    const [pRes, sRes] = await Promise.all([
-      sb.from('places').select('key,name,price,walk,hidden').order('key'),
-      sb.from('app_settings').select('key,value'),
-    ]);
-    for(const r of [pRes, sRes]) if(r.error) throw r.error;
-    PLACES = new Map((pRes.data || []).map(r => [r.key, { key:r.key, name:r.name, price:r.price||0, walk:r.walk||0, hidden:!!r.hidden }]));
-    SETTINGS = {};
-    (sRes.data || []).forEach(r => { SETTINGS[r.key] = r.value || ''; });
+    const pRes = await sb.from('places').select('key,name,price,hidden').order('key');
+    if(pRes.error) throw pRes.error;
+    PLACES = new Map((pRes.data || []).map(r => [r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden }]));
     _placesReady = true;
   }catch(e){
     console.warn('[식당 정보] 로드 실패 — supabase/schema.sql 재실행이 필요할 수 있어요:', e && e.message);
-    PLACES = new Map(); SETTINGS = {};
+    PLACES = new Map();
     _placesReady = false;
   }
 }
@@ -3270,40 +3241,31 @@ function subscribePlaces(){
     .on('postgres_changes',{event:'*',schema:'public',table:'places'}, p => {
       const r = p.eventType === 'DELETE' ? p.old : p.new;
       if(p.eventType === 'DELETE') PLACES.delete(r.key);
-      else PLACES.set(r.key, { key:r.key, name:r.name, price:r.price||0, walk:r.walk||0, hidden:!!r.hidden });
+      else PLACES.set(r.key, { key:r.key, name:r.name, price:r.price||0, hidden:!!r.hidden });
       rerender();
       if(window._refreshPlaceManager) window._refreshPlaceManager();
-    })
-    .on('postgres_changes',{event:'*',schema:'public',table:'app_settings'}, p => {
-      const r = p.new || {};
-      if(r.key) SETTINGS[r.key] = r.value || '';
-      rerender();
-      if(window._refreshTweaks) window._refreshTweaks();
     })
     .subscribe();
 }
 function placeInfo(name){ return PLACES.get(_menuKey(name)) || null; }
 function mapUrl(name){ return 'https://map.naver.com/p/search/' + encodeURIComponent(name); }
-// 가격대 · 도보 거리 태그 (정보가 있을 때만)
+// 가격대 태그 (정보가 있을 때만)
 function placeTagsHTML(name){
   const p = placeInfo(name);
-  if(!p || (!p.price && !p.walk)) return '';
-  return '<div class="ptags">' +
-    (p.price ? '<span class="ptag" title="' + PRICE_DESC[p.price] + '">' + PRICE_LABEL[p.price] + '</span>' : '') +
-    (p.walk ? '<span class="ptag">도보 ' + p.walk + '분</span>' : '') +
-  '</div>';
+  if(!p || !p.price) return '';
+  return '<div class="ptags"><span class="ptag" title="' + PRICE_DESC[p.price] + '">' + PRICE_LABEL[p.price] + '</span></div>';
 }
 // 식당 정보 한 줄 수정 — 화면 먼저 바꾸고 저장, 실패하면 되돌린다
 async function savePlace(name, patch){
   if(!_placesReady){ showToast('식당 정보를 쓰려면 supabase/schema.sql 을 한 번 더 실행해 주세요', 'err'); return; }
   const key = _menuKey(name);
   const before = PLACES.get(key);
-  const row = Object.assign({ key, name, price:0, walk:0, hidden:false }, before || {}, patch, { key, name: (before && before.name) || name });
+  const row = Object.assign({ key, name, price:0, hidden:false }, before || {}, patch, { key, name: (before && before.name) || name });
   PLACES.set(key, row);
   rerender();
   setSyncState('sv');
   const { error } = await sb.from('places').upsert(
-    { key, name: row.name, price: row.price, walk: row.walk, hidden: row.hidden, updated_at: new Date().toISOString() },
+    { key, name: row.name, price: row.price, hidden: row.hidden, updated_at: new Date().toISOString() },
     { onConflict: 'key' });
   if(error){
     if(before) PLACES.set(key, before); else PLACES.delete(key);
@@ -3311,48 +3273,6 @@ async function savePlace(name, patch){
   }
   setSyncState('ok');
 }
-async function saveSetting(key, value){
-  if(!_placesReady){ showToast('팀 설정을 바꾸려면 supabase/schema.sql 을 한 번 더 실행해 주세요', 'err'); return false; }
-  const before = SETTINGS[key];
-  SETTINGS[key] = value;
-  rerender();
-  setSyncState('sv');
-  const { error } = await sb.from('app_settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-  if(error){ SETTINGS[key] = before; rerender(); setSyncState('err'); showToast('저장 실패: ' + error.message, 'err'); return false; }
-  setSyncState('ok');
-  return true;
-}
-
-/* ---------- 투표 마감 ---------- */
-// 팀 설정 vote_deadline ('HH:MM', 빈 값이면 마감 없음). 행이 없으면 기본 11:30.
-// 마감이 지나면 그날 투표가 잠기고 1위가 '확정'으로 바뀐다. 지난 날짜도 잠긴다.
-function voteDeadline(){
-  const v = SETTINGS.vote_deadline;
-  return v === undefined ? DEFAULT_DEADLINE : v;
-}
-function _deadlineDate(y, m, d){
-  const v = voteDeadline();
-  const mt = /^(\d{1,2}):(\d{2})$/.exec(v || '');
-  if(!mt) return null;
-  return new Date(y, m - 1, d, +mt[1], +mt[2]);
-}
-function isVoteLocked(y, m, d){
-  const now = new Date();
-  const day0 = new Date(y, m - 1, d);
-  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if(day0 < today0) return !!voteDeadline();
-  if(day0 > today0) return false;
-  const dl = _deadlineDate(y, m, d);
-  return !!dl && now >= dl;
-}
-// 오늘 마감까지 남은 분 (마감 없음·지남이면 null)
-function minutesToDeadline(){
-  const t = new Date();
-  const dl = _deadlineDate(t.getFullYear(), t.getMonth() + 1, t.getDate());
-  if(!dl || t >= dl) return null;
-  return Math.ceil((dl - t) / 60000);
-}
-
 /* ---------- 회식: load + realtime ---------- */
 async function loadDinners(){
   try{
@@ -3692,10 +3612,6 @@ async function _toggleVote(item, table, row, rowId){
 }
 function toggleVoteAsync(entryId){
   const f = findEntry(entryId);
-  if(f && isVoteLocked(f.y, f.m, f.d)){
-    showToast('투표가 마감됐어요 (' + voteDeadline() + ')');
-    return;
-  }
   return _toggleVote(f && f.entry, 'votes', { entry_id: entryId, voter_id: MY_VOTER_ID }, entryId);
 }
 
@@ -3796,15 +3712,9 @@ function renderSidebarHero(){
     '</button>' : '';
 
 
-  const locked = isVoteLocked(t.y, t.m, t.d);
-  const left = minutesToDeadline();
-  const fixed = locked && leader && leader.voters.size > 0;
-  const deadlineHTML = !entries.length ? '' : fixed ? '<div class="ti-sub">투표 마감 · 오늘 점심 확정</div>'
-    : locked ? '<div class="ti-sub">투표 마감</div>'
-    : left != null ? '<div class="ti-sub">' + voteDeadline() + ' 투표 마감 · ' + (left >= 60 ? Math.floor(left/60) + '시간 ' + (left%60 ? left%60 + '분 ' : '') : left + '분 ') + '남음</div>' : '';
   const leaderHTML = leader ? `
-    <div class="today-leader${fixed ? ' fixed' : ''}" data-entry-id="${leader.id}" onclick="openModalForToday(${t.d})">
-      <div class="rank">${fixed ? '<i class="ti ti-check"></i>확정' : '<i class="ti ti-trophy"></i>1위'}</div>
+    <div class="today-leader" data-entry-id="${leader.id}" onclick="openModalForToday(${t.d})">
+      <div class="rank"><i class="ti ti-trophy"></i>1위</div>
       <div class="name">${esc(leader.name)}${skip && isRecent(leader) ? '<span class="recent-tag">최근</span>' : ''}</div>
       ${leader.memo ? '<div class="memo">'+esc(leader.memo)+'</div>' : ''}
       ${placeTagsHTML(leader.name)}
@@ -3839,7 +3749,6 @@ function renderSidebarHero(){
       <div class="ti-head">
         <div class="ti-titles">
           <h2>오늘의 점심${entries.length ? '<span class="ti-count">'+entries.length+'</span>' : ''}</h2>
-          ${deadlineHTML}
         </div>
         <button class="ti-add" type="button" onclick="openModalForToday(${t.d})" aria-label="메뉴 추가" title="메뉴 추가">
           <i class="ti ti-plus"></i>
@@ -4756,7 +4665,7 @@ function buildModalShellHTML(dn){
         <div class="mhdr">
           <div class="mhdr-titles">
             <div class="mtitle">${MN[cur]} ${dn}일 <span class="lm-dow">${dow}요일</span></div>
-            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · 👍 <b id="mVotes">0</b>표</span><span id="mDeadline"></span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
+            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · 👍 <b id="mVotes">0</b>표</span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
           </div>
           <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
         </div>
@@ -4822,7 +4731,6 @@ function refreshModalContent(dn, modalEl){
   const sorted = entries.slice().sort((a,b)=> (b.voters.size - a.voters.size) || (a.id - b.id));
 
   const totalV = sorted.reduce((s,e)=>s+e.voters.size, 0);
-  const locked = isVoteLocked(curYear, cur, dn);
   const eHTML = sorted.length ? sorted.map((e,i)=>{
     const v=e.voters.size, my=e.voters.has(MY_VOTER_ID);
     const win = i===0 && v>0;
@@ -4849,7 +4757,7 @@ function refreshModalContent(dn, modalEl){
     <div class="erow${win?' winner':''}" data-eid="${e.id}">
       <div class="erank">${win?'👑':(i+1)}</div>
       <div class="einfo">
-        <div class="ename">${esc(e.name)}${win && locked ? '<span class="fixed-tag">확정</span>' : ''}</div>
+        <div class="ename">${esc(e.name)}</div>
         ${e.memo?'<div class="ememo">'+esc(e.memo)+'</div>':''}
         ${placeTagsHTML(e.name)}
       </div>
@@ -4860,7 +4768,7 @@ function refreshModalContent(dn, modalEl){
           <i class="ti ti-x"></i>
         </button>
       </div>
-      <button class="evote${my?' voted':''}" type="button" aria-pressed="${my}" aria-label="투표"${locked ? ' disabled title="투표 마감"' : ''} onclick="toggleVoteAsync(${e.id})">
+      <button class="evote${my?' voted':''}" type="button" aria-pressed="${my}" aria-label="투표" onclick="toggleVoteAsync(${e.id})">
         <i class="ti ti-thumb-up"></i><span class="vote-num">${v}</span>
       </button>
     </div>`;
@@ -4874,13 +4782,6 @@ function refreshModalContent(dn, modalEl){
   const vEl = modalEl.querySelector('#mVotes');
   if(vWrap) vWrap.hidden = totalV === 0;
   if(vEl) vEl.textContent = totalV;
-  const dlEl = modalEl.querySelector('#mDeadline');
-  if(dlEl){
-    const t = todayInfo();
-    const isToday = t.y === curYear && t.m === cur && t.d === dn;
-    const left = isToday ? minutesToDeadline() : null;
-    dlEl.textContent = locked ? ' · 투표 마감' : (left != null ? ' · ' + voteDeadline() + ' 마감' : '');
-  }
   if(_editingId != null){
     const el = document.getElementById('editName_'+_editingId);
     if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
@@ -5045,7 +4946,7 @@ function openStats(){
 }
 
 /* ---------- 식당 관리 (설정 → 식당 목록) ---------- */
-// 지금까지 올라온 식당 전부 + 정보만 있는 식당. 가격대 · 도보 거리 태그를 달고,
+// 지금까지 올라온 식당 전부 + 정보만 있는 식당. 가격대 태그를 달고,
 // '랜덤 제외'를 켜면 랜덤 추가에서 빠진다 (폐업 · 다시 가기 싫은 곳).
 let _pmQuery = '';
 function _allPlaceNames(){
@@ -5059,7 +4960,7 @@ function placeRowsHTML(){
   const names = _allPlaceNames().filter(n => !q || _menuKey(n).includes(q));
   if(!names.length) return '<div class="st-empty">' + (q ? '검색 결과가 없어요' : '아직 올라온 식당이 없어요') + '</div>';
   return names.map(n => {
-    const p = placeInfo(n) || { price:0, walk:0, hidden:false };
+    const p = placeInfo(n) || { price:0, hidden:false };
     const nm = esc(n).replace(/'/g, '&#39;');
     const js = "'" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + "'";
     return '<div class="pm-row' + (p.hidden ? ' hidden-place' : '') + '">' +
@@ -5069,9 +4970,6 @@ function placeRowsHTML(){
         '<div class="pm-price" role="group" aria-label="가격대">' +
           [0,1,2,3].map(v => '<button type="button" class="' + (p.price === v ? 'on' : '') + '" title="' + (PRICE_DESC[v] || '가격 미정') + '" onclick="savePlace(' + js + ',{price:' + v + '})">' + (v ? PRICE_LABEL[v] : '–') + '</button>').join('') +
         '</div>' +
-        '<select class="pm-walk" aria-label="도보 거리" onchange="savePlace(' + js + ',{walk:+this.value})">' +
-          [0,3,5,10,15,20].map(v => '<option value="' + v + '"' + (p.walk === v ? ' selected' : '') + '>' + (v ? '도보 ' + v + '분' : '거리 –') + '</option>').join('') +
-        '</select>' +
         '<button type="button" class="pm-hide' + (p.hidden ? ' on' : '') + '" aria-pressed="' + p.hidden + '" onclick="savePlace(' + js + ',{hidden:' + !p.hidden + '})" title="랜덤 추가에서 빼기">' +
           '<span>랜덤 제외</span><span class="twk-switch"></span></button>' +
       '</div>' +
@@ -5092,7 +4990,7 @@ function openPlaceManager(){
         <div class="mhdr">
           <div>
             <div class="mtitle">식당 관리</div>
-            <div class="msub">가격대 · 거리 태그는 후보 옆에 표시되고, 랜덤 제외한 곳은 랜덤 추가에서 빠져요</div>
+            <div class="msub">가격대 태그는 후보 옆에 표시되고, 랜덤 제외한 곳은 랜덤 추가에서 빠져요</div>
           </div>
           <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
         </div>
@@ -5119,9 +5017,9 @@ function openHelp(){
         <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:1.2rem">
           ${[
             ['ti-bowl','오늘의 점심','왼쪽 카드에 오늘 후보와 1위가 정리됩니다. 후보가 2개 이상이면 <b>메뉴 정해줘</b>로 무작위 추첨할 수 있고, 최근 3일 1위 메뉴는 빼고 뽑을 수 있어요.'],
-            ['ti-thumb-up','투표와 마감','후보마다 한 사람당 1표. 설정한 마감 시간(기본 11:30)이 지나면 투표가 잠기고 1위가 확정됩니다.'],
+            ['ti-thumb-up','투표','후보마다 한 사람당 1표. 가장 많이 받은 후보가 1위로 올라갑니다.'],
             ['ti-dice-5','랜덤 추가','후보 추가 창에서 지금까지 올라온 식당 중 하나를 골라 바로 넣어요. 구내식당과 랜덤 제외한 곳은 빠집니다.'],
-            ['ti-map-pin','식당 관리','설정 → 식당 관리에서 가격대와 도보 거리를 적고, 랜덤에서 뺄 곳을 고릅니다. 후보의 지도 버튼은 네이버지도로 연결돼요.'],
+            ['ti-map-pin','식당 관리','설정 → 식당 관리에서 가격대를 적고, 랜덤에서 뺄 곳을 고릅니다. 후보의 지도 버튼은 네이버지도로 연결돼요.'],
             ['ti-chart-bar','통계','상단의 통계 버튼에서 이번 달 · 올해 · 전체 기간의 1위 횟수와 자주 올라온 식당을 봅니다.'],
             ['ti-beer','회식','설정에서 날짜를 잡으면 달력과 상단 배너에 표시되고, 배너에서 장소 후보를 올려 투표합니다.'],
             ['ti-calendar-event','달 이동','← → 키, 마우스 휠, 모바일은 좌우로 밀기. T 키는 오늘로, D 키는 다크 모드 전환.']
@@ -5240,21 +5138,12 @@ document.addEventListener('touchend', () => _endSwipe(false), { passive: true })
 document.addEventListener('touchcancel', () => _endSwipe(true), { passive: true });
 
 // 켜둔 채로 자정이 지나면 '오늘'이 바뀐다 — 달력의 오늘 칸·오늘 카드·회식 D-day 를 새 날짜로 다시 그린다
-// 오늘 카드의 '투표 마감까지 N분' 도 1분마다 새로 쓰고, 마감 순간엔 전체를 다시 그려 투표를 잠근다
 let _todayKey = new Date().toDateString();
-let _lockedKey = null;
 setInterval(() => {
   const k = new Date().toDateString();
-  const t = todayInfo();
-  const lk = isVoteLocked(t.y, t.m, t.d);
-  if(k !== _todayKey || lk !== _lockedKey){
-    _todayKey = k; _lockedKey = lk;
-    rerender();
-    const mw = document.querySelector('#mw .modal[data-day]');
-    if(mw && openDay) refreshModalContent(openDay, mw);
-    return;
-  }
-  renderSidebarHero();
+  if(k === _todayKey) return;
+  _todayKey = k;
+  rerender();
 }, 60*1000);
 
 </script>
@@ -5325,17 +5214,10 @@ setInterval(() => {
   }
 
   // 회식 섹션 — 자주 없는 일정이라 메인 UI 대신 설정 안에서 날짜를 잡는다.
-  // 점심 — 팀 공용 투표 마감 시간 + 식당 관리 (둘 다 app_settings / places 테이블에 저장돼 팀 전체에 적용)
+  // 점심 — 식당 관리 (places 테이블에 저장돼 팀 전체에 적용)
   function lunchSectionHTML(){
-    const dl = voteDeadline();
-    const opts = ['', '11:00', '11:30', '11:45', '12:00', '12:30'];
-    if(dl && opts.indexOf(dl) < 0) opts.push(dl);
     return '<div class="twk-section">'+
       '<div class="twk-section-title">점심</div>'+
-      '<div class="twk-row"><span><i class="ti ti-clock"></i>투표 마감</span>'+
-        '<select class="twk-select" data-twk-deadline aria-label="투표 마감 시간">'+
-          opts.map(function(v){ return '<option value="'+v+'"'+(v===dl?' selected':'')+'>'+(v||'마감 없음')+'</option>'; }).join('')+
-        '</select></div>'+
       '<button class="twk-btn-line" type="button" data-twk-places><i class="ti ti-map-pin"></i>식당 관리<span>'+_allPlaceNames().length+'곳</span></button>'+
     '</div>';
   }
@@ -5444,9 +5326,6 @@ setInterval(() => {
       btn.addEventListener('click', function(){
         onDeleteDinnerClick(+btn.getAttribute('data-twk-dinner-del'));
       });
-    });
-    panel.querySelectorAll('[data-twk-deadline]').forEach(function(sel){
-      sel.addEventListener('change', function(){ saveSetting('vote_deadline', sel.value); });
     });
     panel.querySelectorAll('[data-twk-places]').forEach(function(btn){
       btn.addEventListener('click', function(){ closeTweaks(); openPlaceManager(); });
