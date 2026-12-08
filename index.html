@@ -266,6 +266,7 @@
   .ti-check{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E"); }
   .ti-chevron-left{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E"); }
   .ti-chevron-right{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E"); }
+  .ti-droplet{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z'/%3E%3C/svg%3E"); }
   .ti-circle-dot{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E"); }
   .ti-clipboard-list{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12l.01 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3Cpath d='M9 16l.01 0'/%3E%3Cpath d='M13 16l2 0'/%3E%3C/svg%3E"); }
   .ti-cloud{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'/%3E%3C/svg%3E"); }
@@ -788,6 +789,7 @@
     background: var(--surface-2);
     border-radius: var(--r-sm);
     border: 1px solid var(--bd);
+    margin-top: 16px;   /* 위로 걸친 '1위' 배지가 제목 줄에 붙지 않게 */
     margin-bottom: 8px;
     cursor: pointer;
     transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
@@ -1446,7 +1448,8 @@
     border: 1.5px solid var(--teal);
   }
 
-  [data-theme="dark"] .cell{ background: var(--surface-2); border-color: var(--bd); }
+  /* 다크 — 칸 경계가 배경에 묻혀 칸 구분이 안 되던 것: 테두리를 한 단계 진하게 + 위쪽 빛 한 줄 */
+  [data-theme="dark"] .cell{ background: var(--surface-2); border-color: var(--bd-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.25); }
   [data-theme="dark"] .cell.wknd{ background: var(--wk-bg); border-color: var(--wk-bd); }
   [data-theme="dark"] .cell.hol{ background: var(--hol-bg); border-color: var(--hol-bd); }
   [data-theme="dark"] .cell.off{ background: var(--off-bg); border-color: var(--off-bd); }
@@ -2261,7 +2264,8 @@
     .sync-pill .sync-dot { margin: 0; width: 7px; height: 7px; box-shadow: 0 0 0 3px color-mix(in oklch, currentColor 18%, transparent); }
 
     .tabs-wrap { padding: 3px; gap: 2px; }
-    .tab { font-size: 12px; padding: 7px 5px; min-width: 0; }
+    /* 12개를 한 줄에 넣으면 '12월'이 잘린다 — 6개씩 두 줄 */
+    .tab { font-size: 12px; padding: 7px 5px; min-width: 0; flex: 1 0 calc((100% - 10px) / 6); }
 
     .year-sel {
       flex: 0 0 100%; justify-content: center; gap: 6px;
@@ -2335,6 +2339,10 @@
     /* 첫 행(요일 라벨)은 auto, 날짜 행들만 1fr 로 균등 배분 */
     .cal { flex: 1; min-height: 0; grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); }
     .cell { min-height: 0; overflow: hidden; }
+    /* 행 높이가 고정이라 2줄 칩 두 개 + '+N개 더'가 다 안 들어가 두 번째 칩이 글자 중간에서 잘렸다.
+       두 번째 칩은 한 줄로, '+N개 더'는 날짜 오른쪽 빈자리로 올린다 */
+    .chip ~ .chip .chip-txt { -webkit-line-clamp: 1; }
+    .more-lnk { position: absolute; top: 7px; right: 7px; padding: 1px 6px; }
     /* 넘치는 칩은 하드 컷 대신 아래로 부드럽게 페이드 */
     .cell:not(.empty):not(.skeleton) {
       -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
@@ -2344,6 +2352,112 @@
     .notice { margin-top: 8px; padding: 0 12px; flex-shrink: 0; }
     .tabs-wrap { margin-bottom: 12px; flex-shrink: 0; }
     .dinner-banner { margin-bottom: 12px; flex-shrink: 0; }
+  }
+
+  /* ============================================================
+     유리 효과 (리퀴드 글래스) — 설정의 '유리' 스위치, <html data-glass="on">.
+     팔레트·다크와 별개의 레이어라 어떤 조합에도 얹힌다 (색은 팔레트 변수 그대로).
+     ⚠️ 성능: backdrop-filter 는 큰 판 몇 개(창·오늘 카드·회식 배너·탭·설정 패널)에만.
+       달력 칸(35개)은 블러 없이 반투명 + 빛 테두리만 — 칸마다 블러를 걸면
+       달 넘김 애니메이션이 통째로 버벅인다. 폰(≤720px)은 창 블러도 끈다.
+     ============================================================ */
+  [data-glass="on"]{
+    --glass-fill:   color-mix(in oklch, var(--surface) 46%, transparent);
+    --glass-fill-2: color-mix(in oklch, var(--surface) 30%, transparent);
+    --glass-edge:   rgba(255,255,255,.75);   /* 위쪽 빛 맺힘 */
+    --glass-edge-2: rgba(255,255,255,.22);   /* 둘레 */
+    --glass-shade:  0 1px 1px rgba(0,0,0,.03), 0 10px 30px -12px color-mix(in oklch, var(--text) 25%, transparent);
+    --glass-blur:   blur(22px) saturate(180%);
+    --glass-ring:   inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-edge-2), inset 0 0 0 1px var(--glass-edge-2);
+    /* 유리가 비칠 거리 — 팔레트 색 덩어리 세 개 (정적 그라데이션, 블러 필터 없음) */
+    --page-bg:
+      radial-gradient(42vmax 42vmax at 6% 10%, color-mix(in oklch, var(--accent) 50%, transparent), transparent 70%),
+      radial-gradient(38vmax 38vmax at 94% 90%, color-mix(in oklch, var(--teal) 50%, transparent), transparent 70%),
+      radial-gradient(30vmax 30vmax at 70% 16%, color-mix(in oklch, var(--highlight) 40%, transparent), transparent 70%),
+      var(--bg);
+  }
+  [data-theme="dark"][data-glass="on"]{
+    --glass-fill:   color-mix(in oklch, var(--surface) 52%, transparent);
+    --glass-fill-2: color-mix(in oklch, var(--surface) 34%, transparent);
+    --glass-edge:   rgba(255,255,255,.20);
+    --glass-edge-2: rgba(255,255,255,.07);
+    --glass-shade:  0 12px 34px -12px rgba(0,0,0,.6);
+  }
+  [data-glass="on"] body{ background-attachment: fixed; }
+  [data-glass="on"] .bg-aurora{ display: none; }
+
+  [data-glass="on"] .window{
+    background: color-mix(in oklch, var(--surface) 24%, transparent);
+    -webkit-backdrop-filter: blur(40px) saturate(160%); backdrop-filter: blur(40px) saturate(160%);
+    border-color: var(--glass-edge-2);
+    border-radius: 24px;
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 30px 80px -30px color-mix(in oklch, var(--text) 35%, transparent);
+  }
+  [data-glass="on"] .title-bar{ background: transparent; border-bottom-color: var(--glass-edge-2); }
+
+  [data-glass="on"] .today-card,
+  [data-glass="on"] .dinner-banner,
+  [data-glass="on"] .tabs-wrap,
+  [data-glass="on"] .twk-panel{
+    background: var(--glass-fill);
+    border-color: transparent;
+    border-radius: 20px;
+    box-shadow: var(--glass-ring), var(--glass-shade);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  [data-glass="on"] .twk-panel{ background: color-mix(in oklch, var(--surface) 72%, transparent); }
+  [data-glass="on"] .big-date{ background: transparent; }
+  [data-glass="on"] .today-leader{ background: var(--glass-fill-2); border-color: var(--glass-edge-2); border-radius: 14px; box-shadow: inset 0 1px 0 var(--glass-edge); }
+
+  /* 월 탭 — 알약 모양 유리 바 + 떠 있는 유리 알약 */
+  [data-glass="on"] .tabs-wrap{ border-radius: 9999px; padding: 5px; }
+  [data-glass="on"] .tab, [data-glass="on"] .tab-ink{ border-radius: 9999px; }
+  [data-glass="on"] .tab:hover{ background: var(--glass-fill); }
+  [data-glass="on"] .tab.active, [data-glass="on"] .tab-ink{
+    background: color-mix(in oklch, var(--surface) 88%, transparent);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px -4px color-mix(in oklch, var(--text) 30%, transparent);
+  }
+  [data-theme="dark"][data-glass="on"] .tab.active, [data-theme="dark"][data-glass="on"] .tab-ink{
+    background: rgba(255,255,255,.16); color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px -4px rgba(0,0,0,.6);
+  }
+  [data-glass="on"] .tab.active.ink-pending{ background: transparent; box-shadow: none; }
+  [data-glass="on"] .tab.active.has-data::after{ background: var(--accent); }
+
+  /* 달력 칸 — 블러 없이 반투명 + 빛 테두리. 주말·공휴일·오늘 색은 팔레트 값을 옅게 유지 */
+  [data-glass="on"] .cell:not(.empty){
+    background: var(--glass-fill-2);
+    border-color: transparent;
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-edge-2);
+  }
+  [data-glass="on"] .cell.wknd{ background: color-mix(in oklch, var(--wk-bg) 60%, transparent); }
+  [data-glass="on"] .cell.hol{ background: color-mix(in oklch, var(--hol-bg) 70%, transparent); }
+  [data-glass="on"] .cell.off{ background: color-mix(in oklch, var(--off-bg) 70%, transparent); }
+  [data-glass="on"] .cell.today{ background: color-mix(in oklch, var(--today-bg) 70%, transparent); box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1.5px var(--teal); }
+  [data-glass="on"] .cell:not(.empty):hover{ background: var(--glass-fill); }
+  [data-glass="on"] .chip{ background: color-mix(in oklch, var(--surface) 55%, transparent); border-color: var(--glass-edge-2); border-radius: 8px; }
+  [data-glass="on"] .chip.voted{ background: color-mix(in oklch, var(--accent-soft) 75%, transparent); border-color: var(--accent-bd); }
+
+  [data-glass="on"] .icon-btn, [data-glass="on"] .sync-pill{
+    background: var(--glass-fill); border-color: var(--glass-edge-2);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+  }
+  [data-glass="on"] .modal{ border-radius: 22px; }
+
+  @media (max-width: 720px){
+    /* 폰 — 창 블러는 끄고(스크롤마다 화면 전체 재블러) 반투명만, 카드 블러도 가볍게 */
+    [data-glass="on"] .window{ -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklch, var(--surface) 32%, transparent); }
+    [data-glass="on"]{ --glass-blur: blur(14px) saturate(170%); }
+    [data-glass="on"] .cell:not(.empty){ border-radius: 10px; }
+    [data-glass="on"] .tabs-wrap{ border-radius: 20px; }   /* 두 줄이라 알약이면 덩어리처럼 보인다 */
+  }
+  /* 기기에서 '투명도 줄이기'를 켰으면 블러 없이 */
+  @media (prefers-reduced-transparency: reduce){
+    [data-glass="on"] .window, [data-glass="on"] .today-card, [data-glass="on"] .dinner-banner,
+    [data-glass="on"] .tabs-wrap, [data-glass="on"] .twk-panel{ -webkit-backdrop-filter: none; backdrop-filter: none; }
+    [data-glass="on"]{ --glass-fill: color-mix(in oklch, var(--surface) 90%, transparent); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -2380,6 +2494,7 @@
     if(FONT_IDS.indexOf(fnt) < 0) fnt = 'default';
     localStorage.setItem('gtl-font', fnt);
     document.documentElement.setAttribute('data-font', fnt);
+    if(localStorage.getItem('gtl-glass') === 'on') document.documentElement.setAttribute('data-glass', 'on');
     // 예전 '상단 카드' 레이아웃 설정은 없어졌다 — 남은 저장값 정리
     localStorage.removeItem('gtl-layout');
   } catch(e) {}
@@ -4616,6 +4731,7 @@ setInterval(() => {
       palette: root.getAttribute('data-palette') || 'apricot',
       font:    root.getAttribute('data-font')    || 'default',
       dark:    (root.getAttribute('data-theme') === 'dark'),
+      glass:   (root.getAttribute('data-glass') === 'on'),
     };
   }
   function setState(part){
@@ -4628,6 +4744,10 @@ setInterval(() => {
     if(part.font){
       root.setAttribute('data-font', part.font);
       try { localStorage.setItem('gtl-font', part.font); } catch(e){}
+    }
+    if(typeof part.glass === 'boolean'){
+      if(part.glass) root.setAttribute('data-glass', 'on'); else root.removeAttribute('data-glass');
+      try { localStorage.setItem('gtl-glass', part.glass ? 'on' : 'off'); } catch(e){}
     }
     if(typeof part.dark === 'boolean'){
       const t = part.dark ? 'dark' : 'light';
@@ -4684,6 +4804,9 @@ setInterval(() => {
           '<button class="twk-mode'+(s.dark?' on':'')+'" type="button" data-twk-act="dark" aria-pressed="'+s.dark+'" aria-label="다크 모드">'+
             '<i class="ti '+(s.dark?'ti-moon':'ti-sun')+'"></i>다크<span class="twk-switch"></span>'+
           '</button>'+
+          '<button class="twk-mode'+(s.glass?' on':'')+'" type="button" data-twk-act="glass" aria-pressed="'+s.glass+'" aria-label="유리 효과" title="유리 효과 — 반투명 카드와 빛 번짐">'+
+            '<i class="ti ti-droplet"></i>유리<span class="twk-switch"></span>'+
+          '</button>'+
           '<button class="twk-close" type="button" data-twk-act="close" aria-label="닫기"><i class="ti ti-x" style="font-size:16px"></i></button>'+
         '</div>'+
       '</div>'+
@@ -4734,6 +4857,9 @@ setInterval(() => {
     });
     panel.querySelectorAll('[data-twk-act="dark"]').forEach(function(el){
       el.addEventListener('click', function(){ setState({ dark: !getState().dark }); });
+    });
+    panel.querySelectorAll('[data-twk-act="glass"]').forEach(function(el){
+      el.addEventListener('click', function(){ setState({ glass: !getState().glass }); });
     });
     panel.querySelectorAll('[data-twk-act="close"]').forEach(function(el){
       el.addEventListener('click', closeTweaks);
