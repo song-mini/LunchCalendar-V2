@@ -304,11 +304,58 @@
   // 그림자까지 보이도록 끝 상태는 바깥으로 넉넉히 연 inset
   const MORPH_OPEN = { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(-48px -48px round 16px)' };
 
+  // 폰(≤720px)에선 모달이 아래에서 올라오는 시트 — 위쪽 손잡이·제목 줄을 아래로 끌면 닫힌다
+  const SHEET_MQ = matchMedia('(max-width: 720px)');
+  const SHEET_EASE = 'cubic-bezier(.2, .9, .25, 1)';
+  function bindSheetDrag(m){
+    if(m._sheetDrag) return;
+    m._sheetDrag = true;
+    let st = null;
+    m.addEventListener('pointerdown', e => {
+      if(!SHEET_MQ.matches || e.pointerType === 'mouse') return;
+      const r = m.getBoundingClientRect();
+      // 손잡이·제목 줄(위쪽 56px)에서만 — 목록 스크롤·입력과 겹치지 않게
+      if(e.clientY - r.top > 56 || e.target.closest('button, input, textarea, a')) return;
+      st = { y: e.clientY, t: Date.now(), dy: 0, id: e.pointerId };
+      try { m.setPointerCapture(e.pointerId); } catch(_){}
+    });
+    m.addEventListener('pointermove', e => {
+      if(!st || e.pointerId !== st.id) return;
+      st.dy = Math.max(0, e.clientY - st.y);
+      m.style.transform = 'translateY(' + st.dy + 'px)';
+    });
+    const up = e => {
+      if(!st || e.pointerId !== st.id) return;
+      const { dy, t } = st; st = null;
+      const v = dy / Math.max(Date.now() - t, 1);
+      if(dy > 110 || (v > .5 && dy > 30)){
+        if(typeof closeMod === 'function') closeMod();
+      } else if(dy){
+        const a = m.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0)' }],
+          { duration: 360, easing: SHEET_EASE });
+        m.style.transform = '';
+        a.onfinish = () => {};
+      }
+    };
+    m.addEventListener('pointerup', up);
+    m.addEventListener('pointercancel', up);
+  }
+
   function animateModalOpen(){
     requestAnimationFrame(() => {
       const m = document.querySelector('#mw .modal');
-      if(!m || REDUCE || typeof m.animate !== 'function') return;
+      if(!m) return;
+      if(SHEET_MQ.matches) bindSheetDrag(m);
+      if(REDUCE || typeof m.animate !== 'function') return;
       const bd = m.closest('.backdrop');
+      if(SHEET_MQ.matches){
+        m.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }],
+          { duration: 460, easing: SHEET_EASE });
+        [...m.children].forEach((c, i) => {
+          c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 120 + i * 30, easing: 'ease-out', fill: 'backwards' });
+        });
+        return;
+      }
       const mr = m.getBoundingClientRect();
       const fresh = _lastOrigin && Date.now() - _lastOrigin.t < 800 ? _lastOrigin.el : null;
       const src = fresh || (document.activeElement && document.activeElement.closest && document.activeElement.closest(ORIGIN_SEL));
@@ -330,17 +377,16 @@
           { ...MORPH_OPEN, opacity: 1 }
         ], { duration: 520, easing: 'cubic-bezier(.2, .85, .25, 1)' });
       } else {
-        m.style.transformOrigin = '50% 0';
+        // 출발점이 없으면 제자리에서 살짝 커지며 나타난다 (예전의 3D 기울기는 걷어냄)
         m.animate([
-          { opacity: 0, transform: 'perspective(1000px) rotateX(-14deg) translateY(28px) scale(.92)' },
-          { opacity: 1, transform: 'perspective(1000px) rotateX(2deg) translateY(-3px) scale(1.005)', offset: .7 },
-          { opacity: 1, transform: 'perspective(1000px) rotateX(0) translateY(0) scale(1)' }
-        ], { duration: 460, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => { m.style.transformOrigin = ''; };
+          { opacity: 0, transform: 'scale(.96)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: 380, easing: 'cubic-bezier(.2, .9, .25, 1)' });
       }
       // 내용은 창이 거의 열렸을 때 위에서부터 차례로 떠오른다
       [...m.children].forEach((c, i) => {
         c.animate([
-          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 0, transform: 'translateY(4px)' },
           { opacity: 1, transform: 'translateY(0)' }
         ], { duration: 340, delay: (or ? 110 : 80) + i * 45, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
       });
@@ -356,12 +402,20 @@
     if(typeof m.getAnimations === 'function'){
       m.getAnimations({ subtree: true }).forEach(a => { try { a.cancel(); } catch(e){} });
     }
-    // 출발한 칸이 아직 화면에 있으면 그 칸으로 빨려 들어가고, 없으면 기울며 가라앉는다
-    const target = REDUCE ? null : resolveOrigin(_openOrigin);
+    // 출발한 칸이 아직 화면에 있으면 그 칸으로 빨려 들어가고, 없으면 살짝 작아지며 사라진다.
+    // 폰 시트는 아래로 내려간다 (끌던 중이면 끌던 자리에서)
+    const sheet = SHEET_MQ.matches && !REDUCE;
+    const target = (REDUCE || sheet) ? null : resolveOrigin(_openOrigin);
     _openOrigin = null;
     if(typeof m.animate !== 'function'){ setTimeout(finish, 220); return; }
     let anim, dur;
-    if(target){
+    if(sheet){
+      dur = 280;
+      const from = m.style.transform || 'translateY(0)';
+      m.style.transform = '';
+      anim = m.animate([{ transform: from }, { transform: 'translateY(105%)' }],
+        { duration: dur, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' });
+    } else if(target){
       dur = 400;
       anim = m.animate([
         { ...MORPH_OPEN, opacity: 1 },
@@ -369,12 +423,11 @@
         { ...morphFrom(m.getBoundingClientRect(), target.r), opacity: 0 }
       ], { duration: dur, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' });
     } else {
-      dur = 260;
-      m.style.transformOrigin = '50% 100%';
+      dur = 200;
       anim = m.animate([
-        { opacity: 1, transform: 'perspective(1000px) rotateX(0) translateY(0) scale(1)' },
-        { opacity: 0, transform: 'perspective(1000px) rotateX(12deg) translateY(26px) scale(.93)' }
-      ], { duration: dur, easing: 'cubic-bezier(.55, 0, .75, .3)', fill: 'forwards' });
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(.96)' }
+      ], { duration: dur, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
     }
     let done = false;
     const end = () => {
@@ -383,8 +436,8 @@
       if(!finish()) return;
       if(target && target.el.isConnected && typeof target.el.animate === 'function'){
         target.el.animate(
-          [{ transform: 'scale(.96)' }, { transform: 'scale(1.025)', offset: .5 }, { transform: 'scale(1)' }],
-          { duration: 380, easing: 'cubic-bezier(.34, 1.56, .64, 1)' }
+          [{ transform: 'scale(.98)' }, { transform: 'scale(1)' }],
+          { duration: 320, easing: 'cubic-bezier(.2, .9, .25, 1)' }
         );
         sonar(target.el, 'var(--accent)', 1);
       }
