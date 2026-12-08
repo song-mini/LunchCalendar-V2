@@ -3777,7 +3777,11 @@ function renderSidebarHero(){
 
 // 최근 RECENT_DAYS 일(오늘 제외, 후보가 있던 날만 셈)의 1위 메뉴 — 이름은 공백·대소문자 무시로 비교
 const RECENT_DAYS = 3;
-function _menuKey(name){ return String(name || '').replace(/\s+/g, '').toLowerCase(); }
+// 같은 식당 판별용 키 — 공백·문장부호·기호를 모두 빼고 소문자로 ("이대로 국밥" = "이대로국밥" = "이대로-국밥!")
+function _menuKey(name){
+  const raw = String(name || '').normalize('NFC').toLowerCase();
+  return raw.replace(/[\s\p{P}\p{S}]+/gu, '') || raw.replace(/\s+/g, '');
+}
 function recentLunchKeys(){
   const keys = new Set();
   const d = new Date(); d.setHours(12, 0, 0, 0);
@@ -4962,12 +4966,21 @@ function openStats(){
 // X 로 지운 식당(removed)은 지난 기록이 있어도 목록·랜덤·자동완성에서 빠진다 (통계에는 그대로 남음).
 let _pmQuery = '';
 function _allPlaceNames(){
+  // 띄어쓰기·문장부호만 다른 이름은 하나로 묶고, 가장 많이 쓰인 표기(같으면 짧은 것)로 보여준다
+  const counts = new Map();
+  YEARS.forEach(y => MONTHS.forEach(m => Object.values((D[y]||{})[m]||{}).forEach(d =>
+    (d.entries||[]).forEach(e => { if(e.name) counts.set(e.name, (counts.get(e.name) || 0) + 1); })
+  )));
   const byKey = new Map();
-  getAllRestaurantNames().forEach(n => { const k = _menuKey(n); if(!byKey.has(k)) byKey.set(k, n); });
-  PLACES.forEach(p => { if(!byKey.has(p.key)) byKey.set(p.key, p.name); });
+  counts.forEach((c, n) => {
+    const k = _menuKey(n), cur = byKey.get(k);
+    if(!cur || c > cur.c || (c === cur.c && n.length < cur.n.length)) byKey.set(k, { n, c });
+  });
+  PLACES.forEach(p => { if(!byKey.has(p.key)) byKey.set(p.key, { n: p.name, c: 0 }); });
   PLACES.forEach(p => { if(p.removed) byKey.delete(p.key); });
-  return [...byKey.values()].sort((a,b) => a.localeCompare(b, 'ko'));
+  return [...byKey.values()].map(v => v.n).sort((a,b) => a.localeCompare(b, 'ko'));
 }
+
 function _pmAddState(){
   const name = _pmQuery.trim();
   const k = _menuKey(name);
