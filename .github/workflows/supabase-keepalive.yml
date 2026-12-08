@@ -16,9 +16,12 @@ name: supabase-keepalive
 on:
   workflow_dispatch:
   schedule:
-    # cron 은 UTC 기준 (KST = UTC+9). 매일 10:17 KST — 평일엔 Render 가 이미 깨어 있는 시간대.
-    # schedule 은 몇십 분씩 밀릴 수 있어서 13시 마감보다 넉넉히 앞에 둔다.
-    - cron: '17 1 * * *'
+    # cron 은 UTC 기준 (KST = UTC+9). 매일 08:17 · 09:47 · 11:17 KST 세 번 시도.
+    # 이 리포의 schedule 은 실측으로 몇 시간씩 밀려(12-04~07: 13:48~23:13 KST 에 실행) 한 번만 걸면
+    # 13시 창을 자주 놓친다. 창 안에 들어온 실행만 핑하므로 많아야 하루 3번.
+    - cron: '17 23 * * *'
+    - cron: '47 0 * * *'
+    - cron: '17 2 * * *'
 
 permissions:
   actions: write   # 60일 자동 비활성화 방지용 (자기 워크플로 enable)
