@@ -141,13 +141,31 @@
   const WXNAME = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈' };
   let LIVE = null;      // {kind, temp, isDay}
   let PREVIEW = null;   // 미리보기로 고른 날씨/시간
+  // 서버(/api/weather, Open-Meteo→met.no, 10분 캐시)를 먼저, 안 되면 브라우저에서 Open-Meteo 직접.
+  // 둘 다 실패하면 1분 뒤 다시 시도 (성공하면 15분 주기).
+  let liveRetry = 0, liveAt = 0;
+  // 탭을 오래 숨겼다 돌아오면 바로 새로 받기
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ON && Date.now() - liveAt > 15 * 60 * 1000) fetchLive(); });
+  async function getJson(url) {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+    try { const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(tm); }
+  }
   async function fetchLive() {
+    clearTimeout(liveRetry);
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${SEOUL.lat}&longitude=${SEOUL.lon}&current=weather_code,is_day,temperature_2m&timezone=Asia%2FSeoul`, { signal: ctl.signal });
-      clearTimeout(tm); const j = await r.json(); const c = j.current;
-      LIVE = { kind: kindOf(c.weather_code), temp: Math.round(c.temperature_2m), isDay: !!c.is_day };
-    } catch (_) { LIVE = LIVE || null; }
+      const j = await getJson('/api/weather');
+      if (!j || !j.kind) throw new Error('bad');
+      LIVE = { kind: j.kind, temp: j.temp, isDay: !!j.isDay, source: j.source };
+    } catch (_) {
+      try {
+        const j = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${SEOUL.lat}&longitude=${SEOUL.lon}&current=weather_code,is_day,temperature_2m&timezone=Asia%2FSeoul`);
+        const c = j.current;
+        LIVE = { kind: kindOf(c.weather_code), temp: Math.round(c.temperature_2m), isDay: !!c.is_day, source: 'open-meteo(browser)' };
+      } catch (_) { liveRetry = setTimeout(() => { if (ON) fetchLive(); }, 60 * 1000); }
+    }
+    window.__gtlWeather = LIVE;   // 콘솔에서 확인용
+    liveAt = Date.now();
     applyWx();
   }
   function wxNow() {

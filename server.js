@@ -6,6 +6,7 @@
  *   GET /fx.js             효과 레이어 (gzip + ETag)
  *   GET /config.js         Supabase URL / anon key 를 브라우저에 주입
  *   GET /api/holidays/YYYY 공휴일 (KASI 특일 정보 프록시, 하루 캐시)
+ *   GET /api/weather       서울 현재 날씨 (Open-Meteo → 실패 시 met.no, 10분 캐시)
  *   GET /healthz           정적 ok — Render 헬스체크 · 웨이크업 핑 대상 (supabase/keepalive.sql)
  *   GET /healthz/db        Supabase 1건 읽기 — 7일 무활동 일시중지 방지 (.github/workflows/supabase-keepalive.yml)
  *
@@ -37,6 +38,62 @@ if (!HOLIDAY_API_KEY) {
 const HOLIDAY_API_URL = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo';
 const HOLIDAY_TTL_MS  = 24 * 60 * 60 * 1000;   // 1 day
 const holidayCache    = new Map();              // year -> { fetchedAt, data }
+
+// ── 서울 현재 날씨 (fx.js 하늘 배경용) ──────────────────────────
+// 브라우저가 Open-Meteo 를 직접 못 부르는 환경(회사망·확장 프로그램 차단)에 대비해 서버가 대신 받는다.
+// Open-Meteo 가 실패하면 met.no 로 한 번 더. 10분 캐시, 실패하면 마지막 성공값(최대 3시간)을 준다.
+const SEOUL_LAT = 37.5665, SEOUL_LON = 126.978;
+let wxCache = null; // { at, data }
+let wxPending = null;
+function wxKindFromWmo(c) {
+  return c <= 1 ? 'clear' : c <= 48 ? 'cloudy'
+    : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? 'snow' : 'rain';
+}
+function wxKindFromMetno(sym) {
+  sym = String(sym || '');
+  if (/snow/.test(sym)) return 'snow';
+  if (/rain|sleet|thunder|shower/.test(sym)) return 'rain';
+  if (/clearsky|fair/.test(sym)) return 'clear';
+  return 'cloudy';
+}
+async function fetchOpenMeteo() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${SEOUL_LAT}&longitude=${SEOUL_LON}` +
+    '&current=weather_code,is_day,temperature_2m&timezone=Asia%2FSeoul';
+  const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error('open-meteo ' + r.status);
+  const c = (await r.json()).current;
+  if (!c || typeof c.weather_code !== 'number') throw new Error('open-meteo bad body');
+  return { kind: wxKindFromWmo(c.weather_code), temp: Math.round(c.temperature_2m),
+           isDay: !!c.is_day, code: c.weather_code, source: 'open-meteo' };
+}
+async function fetchMetno() {
+  const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${SEOUL_LAT.toFixed(4)}&lon=${SEOUL_LON.toFixed(4)}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(5000),
+    headers: { 'User-Agent': 'gtl-lunch-calendar/1.0 github.com/song-mini/LunchCalendar-V2' } });
+  if (!r.ok) throw new Error('met.no ' + r.status);
+  const t = ((await r.json()).properties || {}).timeseries || [];
+  const d = t[0] && t[0].data;
+  if (!d) throw new Error('met.no bad body');
+  const sym = (d.next_1_hours || d.next_6_hours || {}).summary;
+  const symbol = sym && sym.symbol_code;
+  return { kind: wxKindFromMetno(symbol), temp: Math.round(d.instant.details.air_temperature),
+           isDay: !/_night/.test(symbol || ''), code: symbol, source: 'met.no' };
+}
+function getWeather() {
+  const now = Date.now();
+  if (wxCache && now - wxCache.at < 10 * 60 * 1000) return Promise.resolve(wxCache.data);
+  if (wxPending) return wxPending;
+  wxPending = fetchOpenMeteo()
+    .catch(e => { console.error('weather open-meteo 실패:', e && e.message); return fetchMetno(); })
+    .then(data => { data.at = new Date().toISOString(); wxCache = { at: Date.now(), data }; return data; })
+    .catch(e => {
+      console.error('weather 실패:', e && e.message);
+      if (wxCache && now - wxCache.at < 3 * 60 * 60 * 1000) return Object.assign({ stale: true }, wxCache.data);
+      throw e;
+    })
+    .finally(() => { wxPending = null; });
+  return wxPending;
+}
 
 async function fetchHolidaysForYear(year) {
   const cached = holidayCache.get(year);
@@ -230,6 +287,20 @@ const server = http.createServer((req, res) => {
           'Cache-Control': 'no-store'
         });
         res.end(JSON.stringify({ ok: false, error: msg }));
+      });
+    return;
+  }
+
+  // 서울 현재 날씨 — /api/weather
+  if (req.method === 'GET' && urlPath === '/api/weather') {
+    getWeather()
+      .then(data => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+        res.end(JSON.stringify(data));
+      })
+      .catch(err => {
+        res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ error: String(err && err.message || err) }));
       });
     return;
   }
