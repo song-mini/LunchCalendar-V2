@@ -55,7 +55,7 @@
   @media (max-width:960px){:root{--lg-side:16px}}@media (max-width:720px){:root{--lg-side:12px}}
   .lgfx[data-glass="on"] .big-date{border-bottom-color:rgba(255,255,255,.45)!important}
   /* 칸은 지금 앱 테두리·오늘·회식·공휴일 표시를 그대로 두고 배경만 살짝 비친다 (칸 뒤 블러 없음 = 가볍다) */
-  .lgfx[data-glass="on"] .cell:not(.empty):not(.today):not(.wknd):not(.hol):not(.off){background:color-mix(in oklch,var(--surface-solid) 80%,transparent)}
+  .lgfx[data-glass="on"] .cell:not(.empty):not(.today):not(.wknd):not(.hol):not(.off){background:color-mix(in oklch,var(--surface-solid) 86%,transparent)}
   .lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(var(--wk-bg),var(--wk-bg)),color-mix(in oklch,var(--surface-solid) 82%,transparent)}
   [data-theme="dark"].lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(var(--wk-bg),var(--wk-bg)),color-mix(in oklch,var(--surface-2) 90%,transparent)}
   .lgfx[data-glass="on"] .cell.hol:not(.today){background:linear-gradient(var(--hol-bg),var(--hol-bg)),color-mix(in oklch,var(--surface-solid) 82%,transparent)}
@@ -73,7 +73,7 @@
     box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1.5px 0 rgba(30,45,80,.10),inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 .5px rgba(30,45,80,.16),0 22px 44px -22px rgba(25,40,80,.45),0 3px 8px -4px rgba(25,40,80,.18)!important}
   :root:not([data-theme="dark"]).lgfx .lg-shine{box-shadow:inset 0 16px 22px -16px rgba(255,255,255,1),inset 0 -12px 20px -14px rgba(30,45,80,.16)}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):not(.today):not(.wknd):not(.hol):not(.off){background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26))}
-  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);border-color:rgba(255,255,255,.7)}
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){border-color:rgba(255,255,255,.7)}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(180deg,color-mix(in oklch,var(--wk-bg) 55%,transparent),color-mix(in oklch,var(--wk-bg) 30%,transparent))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):hover{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.45))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(30,45,80,.08),0 0 0 .5px rgba(30,45,80,.12),0 8px 18px -12px rgba(25,40,80,.32)}
@@ -177,7 +177,7 @@
         const j = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${SEOUL.lat}&longitude=${SEOUL.lon}&current=weather_code,is_day,temperature_2m&timezone=Asia%2FSeoul`);
         const c = j.current;
         LIVE = { kind: kindOf(c.weather_code), temp: Math.round(c.temperature_2m), isDay: !!c.is_day, source: 'open-meteo(browser)' };
-      } catch (_) { liveRetry = setTimeout(() => { if (ON) fetchLive(); }, 60 * 1000); }
+      } catch (_) { liveRetry = setTimeout(() => { if (ON && !document.hidden) fetchLive(); }, 60 * 1000); }
     }
     window.__gtlWeather = LIVE;   // 콘솔에서 확인용
     liveAt = Date.now();
@@ -343,14 +343,27 @@
       gl.uniform3fv(U.cTop, v3(P[0])); gl.uniform3fv(U.cBot, v3(P[1])); ['gA', 'gB', 'gC', 'gD', 'gE'].forEach((n, i) => gl.uniform3fv(U[n], v3(P[2 + i])));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    function start() { if (!cv.isConnected) document.body.prepend(cv); paint(); }
+    // 시간대·날씨가 바뀌면 예전 하늘 사진을 위에 잠깐 덮어 두고 2초 동안 서서히 걷어 낸다 (갑자기 바뀌지 않게)
+    let lastKey = '';
+    function reset() {
+      const k = W.phase + '|' + W.kind, changed = lastKey && k !== lastKey; lastKey = k;
+      if (!changed || RM.matches || !cv.isConnected || cv.width < 2) return paint();
+      const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.setAttribute('aria-hidden', 'true');
+      snap.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none';
+      try { snap.getContext('2d').drawImage(cv, 0, 0); } catch (_) { return paint(); }
+      cv.after(snap); paint();
+      const a = snap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
+      a.onfinish = a.oncancel = () => snap.remove(); setTimeout(() => snap.remove(), 2600);
+    }
+    function start() { if (!cv.isConnected) document.body.prepend(cv); lastKey = W.phase + '|' + W.kind; paint(); }
     function stop() { cv.remove(); }
     addEventListener('resize', () => { if (!ON) return; clearTimeout(rzT); rzT = setTimeout(paint, 160); });
     new MutationObserver(() => ON && paint()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return { start, stop, reset: paint };
+    return { start, stop, reset };
   })();
   setInterval(() => { if (ON && !PREVIEW) applyWx(); }, 5 * 60 * 1000);
-  setInterval(() => { if (ON) fetchLive(); }, 15 * 60 * 1000);
+  // 탭이 숨어 있으면 받지 않는다 (밤새 열어 둔 탭이 Render 를 깨우지 않게) — 돌아오면 visibilitychange 가 바로 받는다
+  setInterval(() => { if (ON && !document.hidden) fetchLive(); }, 15 * 60 * 1000);
 
   /* ---------- html-in-canvas: 실제 화면 조각을 픽셀로 읽기 ----------
      요소를 복제해 <canvas content="drawable"> 안에 두고 drawElementImage 로 그린 뒤 getImageData 로 읽는다 (Chrome 157+ 기본 지원).
@@ -1021,7 +1034,7 @@
     }
   }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest('.toast-act'); if (!b || !ON) return; DEL.snap = snapRows(); DEL.restoring = true; for (const [, g] of DEL.gone) g.back = true; }, true);
-  let flipRaf = 0; new MutationObserver(() => { if (DEL.snap && !flipRaf) flipRaf = requestAnimationFrame(() => { flipRaf = 0; flip(); }); }).observe(document.body, { childList: true, subtree: true });
+  let flipRaf = 0; // 감시는 아래 bodyWatch 하나로 묶었다
 
   /* ---------- 달 넘김: 새 달 칸들이 넘기는 방향에서 대각선 물결로 들어온다 ---------- */
   let monKey = null, monRaf = 0;
@@ -1033,7 +1046,7 @@
     cells.forEach((c, i) => { const col = i % cols, row = (i / cols) | 0; const order = dir > 0 ? col + row : (cols - 1 - col) + row;
       c.animate([{ opacity: 0, transform: `translateX(${dir * 18}px) scale(.97)`, filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: S_POP.ms, easing: S_POP.e, delay: 60 + order * 12, fill: 'backwards' }); });
   }
-  new MutationObserver(() => { if (!monRaf) monRaf = requestAnimationFrame(monthIn); }).observe(document.body, { childList: true, subtree: true });
+
 
   /* ---------- 메뉴 정해줘 ---------- */
   const origRoll = window.rollDice;
@@ -1159,7 +1172,12 @@
     const pal = [...body.querySelectorAll('.twk-section')].find(x => /팔레트/.test(x.textContent.slice(0, 20)));
     body.insertBefore(sec, pal || null); syncUI();
   }
-  new MutationObserver(() => { if (document.querySelector('.twk-panel .twk-body:not(:has(.lgfx-set))')) settingsSection(); }).observe(document.body, { childList: true, subtree: true });
+  // 화면 전체 변경 감시는 하나로 — 삭제 뒤 줄 메우기 · 달 넘김 물결 · 설정 창 '효과' 칸 끼우기
+  new MutationObserver(() => {
+    if (DEL.snap && !flipRaf) flipRaf = requestAnimationFrame(() => { flipRaf = 0; flip(); });
+    if (!monRaf) monRaf = requestAnimationFrame(monthIn);
+    if (document.querySelector('.twk-panel .twk-body:not(:has(.lgfx-set))')) settingsSection();
+  }).observe(document.body, { childList: true, subtree: true });
   const optCss = `
   .lgopt+.lgopt{margin-top:6px}
   .lgopt .twk-switch{margin-left:auto}

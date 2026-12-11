@@ -92,6 +92,14 @@ CREATE TABLE IF NOT EXISTS public.dinners (
 );
 
 CREATE INDEX IF NOT EXISTS dinners_ymd_idx ON public.dinners (year, month, day);
+-- 같은 날 회식은 하나만. 이미 중복이 있는 DB 는 supabase/dinner-unique.sql 을 먼저 실행해 합친다
+-- (중복이 남아 있으면 여기서 인덱스 생성이 실패하므로, 그때는 건너뛰고 안내만 남긴다).
+DO $$
+BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS dinners_ymd_uniq ON public.dinners (year, month, day);
+EXCEPTION
+  WHEN unique_violation THEN RAISE NOTICE '같은 날 회식이 이미 있어요 — supabase/dinner-unique.sql 을 실행하세요';
+END $$;
 
 -- 6-2) dinner_places: 장소 후보 (회식 삭제 시 함께 삭제)
 CREATE TABLE IF NOT EXISTS public.dinner_places (
