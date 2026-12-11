@@ -3,6 +3,7 @@
  *
  *   GET /                  index.html (gzip + ETag)
  *   GET /polish.js         연출 스크립트 (gzip + ETag)
+ *   GET /fx.js             효과 레이어 (gzip + ETag)
  *   GET /config.js         Supabase URL / anon key 를 브라우저에 주입
  *   GET /api/holidays/YYYY 공휴일 (KASI 특일 정보 프록시, 하루 캐시)
  *   GET /healthz           정적 ok — Render 헬스체크 · 웨이크업 핑 대상 (supabase/keepalive.sql)
@@ -119,22 +120,24 @@ function getHtmlCache() {
   return htmlCache;
 }
 
-// polish.js (연출 스크립트) — index.html 과 같은 방식으로 캐시
-let polishCache = null; // { mtimeMs, raw, gz, etag }
+// 정적 스크립트 (polish.js 연출 · fx.js 효과) — index.html 과 같은 방식으로 캐시
+const JS_FILES = ['polish.js', 'fx.js'];
+const jsCache = {}; // name -> { mtimeMs, raw, gz, etag }
 
-function getPolishCache() {
-  const jsPath = path.join(__dirname, 'polish.js');
+function getJsCache(name) {
+  const jsPath = path.join(__dirname, name);
   const stat = fs.statSync(jsPath);
-  if (!polishCache || polishCache.mtimeMs !== stat.mtimeMs) {
+  const c = jsCache[name];
+  if (!c || c.mtimeMs !== stat.mtimeMs) {
     const raw = fs.readFileSync(jsPath);
-    polishCache = {
+    jsCache[name] = {
       mtimeMs: stat.mtimeMs,
       raw,
       gz: zlib.gzipSync(raw, { level: 9 }),
       etag: 'W/"' + crypto.createHash('sha1').update(raw).digest('base64url').slice(0, 16) + '"'
     };
   }
-  return polishCache;
+  return jsCache[name];
 }
 
 // 캐시된 본문을 no-cache + ETag 로 응답 (배포본이 그대로면 304)
@@ -169,6 +172,7 @@ function getLocalIP() {
 }
 
 const server = http.createServer((req, res) => {
+  const urlPath = (req.url || '/').split('?')[0]; // ?fxpreview 같은 쿼리가 붙어도 같은 페이지
   // 브라우저에 Supabase 설정 주입
   if (req.method === 'GET' && req.url === '/config.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
@@ -181,7 +185,7 @@ const server = http.createServer((req, res) => {
 
   // 메인 페이지 — no-cache 로 항상 재검증하되, 배포본이 그대로면 304 로 즉시 끝낸다
   // (헤더가 없으면 브라우저 휴리스틱 캐시가 예전 HTML 을 재사용할 수 있음)
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+  if (req.method === 'GET' && (urlPath === '/' || urlPath === '/index.html')) {
     let cache;
     try { cache = getHtmlCache(); }
     catch (e) { res.writeHead(404); res.end('index.html not found'); return; }
@@ -190,11 +194,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 연출 스크립트 — index.html 이 <script src="/polish.js"> 로 읽는다
-  if (req.method === 'GET' && req.url === '/polish.js') {
+  // 연출·효과 스크립트 — index.html 이 <script src="/polish.js"> · <script src="/fx.js"> 로 읽는다
+  const jsName = req.method === 'GET' && JS_FILES.find(n => urlPath === '/' + n);
+  if (jsName) {
     let cache;
-    try { cache = getPolishCache(); }
-    catch (e) { res.writeHead(404); res.end('polish.js not found'); return; }
+    try { cache = getJsCache(jsName); }
+    catch (e) { res.writeHead(404); res.end(jsName + ' not found'); return; }
     sendCached(req, res, cache, 'application/javascript; charset=utf-8');
     return;
   }
