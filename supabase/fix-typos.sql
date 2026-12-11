@@ -14,7 +14,11 @@ CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
 DROP TABLE IF EXISTS pg_temp.gtl_typo;
 CREATE TEMP TABLE gtl_typo (wrong text PRIMARY KEY, fixed text NOT NULL);
 INSERT INTO gtl_typo VALUES
-  ('구내삭당', '구내식당');
+  ('구내삭당', '구내식당'),
+  ('국내식당', '구내식당'),
+  ('멕도날드', '맥도날드'),
+  ('솥밥애철판', '솥밥에철판'),
+  ('유림화관', '유림회관');
   -- ,('틀린이름', '맞는이름')
 
 DROP TABLE IF EXISTS pg_temp.gtl_log;
