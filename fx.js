@@ -41,7 +41,7 @@
   @property --wxC{syntax:'<color>';inherits:true;initial-value:#d7e8ee}
   @property --wxD{syntax:'<color>';inherits:true;initial-value:#ead7e6}
   @property --wxE{syntax:'<color>';inherits:true;initial-value:#dcd7f0}
-  :root.lgfx{transition:--wxA 1.6s ease,--wxB 1.6s ease,--wxC 1.6s ease,--wxD 1.6s ease,--wxE 1.6s ease}
+  :root.lgfx{transition:--wxA 4s ease,--wxB 4s ease,--wxC 4s ease,--wxD 4s ease,--wxE 4s ease}
   .lgfx .bg-aurora{display:none}
   #lgsky{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block}
 
@@ -77,6 +77,21 @@
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(180deg,color-mix(in oklch,var(--wk-bg) 55%,transparent),color-mix(in oklch,var(--wk-bg) 30%,transparent))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):hover{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.45))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(30,45,80,.08),0 0 0 .5px rgba(30,45,80,.12),0 8px 18px -12px rgba(25,40,80,.32)}
+  /* 날짜 팝업(모달)도 판들과 같은 유리 — 글이 많으니 판보다 조금 더 흰 유리. 뒤 어둡기는 줄여 하늘이 비치게 */
+  .lgfx .backdrop{background:radial-gradient(900px circle at var(--bx,50%) var(--by,50%),rgba(20,28,48,.10),rgba(20,28,48,.30))}
+  [data-theme="dark"].lgfx .backdrop{background:radial-gradient(900px circle at var(--bx,50%) var(--by,50%),rgba(0,0,0,.30),rgba(0,0,0,.55))}
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal{
+    background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.48) 42%,rgba(255,255,255,.56))!important;
+    -webkit-backdrop-filter:blur(26px) saturate(220%) brightness(1.04);backdrop-filter:blur(26px) saturate(220%) brightness(1.04);
+    border-color:transparent!important;
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1.5px 0 rgba(30,45,80,.10),inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 .5px rgba(30,45,80,.16),0 30px 70px -28px rgba(20,32,70,.55),0 4px 12px -6px rgba(20,32,70,.2)!important}
+  [data-theme="dark"].lgfx[data-glass="on"] .modal{background:color-mix(in oklch,var(--surface) 58%,transparent)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(160%) brightness(.86);backdrop-filter:blur(26px) saturate(160%) brightness(.86);border-color:rgba(255,255,255,.08)!important}
+  /* 팝업 안 후보 줄·입력칸도 불투명 대신 얇은 유리 */
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea){background:rgba(255,255,255,.55)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(30,45,80,.1)}
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal .erow:hover{background:rgba(255,255,255,.72)!important}
+  [data-theme="dark"].lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important}
+  .lgfx .modal>.lg-shine::after,.lgfx .modal>.lg-shine .lg-rg{display:none}
   .lgfx .dow:not(.sun):not(.sat){color:color-mix(in oklch,var(--text) 72%,transparent)}
   #lgsnow{position:fixed;inset:0;width:100vw;height:100vh;z-index:61;pointer-events:none}
   #lgdrops{position:fixed;inset:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
@@ -88,7 +103,7 @@
   [data-theme="dark"].lg-sun .lg-pile,[data-theme="dark"].lg-dusk .lg-pile{box-shadow:0 18px 40px -20px rgba(0,0,0,.6)!important}
   @keyframes lgCaus{from{transform:translate(0,0) rotate(0)}to{transform:translate(-140px,-90px) rotate(8deg)}}
   @media (prefers-reduced-motion: reduce){.lg-caus::before{animation:none}}
-  /* 오늘 위젯 무드등 — 날씨에 맞춘 다섯 색 빛이 매번 다른 곳·다른 박자로 떠돈다 (정해진 반복 없음, transform·opacity 만 = 합성 단계에서 끝나 가볍다) */
+  /* 오늘 위젯 무드등 — 시간·날씨에 맞춘 세 색 빛이 은은하게 매번 다른 곳·다른 박자로 떠돈다 (정해진 반복 없음, transform·opacity 만 = 합성 단계에서 끝나 가볍다) */
   .lgfx .big-date{background:linear-gradient(180deg,color-mix(in srgb,var(--wxC) 14%,transparent),transparent 90%)!important}
   .lgfx .big-date::before,.lgfx .big-date::after{display:none!important}
   .lg-moodbox{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
@@ -172,23 +187,38 @@
     const h = seoulHour();
     const phase = PREVIEW && PREVIEW.phase || phaseOf(h);
     const kind = PREVIEW && PREVIEW.kind || (LIVE ? LIVE.kind : 'clear');
-    return { phase, kind, temp: !(PREVIEW && PREVIEW.kind) && LIVE ? LIVE.temp : null, live: !PREVIEW && !!LIVE };
+    return { h, fixedPhase: !!(PREVIEW && PREVIEW.phase), phase, kind, temp: !(PREVIEW && PREVIEW.kind) && LIVE ? LIVE.temp : null, live: !PREVIEW && !!LIVE };
   }
-  /* 하늘 색: [위, 아래, 글로우A, 글로우B, 글로우C] */
+  /* 하늘 색: [위, 아래, 글로우 세 색]. 글로우는 시간대마다 서로 어울리는 2~3색만 쓴다 (사용자: 색이 너무 많다).
+     시간대 사이에서는 서울 시각에 따라 조금씩 섞여, 하루 동안 색이 천천히 옮겨 간다 */
   const PAL = {
-    dawn: ['#ffc2a3', '#fff0dc', '#ff8a6b', '#ffcf5a', '#b7a2ff', '#ff9ec7', '#8fe3d0'],
-    day: ['#b8e2ff', '#fff2d6', '#6fd0ff', '#ffd25e', '#8debd0', '#ffb0c8', '#c3b2ff'],
-    dusk: ['#4a4c9c', '#ffbf80', '#ff7a4d', '#ff6fa3', '#8c78ff', '#ffd36b', '#c46bff'],
-    night: ['#4f59b3', '#8676c6', '#3647d0', '#9a63f0', '#2fb2d6', '#e26fd0', '#4fd6b2'],
-    cloudy: ['#93a2b8', '#d3d9e4', '#6c82a3', '#ad9fcc', '#88adc6', '#c9a8c4', '#9cc4b4'],
-    rain: ['#647f9f', '#b2c2d4', '#3f6ca0', '#7286bd', '#459ca2', '#8d78c2', '#5fb8d0'],
-    snow: ['#aac3e2', '#edf3fb', '#7aa9e6', '#bfc8ff', '#94d2e8', '#e2c6ff', '#b0ecf2'],
+    dawn:  ['#f4c6b0', '#fff2e2', '#ffb49a', '#ffd88f', '#cdbdf0'],
+    day:   ['#cbe6f6', '#fff6e4', '#a6d8f0', '#ace3cc', '#ffe3a6'],
+    dusk:  ['#5b5a9e', '#ffc596', '#ff9c7a', '#f3a0c2', '#a99af0'],
+    night: ['#3c4586', '#6d66a6', '#7383df', '#5dbccc', '#a07ed6'],
+    cloudy:['#97a5ba', '#d5dbe5', '#aab7cc', '#c3bdd6', '#b6cdd5'],
+    rain:  ['#67819f', '#b4c3d4', '#809cc2', '#90b8c1', '#a39dc6'],
+    snow:  ['#adc5e2', '#eef3fb', '#bad3ef', '#d7d4f4', '#c6eaf1'],
   };
+  // 서울 시각 → 시간대 섞기 [시각, 시간대]
+  const ANCH = [[0, 'night'], [4.8, 'night'], [6.6, 'dawn'], [7.6, 'dawn'], [9.4, 'day'], [15.8, 'day'], [17.8, 'dusk'], [18.9, 'dusk'], [20.6, 'night'], [24, 'night']];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const mixArr = (a, b, t) => a.map((c, i) => mix(c, b[i], t));
+  function basePal(w) {
+    if (w.fixedPhase) return PAL[w.phase].slice();
+    const h = w.h;
+    for (let i = 0; i < ANCH.length - 1; i++) {
+      const [h0, k0] = ANCH[i], [h1, k1] = ANCH[i + 1];
+      if (h >= h0 && h <= h1) { const t = h1 > h0 ? (h - h0) / (h1 - h0) : 0; const e = t * t * (3 - 2 * t); return mixArr(PAL[k0], PAL[k1], e); }
+    }
+    return PAL[w.phase].slice();
+  }
+  // 반환: [위, 아래, A, B, C, D, E] — D·E 는 같은 색 계열 안의 중간색 (예전 코드와 호환)
   function palette(w) {
-    const base = PAL[w.phase]; if (w.kind === 'clear') return base.slice();
-    const wx = PAL[w.kind]; const t = w.phase === 'day' ? .85 : .6; return base.map((c, i) => mix(c, wx[i], t));
+    let b = basePal(w);
+    if (w.kind !== 'clear') b = mixArr(b, PAL[w.kind], w.phase === 'day' ? .85 : .6);
+    return [...b, mix(b[2], b[4], .5), mix(b[3], b[4], .5)];
   }
   const ICON = {
     clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#ffb627" stroke="#ffb627"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#ffb627"/></svg>',
@@ -205,9 +235,9 @@
     sky.reset(); chip(); fxw.set(WXON ? W.kind : 'clear'); document.querySelectorAll('.lg-pile').forEach(caus);
   }
 
-  /* 무드등: 빛 다섯 덩어리. 한 구간이 끝날 때마다 다음 위치·크기·밝기·시간을 새로 뽑아 이어 가서 같은 움직임이 되풀이되지 않는다.
+  /* 무드등: 빛 세 덩어리. 한 구간이 끝날 때마다 다음 위치·크기·밝기·시간을 새로 뽑아 이어 가서 같은 움직임이 되풀이되지 않는다.
      Web Animations 로 넘겨 매 프레임 JS 가 돌지 않는다 */
-  const MOODC = ['--wxA', '--wxB', '--wxC', '--wxD', '--wxE'];
+  const MOODC = ['--wxA', '--wxB', '--wxC'];
   const rnd = (a, b) => a + Math.random() * (b - a);
   function mood(bd) {
     let box = bd.querySelector(':scope>.lg-moodbox');
@@ -216,17 +246,17 @@
     box = document.createElement('span'); box.className = 'lg-moodbox'; box.setAttribute('aria-hidden', 'true'); bd.prepend(box);
     MOODC.forEach((v, i) => {
       const m = document.createElement('span'); m.className = 'lg-mood';
-      m.style.background = `radial-gradient(circle,color-mix(in srgb,var(${v}) 82%,transparent),transparent 66%)`;
+      m.style.background = `radial-gradient(circle,color-mix(in srgb,var(${v}) 62%,transparent),transparent 66%)`;
       box.appendChild(m);
-      const pick = () => { const W0 = box.clientWidth || 320, H0 = box.clientHeight || 220, d = Math.max(W0, H0) * rnd(.55, .9);
-        return { d, x: rnd(-.35, .85) * W0 - d * .15, y: rnd(-.45, .75) * H0 - d * .15, s: rnd(.75, 1.35), o: rnd(.28, .9) }; };
+      const pick = () => { const W0 = box.clientWidth || 320, H0 = box.clientHeight || 220, d = Math.max(W0, H0) * rnd(.7, 1.05);
+        return { d, x: rnd(-.35, .85) * W0 - d * .15, y: rnd(-.45, .75) * H0 - d * .15, s: rnd(.8, 1.3), o: rnd(.3, .72) }; };
       let cur = pick(); const size = cur.d; m.style.width = m.style.height = size + 'px';
       const tf = q => `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${q.s.toFixed(3)})`;
       if (RM.matches) { m.style.transform = tf(cur); m.style.opacity = (cur.o * .8).toFixed(2); return; }
       const leg = first => {
         if (!m.isConnected) return; const nx = pick();
         const a = m.animate([{ transform: tf(cur), opacity: first ? 0 : cur.o }, { transform: tf(nx), opacity: nx.o }],
-          { duration: first ? rnd(1800, 2600) : rnd(6500, 15000), easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' });
+          { duration: first ? rnd(1800, 2600) : rnd(9000, 18000), easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' });
         a.onfinish = () => { cur = nx; m.style.transform = tf(cur); m.style.opacity = cur.o; a.cancel(); leg(false); };
       };
       setTimeout(() => leg(true), i * 260);
@@ -259,12 +289,10 @@
         float lift = smoothstep(.0, 1., q.y) + (fbm(P * 1.4 + 2.) - .5) * .18;
         vec3 col = mix(cBot, cTop, clamp(lift, 0., 1.));
         if (phase > 1.5 && phase < 2.5) { float dm = kind < .5 ? 1. : .45; col = mix(col, vec3(.86,.48,.6), smoothstep(.75, .35, q.y) * smoothstep(.0, .35, q.y) * .55 * dm); col = mix(col, vec3(1.,.66,.42), smoothstep(.42, .0, q.y) * .7 * dm); }
-        // 물이 고였던 자리처럼 번진 다섯 색 (정해진 자리, 움직이지 않음)
-        col = wash(col, gA, bloom(P, vec2(asp * .14, .86), .55) * .42);
-        col = wash(col, gB, bloom(P, vec2(asp * .88, .78), .5) * .36);
-        col = wash(col, gC, bloom(P, vec2(asp * .55, .06), .6) * .38);
-        col = wash(col, gD, bloom(P, vec2(asp * .3, .38), .42) * .24);
-        col = wash(col, gE, bloom(P, vec2(asp * .78, .3), .45) * .26);
+        // 물이 고였던 자리처럼 번진 세 색 (정해진 자리, 움직이지 않음, 은은하게)
+        col = wash(col, gA, bloom(P, vec2(asp * .14, .86), .58) * .34);
+        col = wash(col, gB, bloom(P, vec2(asp * .86, .74), .52) * .28);
+        col = wash(col, gC, bloom(P, vec2(asp * .5, .08), .62) * .3);
         // 해: 한 번 찍은 듯한 납작한 원 (맑은 날만, 은은하게)
         if (kind < .5 && phase < 2.5) {
           vec2 sc = phase > 1.5 ? vec2(asp * .76, .16) : vec2(asp * .82, .84); float sr = phase > 1.5 ? .085 : .06;
@@ -302,7 +330,7 @@
     function paint2d() { // 셰이더가 없을 때
       const x = cv.getContext('2d'); if (!x) return; const w = cv.width, h = cv.height, D = dark();
       const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, D ? mix(P[0], '#0b0d14', .74) : P[0]); g.addColorStop(1, D ? mix(P[1], '#0b0d14', .78) : P[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
-      [[.14, .14, 2], [.88, .22, 3], [.55, .94, 4], [.3, .62, 5], [.78, .7, 6]].forEach(([u, v, i]) => { const r = Math.max(w, h) * .45, cx = u * w, cy = v * h, gg = x.createRadialGradient(cx, cy, 0, cx, cy, r); gg.addColorStop(0, P[i] + (D ? '30' : '70')); gg.addColorStop(1, P[i] + '00'); x.fillStyle = gg; x.fillRect(0, 0, w, h); });
+      [[.14, .14, 2], [.86, .26, 3], [.5, .92, 4]].forEach(([u, v, i]) => { const r = Math.max(w, h) * .45, cx = u * w, cy = v * h, gg = x.createRadialGradient(cx, cy, 0, cx, cy, r); gg.addColorStop(0, P[i] + (D ? '28' : '5c')); gg.addColorStop(1, P[i] + '00'); x.fillStyle = gg; x.fillRect(0, 0, w, h); });
     }
     function paint() {
       if (!cv.isConnected) return;
@@ -586,7 +614,7 @@
   /* ---------- 유리 판 · 가까이 가면 휘어지는 가장자리 ---------- */
   const SEL = '.title-bar,.tabs-wrap,.today-card,.dinner-banner,.twk-panel,.modal,.toast,.lgac,.lgfx-sw';
   const PILE_SEL = '.title-bar,.tabs-wrap,.today-card,.dinner-banner';
-  const LENS_SEL = '.tabs-wrap,.today-card,.toast,.lgac,.twk-panel,.title-bar,.dinner-banner';
+  const LENS_SEL = '.tabs-wrap,.today-card,.toast,.lgac,.twk-panel,.title-bar,.dinner-banner,.modal';
   const hosts = new Set();
   function decorate(el) {
     if (hosts.has(el) || !el.isConnected) return;
@@ -654,7 +682,7 @@
     rec.el = el; setLens(rec);
   }
   function setLens(rec) {
-    const n = rec.near; const sc = String(Math.round(16 + n * 34)); if (sc !== rec.sc) { rec.sc = sc; rec.edge.setAttribute('scale', sc); }
+    const n = rec.el && rec.el.classList.contains('modal') ? 0 : rec.near; const sc = String(Math.round(16 + n * 34)); if (sc !== rec.sc) { rec.sc = sc; rec.edge.setAttribute('scale', sc); }
     if (!rec.el) return; const bf = `url(#${rec.id}) ` + rec.base.replace(/blur\(([\d.]+)px\)/, (_, b) => `blur(${Math.round(+b * (1 - .62 * n))}px)`);
     if (bf !== rec.bf) { rec.bf = bf; rec.el.style.backdropFilter = bf; rec.el.style.webkitBackdropFilter = bf; }
   }
