@@ -753,7 +753,8 @@
   /* ---------- 자동완성 ---------- */
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const cho = s => [...s].map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; }).join('');
-  const norm = s => (s || '').toLowerCase().replace(/[\s·.,()\-_/]/g, '');
+  // 앱과 같은 기준(_menuKey: 안 보이는 글자·공백·문장부호 무시)으로 이름을 묶는다 — 같은 식당이 두 줄로 갈라지지 않게
+  const norm = s => typeof window._menuKey === 'function' ? window._menuKey(s) : String(s || '').normalize('NFKC').replace(/[\p{Cf}\p{Cc}]/gu, '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
   const isCho = s => s && [...s].every(ch => CHO.includes(ch));
   const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

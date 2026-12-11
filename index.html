@@ -3451,7 +3451,7 @@ function _applyVoteEvent(type, voterId, item, rowId){
 }
 
 /* ---------- mutations ---------- */
-function normalizeName(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function normalizeName(s){ return _menuKey(s); }
 // 같은 목록에 (공백·대소문자 무시) 같은 이름이 있는지 — 점심 후보·회식 장소 공통
 function hasSameName(list, name, ignoreId){
   const norm = normalizeName(name);
@@ -3778,9 +3778,15 @@ function renderSidebarHero(){
 // 최근 RECENT_DAYS 일(오늘 제외, 후보가 있던 날만 셈)의 1위 메뉴 — 이름은 공백·대소문자 무시로 비교
 const RECENT_DAYS = 3;
 // 같은 식당 판별용 키 — 공백·문장부호·기호를 모두 빼고 소문자로 ("이대로 국밥" = "이대로국밥" = "이대로-국밥!")
+// 눈에 안 보이는 글자(폭 없는 공백·방향 표시·BOM 등 \p{Cf}, 제어문자)와 전각/호환 글자(NFKC)도 같게 본다
+// — 붙여넣기나 IME 때문에 "구내식당"이 두 개로 갈라져 보이던 문제
 function _menuKey(name){
-  const raw = String(name || '').normalize('NFC').toLowerCase();
-  return raw.replace(/[\s\p{P}\p{S}]+/gu, '') || raw.replace(/\s+/g, '');
+  const raw = cleanName(name).normalize('NFKC').toLowerCase();
+  return raw.replace(/[\s\p{P}\p{S}\p{Z}]+/gu, '') || raw.replace(/\s+/g, '');
+}
+// 저장할 이름 정리 — NFC, 안 보이는 글자 제거, 여러 칸 공백은 한 칸, 앞뒤 공백 제거
+function cleanName(s){
+  return String(s || '').normalize('NFC').replace(/[\p{Cf}\p{Cc}]+/gu, '').replace(/[\s\p{Z}]+/gu, ' ').trim();
 }
 function recentLunchKeys(){
   const keys = new Set();
@@ -4051,7 +4057,7 @@ async function onDeleteDinnerClick(id){
 }
 
 async function onAddDinnerPlaceClick(dinnerId){
-  const name = (ds.name||'').trim();
+  const name = cleanName(ds.name);
   const memo = (ds.memo||'').trim();
   if(!name){ _shakeInput('dpName'); return; }
   const d = findDinner(dinnerId); if(!d) return;
@@ -4813,7 +4819,7 @@ function _shakeInput(id){
   el.focus();
 }
 async function onAddClick(dn){
-  const name=(es&&es.name?es.name:'').trim();
+  const name=cleanName(es&&es.name);
   const memo=(es&&es.memo?es.memo:'').trim();
   if(!name){ _shakeInput('nName'); return; }
   if(isDuplicateOnDay(dn, name, null)){
@@ -4834,7 +4840,7 @@ async function onRandomAddClick(dn, btn){
   if(_randBusy) return;
   const today = ((((D[curYear]||{})[cur])||{})[dn] || {}).entries || [];
   const have = new Set(today.map(e => _menuKey(e.name)));
-  const all = _allPlaceNames().filter(n => !/구내\s*식당/.test(n) && !have.has(_menuKey(n)) && !(placeInfo(n) || {}).hidden);
+  const all = _allPlaceNames().filter(n => !_menuKey(n).includes('구내식당') && !have.has(_menuKey(n)) && !(placeInfo(n) || {}).hidden);
   const recent = recentLunchKeys();
   const fresh = all.filter(n => !recent.has(_menuKey(n)));
   const pool = fresh.length ? fresh : all;
@@ -4871,7 +4877,7 @@ function onCancelEditClick(){
   renderModal(openDay);
 }
 async function onSaveEditClick(entryId){
-  const name = (_editDraft.name||'').trim();
+  const name = cleanName(_editDraft.name);
   const memo = (_editDraft.memo||'').trim();
   if(!name){ _shakeInput('editName_'+entryId); return; }
   if(isDuplicateOnDay(openDay, name, entryId)){
@@ -4969,20 +4975,20 @@ function _allPlaceNames(){
   // 띄어쓰기·문장부호만 다른 이름은 하나로 묶고, 가장 많이 쓰인 표기(같으면 짧은 것)로 보여준다
   const counts = new Map();
   YEARS.forEach(y => MONTHS.forEach(m => Object.values((D[y]||{})[m]||{}).forEach(d =>
-    (d.entries||[]).forEach(e => { if(e.name) counts.set(e.name, (counts.get(e.name) || 0) + 1); })
+    (d.entries||[]).forEach(e => { const n = cleanName(e.name); if(n) counts.set(n, (counts.get(n) || 0) + 1); })
   )));
   const byKey = new Map();
   counts.forEach((c, n) => {
     const k = _menuKey(n), cur = byKey.get(k);
     if(!cur || c > cur.c || (c === cur.c && n.length < cur.n.length)) byKey.set(k, { n, c });
   });
-  PLACES.forEach(p => { if(!byKey.has(p.key)) byKey.set(p.key, { n: p.name, c: 0 }); });
-  PLACES.forEach(p => { if(p.removed) byKey.delete(p.key); });
+  PLACES.forEach(p => { const k = _menuKey(p.name); if(!byKey.has(k)) byKey.set(k, { n: p.name, c: 0 }); });
+  PLACES.forEach(p => { if(p.removed) byKey.delete(_menuKey(p.name)); });
   return [...byKey.values()].map(v => v.n).sort((a,b) => a.localeCompare(b, 'ko'));
 }
 
 function _pmAddState(){
-  const name = _pmQuery.trim();
+  const name = cleanName(_pmQuery);
   const k = _menuKey(name);
   if(!name) return { ok:false };
   if(name.length > 30) return { ok:false, why:'30자까지' };
