@@ -743,8 +743,6 @@
     background:color-mix(in oklch,var(--accent,#d0603c) 13%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in oklch,var(--accent,#d0603c) 25%,transparent)}
   .lgac-nm{flex:1;min-width:0;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lgac-nm mark{background:none;color:var(--accent,#d0603c);font-weight:700}
-  .lgac-mt{flex:none;font-size:12px;color:var(--text-3,var(--muted,#8a8a8a));font-variant-numeric:tabular-nums}
-  .lgac-it[aria-selected="true"] .lgac-mt{color:var(--text-2,var(--text,#555))}
   .lgac-fly{position:fixed;z-index:100001;pointer-events:none;white-space:nowrap;font-weight:600;color:var(--accent,#d0603c)}
   .lg-filled{animation:lgFill .7s cubic-bezier(.2,.8,.3,1)}
   @keyframes lgFill{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--accent,#d0603c) 45%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
@@ -808,11 +806,7 @@
     const from = P.nidx[hit[0]], to = P.nidx[hit[1] - 1];
     return P.orig.map((ch, i) => i >= from && i <= to ? '<mark>' + escH(ch) + '</mark>' : escH(ch)).join('').replace(/<\/mark><mark>/g, '');
   }
-  function meta(s) {
-    if (!s || !s.n) return '';
-    const now = new Date(); const sameYear = s.y === now.getFullYear();
-    return `${s.n}번 · ${sameYear ? '' : String(s.y).slice(2) + '.'}${s.mo}/${s.d}`;
-  }
+  // 횟수·마지막 날짜는 화면에 보이지 않고 정렬에만 쓴다 (사용자 요청: 내부 관리용)
 
   let AC = null; // {inp, el, list, ink, items, idx, closing}
   function ensurePop() {
@@ -848,7 +842,7 @@
     AC.el.querySelector('.lgac-hd span').textContent = norm(q) ? `예전 후보 ${res.length}곳` : '자주 넣은 곳';
     res.forEach((r, i) => {
       const li = document.createElement('li'); li.className = 'lgac-it'; li.id = 'lgac-o' + i; li.dataset.i = i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
-      li.innerHTML = `<span class="lgac-av" aria-hidden="true">${escH([...r.name.trim()][0] || '?')}</span><span class="lgac-nm">${hl(r.name, q, r.hit, r.P)}</span><span class="lgac-mt">${meta(r.s)}</span>`;
+      li.innerHTML = `<span class="lgac-av" aria-hidden="true">${escH([...r.name.trim()][0] || '?')}</span><span class="lgac-nm">${hl(r.name, q, r.hit, r.P)}</span>`;
       list.appendChild(li);
       if (!prevNames.has(r.name)) anim(li, [{ opacity: 0, transform: 'translateY(6px) scale(.98)' }, { opacity: 1, transform: 'none' }], { ms: S_POP.ms, e: S_POP.e, delay: (AC.fresh ? 40 : 0) + i * 26, fill: 'backwards' });
     });
