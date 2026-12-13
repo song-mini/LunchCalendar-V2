@@ -1,7 +1,7 @@
 /* fx.js — 앱 위에 얹는 효과 레이어. 없어도 앱은 그대로 동작한다 (설정 > 효과에서 끄고 켬, localStorage gtl-fx / gtl-fx-wx).
    - 배경: 서울 시간대(아침·낮·저녁·밤)와 날씨(맑음·흐림·비·눈, Open-Meteo)를 따로 반영한 수채 하늘. 크기·날씨·테마가 바뀔 때만 한 번 칠한다.
    - 유리: 상단 바·오늘 위젯·회식 배너·월 선택은 유리판, 달력 칸은 반투명. 가까이 가면 판 전체가 고르게 밝아진다 (포인터를 따라다니는 빛·렌즈는 없음).
-   - 날씨: 비 = 유리에 맺혀 흘러내리는 물방울, 눈 = 달력 칸 윗면에 쌓이고 천천히 녹음 (포인터로 쓸면 털림, 달을 넘기면 함께 미끄러져 사라짐).
+   - 날씨: 비 = 빗발 + 유리에 계속 새로 맺혔다 흘러내리거나 마르는 물방울, 눈 = 화면에 붙어 녹아 흐르는 결정 + 달력 칸 윗면에 쌓이고 천천히 녹음 (포인터로 쓸면 털림, 달을 넘기면 함께 미끄러져 사라짐).
    - html-in-canvas(Chrome 157+): 후보·회식 삭제 때 실제 화면 픽셀을 읽어 알갱이로 흩뜨린다. 지원하지 않으면 가루 효과로 대체.
    - 오늘 위젯 무드등, 유리 자동완성(자모·초성 검색), 메뉴 정해줘(제자리에서 하나씩 지워 나가기), 달 넘김 물결, 말랑한 누름.
    - 움직임 줄이기·투명도 줄이기를 따르고, 탭이 숨으면 그리기를 멈춘다. ?fxpreview 를 붙이면 시간·날씨 미리보기 버튼이 나온다. */
@@ -539,7 +539,7 @@
   const fxw = (() => {
     let WX = 'clear', raf = 0, lastF = 0, tmW = 0;
     const cv = document.createElement('canvas'); cv.id = 'lgdrops'; cv.setAttribute('aria-hidden', 'true');
-    let drops=[],mist=[],flakes=[],stuck=[],piles=new Map(),lastT=performance.now(),wxT=0,gust=0,gustT=0,rcache={t:0,r:[]};
+    let drops=[],mist=[],streaks=[],stuck=[],lastT=performance.now(),wxT=0,wind=0;
     const SPR={};function spr(name,sz,fn){if(SPR[name])return SPR[name];const c=document.createElement('canvas');c.width=c.height=sz;fn(c.getContext('2d'),sz);return SPR[name]=c}
     function dropSprite(){return spr('drop',96,(x,S)=>{const cx=S/2,cy=S/2,r=S*.36;
       x.save();x.translate(cx+r*.16,cy+r*.34);x.scale(1,1.05);const sh=x.createRadialGradient(0,0,r*.4,0,0,r*1.05);sh.addColorStop(0,'rgba(20,28,40,.16)');sh.addColorStop(1,'rgba(20,28,40,0)');x.fillStyle=sh;x.beginPath();x.arc(0,0,r*1.05,0,7);x.fill();x.restore();
@@ -551,62 +551,59 @@
       x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=S*.012;body();x.stroke();
       x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.ellipse(cx-r*.38,cy-r*.5,r*.2,r*.12,-.7,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(cx-r*.12,cy-r*.72,r*.05,0,7);x.fill()})}
     function mistSprite(){return spr('mist',24,(x,S)=>{const c=S/2,r=S*.4;let g=x.createRadialGradient(c,c,0,c,c,r);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.6,'rgba(200,212,225,.12)');g.addColorStop(.85,'rgba(40,50,64,.35)');g.addColorStop(1,'rgba(40,50,64,0)');x.fillStyle=g;x.beginPath();x.arc(c,c,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(c-r*.32,c-r*.35,r*.22,0,7);x.fill()})}
-    function flakeSprite(soft){return spr(soft?'bokeh':'flake',64,(x,S)=>{const c=S/2,R=S*.36;
-      let g=x.createRadialGradient(c+S*.03,c+S*.06,0,c+S*.03,c+S*.06,R*1.25);g.addColorStop(0,'rgba(70,88,120,.34)');g.addColorStop(.6,'rgba(70,88,120,.16)');g.addColorStop(1,'rgba(70,88,120,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
-      g=x.createRadialGradient(c,c,0,c,c,R);if(soft){g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.6,'rgba(250,252,255,.55)');g.addColorStop(.88,'rgba(235,242,250,.35)');g.addColorStop(1,'rgba(255,255,255,0)')}else{g.addColorStop(0,'#fff');g.addColorStop(.5,'rgba(255,255,255,.97)');g.addColorStop(.78,'rgba(244,248,253,.7)');g.addColorStop(1,'rgba(255,255,255,0)')}x.fillStyle=g;x.beginPath();x.arc(c,c,R,0,7);x.fill();
-      if(soft){x.strokeStyle='rgba(200,214,232,.35)';x.lineWidth=S*.02;x.beginPath();x.arc(c,c,R*.86,0,7);x.stroke()}})}
     function crystal(){return spr('crystal',96,(x,S)=>{const c=S/2,L=S*.42;x.translate(c,c);x.shadowColor='rgba(70,90,130,.45)';x.shadowBlur=S*.04;x.strokeStyle='rgba(255,255,255,.96)';x.lineCap='round';
       for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.lineWidth=S*.035;x.beginPath();x.moveTo(0,0);x.lineTo(0,-L);x.stroke();x.lineWidth=S*.025;for(const t of [.38,.62,.82]){const b=L*(.32-t*.18);x.beginPath();x.moveTo(0,-L*t);x.lineTo(-b,-L*t-b*.9);x.moveTo(0,-L*t);x.lineTo(b,-L*t-b*.9);x.stroke()}}
       x.fillStyle='#fff';x.beginPath();x.arc(0,0,S*.05,0,7);x.fill()})}
-    function frost(W,H){const key=W+'x'+H;if(SPR.frostK===key)return SPR.frost;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-      for(const [cx,cy] of [[0,0],[W,0],[0,H],[W,H]]){const R=Math.min(W,H)*.2;const g=x.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,.45)');g.addColorStop(.45,'rgba(240,246,252,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-        let n=60;while(n--){const a=Math.random()*Math.PI/2,dd=Math.pow(Math.random(),1.6)*R;const px=cx+(cx?-1:1)*Math.cos(a)*dd,py=cy+(cy?-1:1)*Math.sin(a)*dd;x.fillStyle=`rgba(255,255,255,${.5*(1-dd/R)})`;x.fillRect(px,py,1+Math.random()*1.5,1+Math.random()*1.5)}}
-      SPR.frostK=key;return SPR.frost=c}
-    function glassRects(){const n=performance.now();if(n-rcache.t<400)return rcache.r;const sr={left:0,top:0};rcache={t:n,r:[...document.querySelectorAll('.lg-pile')].map((el,i)=>{const r=el.getBoundingClientRect();return {i,x:r.left-sr.left,y:r.top-sr.top,w:r.width,rad:Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,r.height/2)}})};return rcache.r}
-    function pileOf(r){const n=Math.max(2,Math.ceil(r.w/4));let p=piles.get(r.i);if(!p||p.length!==n){p=new Float32Array(n);piles.set(r.i,p)}return p}
-    function wxStep(dt,W,H){wxT+=dt;const mv=!RM.matches;
-      if(WX==='rain'){const A=W*H;const mistMax=Math.min(COARSE?240:380,A/1100|0);
-        if(!mv&&!drops.length){for(let i=0;i<45;i++)drops.push({x:Math.random()*W,y:Math.random()*H,r:1.8+Math.pow(Math.random(),1.5)*5.4,v:0,dx:0});for(let i=0;i<mistMax;i++)mist.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*.9})}
-        if(mv){for(let k=0;k<4&&mist.length<mistMax;k++)mist.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*.9});
-          if(Math.random()<dt*20&&drops.length<(COARSE?110:160))drops.push({x:Math.random()*W,y:Math.random()*H,r:1.8+Math.pow(Math.random(),1.5)*6.6,v:0,dx:0,st:0});
-          for(const q of drops){if(q.r>7.2){q.st+=dt;q.v=Math.min(q.v+dt*(q.r-6)*42,30+q.r*22);if(Math.random()<dt*2.2){q.v*=.25}q.dx+=(Math.random()-.5)*dt*90;q.dx*=.92;q.x+=q.dx*dt;q.y+=q.v*dt;q.r-=dt*.15;
-              q.tl=(q.tl||0)+q.v*dt;if(q.tl>q.r*(2.2+Math.random()*3)&&drops.length<160){q.tl=0;if(Math.random()<.65){const br=.8+Math.random()*Math.random()*2.4;q.r=Math.sqrt(Math.max(1,q.r*q.r-br*br*.5));drops.push({x:q.x+(Math.random()-.5)*2.5,y:q.y-q.r*(1.2+Math.random()),r:br,v:0,dx:0,st:0})}}
-              const cr=q.r*1.25;for(const m of mist)if(m.r&&Math.abs(m.x-q.x)<cr&&Math.abs(m.y-q.y)<cr)m.r=0}}
-          for(let i=0;i<drops.length;i++){const a=drops[i];if(!a.r)continue;for(let j=i+1;j<drops.length;j++){const b=drops[j];if(!b.r)continue;const dx=a.x-b.x,dy=a.y-b.y,rr=(a.r+b.r)*.78;if(dx*dx+dy*dy<rr*rr){const big=a.r>=b.r?a:b,sm=big===a?b:a;big.r=Math.min(13,Math.sqrt(big.r*big.r+sm.r*sm.r*.9));big.v=Math.max(big.v,sm.v);sm.r=0}}}}
-        drops=drops.filter(q=>q.r>.7&&q.y<H+30);mist=mist.filter(m=>m.r>0)}
-      else{drops=[];mist=[]}
-      if(WX==='snow'){gustT-=dt;if(gustT<0){gustT=2+Math.random()*4;gust=(Math.random()-.35)*60}const wind=Math.sin(wxT*.35)*14+gust*(.5+.5*Math.sin(wxT*1.3));
-        const mk=y=>{const z=Math.pow(Math.random(),1.5);return {x:Math.random()*(W+120)-60,y,z,r:1.1+z*z*5.2,s:14+z*48,ph:Math.random()*7,sw:.4+Math.random()*1.2}};
-        if(!flakes.length)for(let i=0;i<(mv?200:140);i++)flakes.push(mk(Math.random()*H));
-        if(mv){while(flakes.length<(COARSE?150:220))flakes.push(mk(-12-Math.random()*40));const rs=glassRects();
-          for(const f of flakes){f.y+=f.s*dt;f.x+=(wind*(.35+f.z)+Math.sin(f.ph+wxT*f.sw)*10*(.4+f.z))*dt;
-            if(f.z>.3&&f.z<.85&&f.land!==0&&true)for(const r of rs){if(f.x>r.x+r.rad*.6&&f.x<r.x+r.w-r.rad*.6&&f.y>r.y-2&&f.y<r.y+4){if(f.land===undefined)f.land=Math.random()<.22?1:0;if(!f.land)break;const p=pileOf(r),k=Math.min(p.length-1,Math.max(0,(f.x-r.x)/4|0));for(let j=-2;j<=2;j++){const kk=k+j;if(kk>=0&&kk<p.length)p[kk]=Math.min(6,p[kk]+f.r*(.22-Math.abs(j)*.05))}f.y=H+99}}
-            if(f.z>.6&&!f.sk&&Math.random()<dt*.38){f.sk=1;stuck.push({x:f.x,y:f.y,r:f.r*(1.2+Math.random()*.6),rot:Math.random()*6.3,life:0,max:3.5+Math.random()*5,vy:0});f.y=H+99}}
-          for(const s of stuck){s.life+=dt;if(s.life>s.max){s.vy=Math.min(s.vy+dt*14,22);s.y+=s.vy*dt}}stuck=stuck.filter(s=>s.life<s.max+4).slice(-80)}
-        flakes=flakes.filter(f=>f.y<H+12&&f.x>-80&&f.x<W+80)}
-      else{flakes=[];stuck=[];piles.clear()}}
+    /* 물방울 한 살이: 맺힘(톡 커짐) → 잠깐 머묾 → 마르며 사라지거나, 무거워지면 흘러내리며 자국(작은 방울)을 남기고 화면 밖으로.
+       자국 방울도 몇 초 뒤 마른다. 그래서 화면은 늘 새 자리에 새 방울이 맺히고 흐르고 사라진다 */
+    const DMAX=COARSE?70:120;
+    function mkDrop(x,y,r,o){return Object.assign({x,y,r,g:0,a:1,age:0,life:3+Math.random()*9,m:0,v:0,dx:0,tl:0,res:0},o)}
+    function wipe(q){const cr=q.r*1.25;for(const m of mist)if(m.r&&Math.abs(m.x-q.x)<cr&&Math.abs(m.y-q.y)<cr)m.r=0}
+    function stepDrops(dt,H){
+      for(const q of drops){q.age+=dt;q.g=Math.min(1,q.g+dt*5);
+        if(q.m===0){if(Math.random()<dt*.06&&!q.res)q.r=Math.min(9,q.r+.5); // 빗방울이 또 맞아 조금씩 커짐
+          if(q.r>7.2)q.m=1;else if(q.age>q.life)q.m=(!q.res&&q.r>3.6&&Math.random()<.6)?1:2}
+        else if(q.m===1){q.v=Math.min(q.v+dt*(40+q.r*14),40+q.r*24);if(Math.random()<dt*2)q.v*=.3; // 걸렸다 미끄러졌다
+          q.dx+=(Math.random()-.5)*dt*90+wind*dt*.6;q.dx*=.92;q.x+=q.dx*dt;q.y+=q.v*dt;q.r-=dt*.32;
+          q.tl+=q.v*dt;if(q.tl>q.r*(2.5+Math.random()*3)){q.tl=0;if(Math.random()<.7&&drops.length<DMAX+40)drops.push(mkDrop(q.x+(Math.random()-.5)*2,q.y-q.r*(1.1+Math.random()*.6),.7+Math.random()*Math.random()*2.2,{g:1,res:1,life:1.2+Math.random()*4}))}
+          if(mist.length)wipe(q);if(q.r<2.4)q.m=2}
+        else{q.a-=dt*.65;q.r*=1-dt*.12}}
+      for(let i=0;i<drops.length;i++){const a=drops[i];if(!a.r||a.m===2)continue;for(let j=i+1;j<drops.length;j++){const b=drops[j];if(!b.r||b.m===2)continue;const dx=a.x-b.x,dy=a.y-b.y,rr=(a.r+b.r)*.78;
+        if(dx*dx+dy*dy<rr*rr){const big=a.r>=b.r?a:b,sm=big===a?b:a;big.r=Math.min(12,Math.sqrt(big.r*big.r+sm.r*sm.r*.9));big.v=Math.max(big.v,sm.v);big.res=0;big.age=Math.min(big.age,big.life-1);sm.r=0}}}
+      drops=drops.filter(q=>q.r>.6&&q.a>0&&q.y<H+30)}
+    function wxStep(dt,W,H){wxT+=dt;const mv=!RM.matches;wind=Math.sin(wxT*.21)*18+Math.sin(wxT*.73)*8;
+      if(WX==='rain'){const mistMax=Math.min(COARSE?220:340,W*H/1200|0);
+        if(!mv){if(!drops.length){for(let i=0;i<45;i++)drops.push(mkDrop(Math.random()*W,Math.random()*H,1.8+Math.pow(Math.random(),1.5)*5.4,{g:1}));for(let i=0;i<mistMax;i++)mist.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*.9})}return}
+        for(let n=dt*45;n>0&&mist.length<mistMax;n--)if(n>=1||Math.random()<n)mist.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*.9}); // 지나간 자리는 천천히 다시 김이 서림
+        const live=drops.filter(q=>!q.res).length;if(live<DMAX&&Math.random()<dt*(live<DMAX*.5?14:7))drops.push(mkDrop(Math.random()*W,Math.random()*H,1.2+Math.pow(Math.random(),1.8)*5.8));
+        const SN=Math.min(COARSE?40:70,W*H/15000|0),fresh=!streaks.length;while(streaks.length<SN)streaks.push({x:Math.random()*(W+200)-100,y:fresh?Math.random()*H:-40-Math.random()*H*.5,l:14+Math.random()*26,v:700+Math.random()*500,a:.35+Math.random()*.65});
+        for(const s of streaks){s.y+=s.v*dt;s.x+=(wind*2.4+s.v*.08)*dt}streaks=streaks.filter(s=>s.y-s.l<H&&s.x<W+120);
+        stepDrops(dt,H);mist=mist.filter(m=>m.r>0)}
+      else if(WX==='snow'){mist=[];streaks=[];
+        if(!mv){if(!stuck.length)for(let i=0;i<10;i++)stuck.push({x:Math.random()*W,y:Math.random()*H,r:2.6+Math.random()*2.2,rot:Math.random()*6.3,life:.5,max:1e9});return}
+        if(stuck.length<(COARSE?14:24)&&Math.random()<dt*1.1)stuck.push({x:Math.random()*W,y:Math.random()*H*.92,r:2.4+Math.random()*2.6,rot:Math.random()*6.3,life:0,max:3+Math.random()*6});
+        for(const s of stuck){s.life+=dt;if(s.life>s.max&&!s.done){s.done=1;const r=1.6+s.r*.9;drops.push(mkDrop(s.x,s.y,r,{g:1,m:Math.random()<.55?1:0,life:1+Math.random()*3}))}} // 다 녹으면 물방울이 되어 흐르거나 마른다
+        stuck=stuck.filter(s=>s.life<s.max+.6);stepDrops(dt,H)}
+      else{drops=[];mist=[];streaks=[];stuck=[]}}
     function wxDraw(){const c=document.getElementById('lgdrops');if(!c)return;const d=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
       const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);if(!ON)return;
-      if(WX==='rain'){const ms=mistSprite();x.globalAlpha=.9;for(const m of mist){const s=m.r*2.6;x.drawImage(ms,m.x-s/2,m.y-s/2,s,s)}x.globalAlpha=1;
-        const shaderOn=false,ds=dropSprite();for(const q of drops){if(shaderOn&&q.gl)continue;const w=q.r*2/.72,h=w*(q.r>7.2&&q.v>20?1.14:1);x.drawImage(ds,q.x-w/2,q.y-h/2-q.r*.06,w,h)}}
-      if(WX==='snow'){x.drawImage(frost(W,H),0,0,W,H);
-        for(const s of stuck){const k=Math.min(1,s.life/s.max);if(k<1){const e=k*k;x.globalAlpha=1-e*.85;const z=s.r*3.4*(1-e*.55);x.save();x.translate(s.x,s.y);x.rotate(s.rot+k*.2);x.drawImage(crystal(),-z/2,-z/2,z,z);x.restore()}const fade=Math.max(0,1-Math.max(0,s.life-s.max)/4);x.globalAlpha=fade*Math.min(1,k*1.3)*.95;const w=s.r*(.8+k*.8)/.72;x.drawImage(dropSprite(),s.x-w/2,s.y-w/2,w,w*(1+s.vy*.008))}x.globalAlpha=1;
-        const tint='rgba(255,255,255,';
-        for(const f of flakes){const z=f.r*2.6;x.globalAlpha=(.35+.65*f.z)*1;x.drawImage(flakeSprite(f.z>.78),f.x-z/2,f.y-z/2,z,z)}x.globalAlpha=1;
-        if(true)for(const r of glassRects()){const p=piles.get(r.i);if(!p)continue;const n=p.length,st=r.w/(n-1);
-          for(let i=1;i<n-1;i++)p[i]=p[i]*.9+(p[i-1]+p[i+1])*.05;
-          x.beginPath();x.moveTo(r.x+r.rad*.5,r.y+1);for(let i=0;i<n;i++){const px=r.x+i*st,edge=Math.min(1,Math.min(px-r.x,r.x+r.w-px)/(r.rad||1));x.lineTo(px,r.y+1-p[i]*edge)}x.lineTo(r.x+r.w-r.rad*.5,r.y+1);x.closePath();
-          x.shadowColor='rgba(50,64,90,.28)';x.shadowBlur=4;x.shadowOffsetY=1.5;const g=x.createLinearGradient(0,r.y-8,0,r.y+1);g.addColorStop(0,'#fff');g.addColorStop(.6,'#f8fafc');g.addColorStop(1,'#e3e9f1');x.fillStyle=g;x.fill();x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
-          }}}
+      if(streaks.length){const tilt=(wind*2.4)/1000+.08;x.lineCap='round';
+        for(const [col,w,o] of [['rgba(70,88,115,.16)',1.6,.6],['rgba(255,255,255,.42)',.9,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(const s of streaks){const l=s.l*s.a;x.moveTo(s.x+o,s.y);x.lineTo(s.x+o-tilt*l,s.y-l)}x.stroke()}}
+      if(mist.length){const ms=mistSprite();x.globalAlpha=.9;for(const m of mist){const s=m.r*2.6;x.drawImage(ms,m.x-s/2,m.y-s/2,s,s)}x.globalAlpha=1}
+      for(const s of stuck){const k=Math.min(1,s.life/s.max),inA=Math.min(1,s.life/.25),e=k*k,out=Math.max(0,1-Math.max(0,s.life-s.max)/.6);
+        x.globalAlpha=inA*(1-e*.8)*out;const z=s.r*3.4*(1-e*.5)*(1.3-.3*inA);x.save();x.translate(s.x,s.y);x.rotate(s.rot+k*.2);x.drawImage(crystal(),-z/2,-z/2,z,z);x.restore();
+        x.globalAlpha=Math.min(1,k*1.4)*.9*out;const w=s.r*(.7+k*.9)/.72;x.drawImage(dropSprite(),s.x-w/2,s.y-w/2,w,w)}
+      const ds=dropSprite();for(const q of drops){const g=1-Math.pow(1-q.g,3);x.globalAlpha=Math.max(0,Math.min(1,q.a))*Math.min(1,q.g*2);const w=q.r*2/.72*(.35+.65*g),h=w*(q.m===1?1+Math.min(.3,q.v/220):1);x.drawImage(ds,q.x-w/2,q.y-h/2-q.r*.06,w,h)}
+      x.globalAlpha=1}
     function tick(now) {
       raf = 0; if (!ON || document.hidden || (WX !== 'rain' && WX !== 'snow')) return;
       const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; lastF = now; wxStep(dt, innerWidth, innerHeight); wxDraw();
       if (!RM.matches) { raf = -1; tmW = setTimeout(() => { tmW = 0; raf = requestAnimationFrame(tick); }, 30); } 
     }
     function set(kind) {
-      snowfall.set(ON && kind === 'snow'); const next = kind === 'rain' ? kind : 'clear';
-      if (next !== WX) { drops = []; mist = []; flakes = []; stuck = []; piles.clear(); }
-      WX = next; rcache.t = 0;
+      snowfall.set(ON && kind === 'snow'); const next = kind === 'rain' || kind === 'snow' ? kind : 'clear';
+      if (next !== WX) { drops = []; mist = []; streaks = []; stuck = []; wxT = 0; }
+      WX = next;
       if (WX === 'clear' || !ON) { cancelAnimationFrame(raf); clearTimeout(tmW); tmW = 0; raf = 0; cv.remove(); return; }
       if (!cv.isConnected) document.body.appendChild(cv);
       lastT = performance.now();
@@ -614,7 +611,6 @@
       if (!raf) raf = requestAnimationFrame(tick);
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && ON && WX !== 'clear' && !RM.matches) { lastT = performance.now(); raf = requestAnimationFrame(tick); } });
-    addEventListener('scroll', () => { rcache.t = 0; }, { passive: true, capture: true });
     return { set };
   })();
   function caus(el) {

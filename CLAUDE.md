@@ -12,7 +12,7 @@
 
 - `index.html` — 단일 파일 SPA. UI/로직/CSS 인라인. 아이콘은 Tabler SVG 를 CSS 마스크(`.ti-이름`)로 내장 — 웹폰트 CDN 없음.
 - `polish.js` — 연출 모음(셀 미리보기 · 컨페티 · 모달 모핑 · 팁). `index.html` 이 메인 스크립트와 부팅 스크립트 사이에서 읽는다. 없어도 앱은 동작.
-- `fx.js` — 효과 레이어(polish.js 바로 뒤에서 읽음). 서울 시간대(새벽·낮·저녁·밤, 5분마다)와 실시간 날씨(서버 `/api/weather` 경유, 맑음·흐림·비·눈, 15분마다·실패 시 1분 뒤 재시도, 키 없음)로 칠하는 수채 하늘 배경 + 유리 판 · 무드등 · 비/눈(눈은 날짜 칸 위에 쌓임) · HTML-in-Canvas 픽셀 분해 삭제 · 회식 취소 연출 · 제자리 메뉴 뽑기(rollDice 덮어씀) · 유리 자동완성. 설정 > 효과에서 끄기(localStorage `gtl-fx`, `gtl-fx-wx`). 미리보기 버튼은 `/?fxpreview` 로 열 때만 보임. 마우스를 따라다니는 빛·렌즈는 넣지 않는다(사용자 규칙). 없어도 앱은 동작.
+- `fx.js` — 효과 레이어(polish.js 바로 뒤에서 읽음). 서울 시간대(새벽·낮·저녁·밤, 5분마다)와 실시간 날씨(서버 `/api/weather` 경유, 맑음·흐림·비·눈, 15분마다·실패 시 1분 뒤 재시도, 키 없음)로 칠하는 수채 하늘 배경 + 유리 판 · 무드등 · 비(빗발 + 물방울이 계속 새로 맺혔다 흘러내리거나 마름)/눈(화면에 붙은 결정이 녹아 물방울로 흐름, 날짜 칸 위에 쌓임) · HTML-in-Canvas 픽셀 분해 삭제 · 회식 취소 연출 · 제자리 메뉴 뽑기(rollDice 덮어씀) · 유리 자동완성. 설정 > 효과에서 끄기(localStorage `gtl-fx`, `gtl-fx-wx`). 미리보기 버튼은 `/?fxpreview` 로 열 때만 보임. 마우스를 따라다니는 빛·렌즈는 넣지 않는다(사용자 규칙). 없어도 앱은 동작.
 - `server.js` — 의존성 0개 Node HTTP 서버. `index.html` · `/polish.js` · `/fx.js` 정적 서빙(gzip+ETag, 쿼리스트링 무시) + `/api/weather` (서울 현재 날씨: Open-Meteo → 실패 시 met.no, 10분 캐시. fx.js 가 먼저 부르고 안 되면 브라우저에서 Open-Meteo 직접) + `/config.js` (Supabase env 주입) + `/api/holidays/:year` (KASI 공휴일 프록시) + `/healthz` (정적 ok, Render 헬스체크) + `/healthz/db` (entries 1건 read — Supabase 활동 핑용).
 - `supabase/schema.sql` — Supabase Postgres 스키마 (entries / votes + 회식용 dinners / dinner_places / dinner_votes + 식당 정보 places(가격대·랜덤 제외) 테이블 + RLS. places 가 없으면 앱은 해당 기능만 끄고 동작. 투표 마감·도보 시간은 사용자 요청으로 뺌). 테이블이 추가되면 사용자가 Supabase SQL Editor에서 재실행해야 반영됨 (전체 idempotent).
 - `.env.example` — 로컬 개발용 환경변수 템플릿.
