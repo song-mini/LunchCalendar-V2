@@ -1376,10 +1376,9 @@
   function settingsSection() {
     const body = document.querySelector('.twk-panel .twk-body'); if (!body || body.querySelector('.lgfx-set')) return;
     const sec = document.createElement('div'); sec.className = 'twk-section lgfx-set';
-    sec.innerHTML = '<div class="twk-section-title">효과</div>' +
-      '<button class="twk-btn-line lgopt" type="button" data-lgopt="fx"><i class="ti ti-bolt"></i>유리·날씨 효과<span class="twk-switch"></span></button>' +
-      '<button class="twk-btn-line lgopt" type="button" data-lgopt="wx"><i class="ti ti-cloud"></i>화면에 비·눈 맺힘<span class="twk-switch"></span></button>' +
-      '<div class="lgopt-hint">끄면 지금 앱 화면 그대로 돌아가요. 이 기기에만 저장돼요.<br>' + (HIC ? '이 브라우저는 html-in-canvas 를 지원해서 눈·삭제 효과가 실제 화면 픽셀을 읽어요.' : '이 브라우저는 html-in-canvas 를 지원하지 않아 같은 글꼴로 다시 그린 대체 효과로 보여요.') + '</div>';
+    sec.innerHTML = '<div class="twk-section-title">효과</div><div class="twk-pair">' +
+      '<button class="twk-btn-line lgopt" type="button" data-lgopt="fx" title="끄면 기본 화면으로 (이 기기에만 저장)"><i class="ti ti-bolt"></i>유리·날씨<span class="twk-switch"></span></button>' +
+      '<button class="twk-btn-line lgopt" type="button" data-lgopt="wx" title="화면에 비·눈 맺힘"><i class="ti ti-cloud"></i>비·눈 맺힘<span class="twk-switch"></span></button></div>';
     sec.addEventListener('click', e => { const t = e.target.closest('.lgopt'); if (!t || t.disabled) return; e.stopPropagation(); if (t.dataset.lgopt === 'fx') setOn(!ON); else setWx(!WXON); });
     const pal = [...body.querySelectorAll('.twk-section')].find(x => /팔레트/.test(x.textContent.slice(0, 20)));
     body.insertBefore(sec, pal || null); syncUI();
@@ -1391,13 +1390,11 @@
     if (document.querySelector('.twk-panel .twk-body:not(:has(.lgfx-set))')) settingsSection();
   }).observe(document.body, { childList: true, subtree: true });
   const optCss = `
-  .lgopt+.lgopt{margin-top:6px}
   .lgopt .twk-switch{margin-left:auto}
   .lgopt.on .twk-switch{background:var(--accent)}
   .lgopt.on .twk-switch::after{transform:translateX(12px)}
   .lgopt .twk-switch::after{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-  .lgopt[disabled]{opacity:.45;cursor:default}
-  .lgopt-hint{margin-top:6px;font-size:11.5px;color:var(--text-3)}`;
+  .lgopt[disabled]{opacity:.45;cursor:default}`;
   st.textContent = css + ACCSS + swCss + optCss + rlCss;
   const PREVIEW_UI = /[?&]fxpreview\b/.test(location.search); // 시간·날씨 미리보기 버튼은 ?fxpreview 일 때만 (실제 화면은 서울 실시간)
   const boot = () => { if (PREVIEW_UI && !document.querySelector('.lgfx-sw')) sw(); syncUI(); if (!ON) return; scan(document.body); sky.start(); applyWx(); fetchLive(); };

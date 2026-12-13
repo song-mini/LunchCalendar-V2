@@ -979,26 +979,37 @@
     position: fixed;
     left: 24px; top: 72px;
     z-index: 100;
-    width: min(336px, calc(100vw - 28px));
-    max-height: min(640px, calc(100vh - 44px));
+    width: min(392px, calc(100% - 28px));
+    max-height: calc(100vh - 44px);
     background: var(--surface-solid);
     border: 1px solid var(--bd);
     border-radius: var(--r-md);
     box-shadow: var(--shadow-modal);
     overflow: hidden;
     display: flex; flex-direction: column;
-    animation: twk-in .2s var(--ease) both;
+    /* 열기: 누른 버튼(●●● / ⚙️) 자리에서 스프링으로 부풀어 나온다. 닫기: 같은 자리로 빨려 들어간다 */
+    animation: twk-in .46s var(--ease-spring) both;
     transform-origin: top left;
   }
-  .twk-panel.closing { animation: twk-out .15s var(--ease-out) forwards; }
+  .twk-panel.closing { animation: twk-out .2s cubic-bezier(.4, 0, .8, .4) forwards; pointer-events: none; }
   @keyframes twk-in {
-    from { opacity: 0; transform: translateY(-6px) scale(.97); }
-    to   { opacity: 1; transform: translateY(0)    scale(1); }
+    0%   { opacity: 0; transform: translateY(-10px) scale(.62, .5); }
+    30%  { opacity: 1; }
+    100% { opacity: 1; transform: none; }
   }
   @keyframes twk-out {
-    from { opacity: 1; transform: translateY(0)    scale(1); }
-    to   { opacity: 0; transform: translateY(-4px) scale(.98); }
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: translateY(-8px) scale(.7, .58); }
   }
+  /* 안쪽 줄은 판이 펼쳐진 뒤 차례로 떠오른다 */
+  .twk-panel > .twk-head, .twk-panel .twk-section { animation: twk-row .34s var(--ease-out) both; }
+  .twk-panel .twk-section:nth-child(1){ animation-delay: .05s; }
+  .twk-panel .twk-section:nth-child(2){ animation-delay: .08s; }
+  .twk-panel .twk-section:nth-child(3){ animation-delay: .11s; }
+  .twk-panel .twk-section:nth-child(4){ animation-delay: .14s; }
+  .twk-panel .twk-section:nth-child(5){ animation-delay: .17s; }
+  .twk-panel.settled > .twk-head, .twk-panel.settled .twk-section { animation: none; }
+  @keyframes twk-row { from { opacity: 0; transform: translateY(6px); } }
   .twk-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: 10px 10px 10px 16px;
@@ -1041,6 +1052,9 @@
   }
   .twk-body::-webkit-scrollbar { display: none; }
   .twk-section { margin-bottom: 12px; }
+  .twk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .twk-pair > * { min-width: 0; }
+  .twk-pair .twk-btn-line { white-space: nowrap; }
   .twk-section:last-child { margin-bottom: 0; }
   .twk-section-title {
     font-family: var(--ff);
@@ -1070,11 +1084,11 @@
 
   /* Palette chips */
   .palette-chips {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
   }
   .palette-chip {
     position: relative;
-    padding: 6px;
+    padding: 4px 4px 5px;
     background: var(--surface-solid);
     border: 1px solid var(--bd);
     border-radius: var(--r-sm);
@@ -1089,12 +1103,12 @@
      .pc-preview 에 data-palette 가 붙어 있어서 아래 var() 는 그 팔레트의 (라이트) 색이 된다 */
   .palette-chip .pc-preview {
     position: relative;
-    height: 30px; margin-bottom: 5px;
+    height: 26px; margin-bottom: 4px;
     border-radius: 6px;
     background: linear-gradient(140deg, var(--bg) 0 55%, var(--surface) 55%);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.07);
-    display: flex; align-items: flex-end; gap: 4px;
-    padding: 5px;
+    display: flex; align-items: flex-end; gap: 3px;
+    padding: 4px;
     overflow: hidden;
   }
   .palette-chip .pc-emoji {
@@ -1105,28 +1119,25 @@
   .palette-chip:hover .pc-emoji, .palette-chip.on .pc-emoji { transform: rotate(-12deg) scale(1.15); }
   .palette-chip .pc-pill {
     margin-left: auto;
-    width: 24px; height: 8px; border-radius: 9999px;
+    width: 14px; height: 7px; border-radius: 9999px;
     background: var(--accent);
     box-shadow: 0 2px 4px -1px color-mix(in oklch, var(--accent) 60%, transparent);
   }
-  .palette-chip .pc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .palette-chip .pc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
   .palette-chip .pc-dot.hl { background: var(--highlight); }
   .palette-chip .pc-label {
     font-size: 11.5px; font-weight: 600; color: var(--text-2);
     letter-spacing: -.2px; line-height: 1.2;
   }
-  .palette-chip .pc-desc {
-    font-size: 10px; color: var(--text-3); margin-top: 1px; line-height: 1.2;
-  }
   .palette-chip.on .pc-label { color: var(--text); }
 
   /* 폰트 칩 — 각 폰트로 직접 써서 보여준다 */
   .font-chips {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
   }
   .font-chip {
     position: relative;
-    padding: 7px 4px 6px;
+    padding: 6px 2px 5px; min-width: 0;
     background: var(--surface-solid);
     border: 1px solid var(--bd);
     border-radius: var(--r-sm);
@@ -1138,9 +1149,9 @@
   .font-chip.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
   .font-chip .fc-sample {
     display: block;
-    font-size: 18px; line-height: 1.15; letter-spacing: -.3px;
+    font-size: 17px; line-height: 1.15; letter-spacing: -.3px;
     font-synthesis: none;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; overflow: hidden;
   }
   .font-chip .fc-label {
     display: block; margin-top: 3px;
@@ -1149,7 +1160,7 @@
   .font-chip.on .fc-label { color: var(--accent); font-weight: 600; }
   .palette-chip .pc-check {
     position: absolute; top: 4px; right: 4px;
-    width: 14px; height: 14px;
+    width: 12px; height: 12px;
     border-radius: 50%;
     background: var(--accent);
     display: grid; place-items: center;
@@ -2577,7 +2588,23 @@
     border-color: transparent;
     box-shadow: var(--glass-rim), var(--shadow-modal), var(--glass-lift);
   }
-  [data-glass="on"] .twk-panel{ border-radius: 22px; }
+  [data-glass="on"] .twk-panel{ border-radius: 22px; background: var(--glass-fill); }
+  /* 설정 안 칸들도 판에 비치는 얇은 유리 — 불투명 칸이 판을 덮지 않게 */
+  [data-glass="on"] .twk-panel :is(.twk-btn-line, .palette-chip, .font-chip, .twk-dinner-row, .twk-mode){
+    background: color-mix(in oklch, var(--surface) 46%, transparent);
+    border-color: color-mix(in oklch, var(--text) 9%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  [data-theme="dark"][data-glass="on"] .twk-panel :is(.twk-btn-line, .palette-chip, .font-chip, .twk-dinner-row, .twk-mode){
+    background: rgba(255,255,255,.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  [data-glass="on"] .twk-panel :is(.twk-btn-line, .palette-chip, .font-chip):hover{
+    background: color-mix(in oklch, var(--surface) 72%, transparent);
+  }
+  [data-glass="on"] .twk-panel :is(.palette-chip, .font-chip).on{
+    border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  [data-glass="on"] .twk-panel .font-chip.on{ background: color-mix(in oklch, var(--accent-soft) 70%, transparent); }
   [data-glass="on"] .twk-head{ border-bottom-color: color-mix(in oklch, var(--text) 8%, transparent); }
   [data-glass="on"] .modal{ border-radius: 28px; }
   [data-glass="on"] .toast{ border-radius: 9999px; }
@@ -5713,11 +5740,8 @@ setInterval(() => {
 
   // 회식 섹션 — 자주 없는 일정이라 메인 UI 대신 설정 안에서 날짜를 잡는다.
   // 점심 — 식당 관리 (places 테이블에 저장돼 팀 전체에 적용)
-  function lunchSectionHTML(){
-    return '<div class="twk-section">'+
-      '<div class="twk-section-title">점심</div>'+
-      '<button class="twk-btn-line" type="button" data-twk-places><i class="ti ti-map-pin"></i>식당 관리<span>'+_allPlaceNames().length+'곳</span></button>'+
-    '</div>';
+  function placesBtnHTML(){
+    return '<button class="twk-btn-line" type="button" data-twk-places><i class="ti ti-map-pin"></i>식당 관리<span>'+_allPlaceNames().length+'곳</span></button>';
   }
 
   function dinnerSectionHTML(){
@@ -5742,12 +5766,12 @@ setInterval(() => {
       }).join('');
       inner =
         (rows ? '<div class="twk-dinner-list">'+rows+'</div>' : '')+
-        '<button class="twk-btn-wide" type="button" data-twk-dinner-create><i class="ti ti-calendar-plus" style="font-size:14px"></i>회식 날짜 잡기</button>'+
-        (rows ? '' : '<div class="twk-hint" style="margin-top:6px">캘린더에서 날짜를 고르면 🍻 배지와 장소 투표 화면이 생겨요.</div>');
+        '<div class="twk-pair">'+placesBtnHTML()+
+        '<button class="twk-btn-wide" type="button" data-twk-dinner-create><i class="ti ti-calendar-plus" style="font-size:14px"></i>회식 날짜 잡기</button></div>';
+      return '<div class="twk-section"><div class="twk-section-title">점심 · 회식</div>'+inner+'</div>';
     }
-    return '<div class="twk-section">'+
-      '<div class="twk-section-title">🍻 회식</div>'+inner+
-    '</div>';
+    return '<div class="twk-section"><div class="twk-section-title">점심 · 회식</div>'+placesBtnHTML()+
+      '<div style="margin-top:6px">'+inner+'</div></div>';
   }
 
   function panelHTML(s){
@@ -5762,7 +5786,6 @@ setInterval(() => {
         '</div>'+
       '</div>'+
       '<div class="twk-body">'+
-        lunchSectionHTML()+
         dinnerSectionHTML()+
         '<div class="twk-section">'+
           '<div class="twk-section-title">컬러 팔레트</div>'+
@@ -5776,7 +5799,6 @@ setInterval(() => {
                   '<span class="pc-pill"></span>'+
                 '</div>'+
                 '<div class="pc-label">'+p.label+'</div>'+
-                '<div class="pc-desc">'+p.desc+'</div>'+
                 (s.palette===p.id ? '<div class="pc-check"><svg viewBox="0 0 12 12" width="9" height="9"><path d="M2.5 6.2 5 8.4 9.5 3.6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' : '')+
               '</button>';
             }).join('')+
@@ -5787,8 +5809,8 @@ setInterval(() => {
           '<div class="font-chips">'+
             FONTS.map(function(f){
               return '<button type="button" class="font-chip'+(s.font===f.id?' on':'')+'" data-twk-font="'+f.id+'">'+
-                '<span class="fc-sample" style="font-family:'+f.family+(f.size ? ';font-size:'+f.size+'px' : '')+(f.weight ? ';font-weight:'+f.weight : '')+'">점심 12</span>'+
-                '<span class="fc-label">'+f.label+'</span>'+
+                '<span class="fc-sample" style="font-family:'+f.family+(f.size ? ';font-size:'+f.size+'px' : '')+(f.weight ? ';font-weight:'+f.weight : '')+'">점심</span>'+
+                '<span class="fc-label">'+f.label.split(' · ')[0]+'</span>'+
               '</button>';
             }).join('')+
           '</div>'+
@@ -5847,6 +5869,8 @@ setInterval(() => {
     panel.addEventListener('click', function(e){ e.stopPropagation(); });
     placePanel(panel);
     root.appendChild(panel);
+    // 펼침 연출이 끝나면 줄 애니메이션을 떼어 둔다 — 다시 그릴 때(팔레트 바꿈 등) 또 떠오르지 않게
+    setTimeout(function(){ panel.classList.add('settled'); }, 600);
     bindPanel();
     // Outside click + ESC close (deferred so the opening click itself doesn't close)
     setTimeout(function(){
@@ -5863,14 +5887,17 @@ setInterval(() => {
     const top = Math.round(r.bottom + 8);
     panel.style.top = top + 'px';
     panel.style.bottom = 'auto';
-    panel.style.maxHeight = 'min(640px, calc(100vh - ' + (top + 14) + 'px))';
+    panel.style.maxHeight = 'calc(100vh - ' + (top + 14) + 'px)';
     if(r.left + r.width / 2 < innerWidth / 2){
       panel.style.left = Math.max(14, Math.round(r.left)) + 'px';
       panel.style.right = 'auto';
       panel.style.transformOrigin = 'top left';
     } else {
       panel.style.left = 'auto';
-      panel.style.right = Math.max(14, Math.round(innerWidth - r.right)) + 'px';
+      // 폰처럼 좁은 화면에서 왼쪽이 잘리지 않게 — 판 너비만큼은 화면 안에 남긴다
+      const vw = document.documentElement.clientWidth || innerWidth;
+      const w = Math.min(392, vw - 28);
+      panel.style.right = Math.max(14, Math.min(Math.round(vw - r.right), vw - w - 14)) + 'px';
       panel.style.transformOrigin = 'top right';
     }
   }
@@ -5881,7 +5908,7 @@ setInterval(() => {
     panel.classList.add('closing');
     document.removeEventListener('click', outsideClick);
     document.removeEventListener('keydown', escClose);
-    setTimeout(function(){ panel.remove(); }, 180);
+    setTimeout(function(){ panel.remove(); }, 200);
   }
   function outsideClick(e){
     if(e.target.closest('.twk-panel')) return;
