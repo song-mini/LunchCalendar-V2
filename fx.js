@@ -338,8 +338,8 @@
             float f = fbm(vec2(P.x * (1.3 + fi * .4) + fi * 5., q.y * 5. + fi)), band = smoothstep(.0, .5, f - abs(q.y - y0) * (sn > .5 ? 4. : 3.2));
             float under = smoothstep(y0 + .02, y0 - .09, q.y); col = wash(col, mix(cTopc, cLit, under), band * k); }
         }
-        // 비: 비스듬히 그은 옅은 빗줄기 결, 눈: 아래쪽이 하얗게 밝은 눈빛 + 고운 점
-        if (rn > .5) { vec2 r = vec2(P.x + P.y * .22, P.y); float s = smoothstep(.72, 1., noise(vec2(r.x * 140., r.y * 3.))) * smoothstep(1., .2, q.y); col = mix(col, night > .5 ? vec3(.5,.6,.72) : vec3(.92,.95,1.), s * .16); col *= 1. - .06 * smoothstep(.5, 1., q.y); }
+        // 비: 위쪽을 살짝 어둡게, 눈: 아래쪽이 하얗게 밝은 눈빛 + 고운 점
+        if (rn > .5) col *= 1. - .06 * smoothstep(.5, 1., q.y); // 하늘에 그어 둔 흰 빗줄기 결은 뺌 (사용자: 하얀 줄 없었으면)
         if (sn > .5) { col = mix(col, vec3(.97,.98,1.), smoothstep(.3, .0, q.y) * (night > .5 ? .14 : .3)); vec2 g = floor(px / 4.); col = mix(col, vec3(1.), step(.993, h21(g + 9.)) * .35); }
         // 밤: 듬성듬성한 별 (맑을 때만, 흐리면 구름 틈으로 몇 개)
         if (night > .5 && (clr > .5 || cld > .5)) { vec2 g = floor(px / 3.); float st = step(clr > .5 ? .9965 : .9992, h21(g)) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.), st * (.5 + .5 * h21(g + 3.))); }
