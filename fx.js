@@ -340,9 +340,10 @@
         }
         // 비: 위쪽을 살짝 어둡게, 눈: 아래쪽이 하얗게 밝은 눈빛 + 고운 점
         if (rn > .5) col *= 1. - .06 * smoothstep(.5, 1., q.y); // 하늘에 그어 둔 흰 빗줄기 결은 뺌 (사용자: 하얀 줄 없었으면)
-        if (sn > .5) { col = mix(col, vec3(.97,.98,1.), smoothstep(.3, .0, q.y) * (night > .5 ? .14 : .3)); vec2 g = floor(px / 4.); col = mix(col, vec3(1.), step(.993, h21(g + 9.)) * .35); }
+        if (sn > .5) { col = mix(col, vec3(.97,.98,1.), smoothstep(.3, .0, q.y) * (night > .5 ? .14 : .3)); }
         // 밤: 듬성듬성한 별 (맑을 때만, 흐리면 구름 틈으로 몇 개)
-        if (night > .5 && (clr > .5 || cld > .5)) { vec2 g = floor(px / 3.); float st = step(clr > .5 ? .9965 : .9992, h21(g)) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.), st * (.5 + .5 * h21(g + 3.))); }
+        if (night > .5 && (clr > .5 || cld > .5)) { vec2 g = floor(px / 16.), o = vec2(h21(g + 1.7), h21(g + 5.3)) * 12. + 2.; float on = step(clr > .5 ? .955 : .992, h21(g)), r = .35 + .9 * h21(g + 3.) * h21(g + 6.); float d = length(fract(px / 16.) * 16. - o);
+          float st = on * (smoothstep(r + .9, r - .4, d) + exp(-d * d / (r * 9.)) * .35) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.,.99,.95), clamp(st, 0., 1.) * (.45 + .55 * h21(g + 8.))); } // 둥글고 부드러운 별, 빛번짐 살짝
         col *= .965 + .07 * grain; col -= (fib - .5) * .03;
         vec2 e = abs(q - .5) * 2.; col *= 1. - .07 * pow(max(e.x, e.y), 6.);
         if (dk > .5) col = mix(col, vec3(.043,.05,.078), .74) + (grain - .5) * .012;
@@ -492,7 +493,7 @@
       for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); let v = base + tilt * (t - .5) + Math.sin(t * f1 + p1) * a1 + Math.sin(t * f2 + p2) * a2;
         for (const [c, w, hh] of humps) v += hh * Math.exp(-((t - c) * (t - c)) / (2 * w * w)); h[i] = (.3 + .7 * ed * ed * (3 - 2 * ed)) * Math.max(0, v); }
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
-      const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 1.5 + Math.random() * 3, bR: 1.5 + Math.random() * 3, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
+      const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 5 + Math.random() * 8, bR: 5 + Math.random() * 8, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
       if (arrive) { const col = w.i % 7, row = w.i / 7 | 0; z.g = 0; z.gd = arrive.t + 60 + ((arrive.dir > 0 ? col : 6 - col) + row) * 12 + 260; }
       return z;
     }
@@ -503,8 +504,8 @@
     }
     function chunk(z, side) { // 처마가 무거워지면 덩이째 떨어진다
       const ov = side < 0 ? z.ovL : z.ovR, x = side < 0 ? z.x0 - 1 : z.x0 + z.w + 1, y = z.y0 + z.rad * .6;
-      const k = 1 + Math.min(3, ov / 2) | 0; for (let j = 0; j < k; j++) puffs.push({ x: x + side * Math.random() * 2, y: y + (Math.random() - .5) * 3, vx: side * (10 + Math.random() * 20), vy: 5 + Math.random() * 25, life: 1, lump: .9 + Math.random() * 1.2 });
-      if (side < 0) { z.ovL = 0; z.bL = 1.5 + Math.random() * 3; } else { z.ovR = 0; z.bR = 1.5 + Math.random() * 3; }
+      const k = 1 + (Math.random() < .4 ? 1 : 0); for (let j = 0; j < k; j++) puffs.push({ x: x + side * Math.random() * 2, y: y + (Math.random() - .5) * 3, vx: side * (10 + Math.random() * 20), vy: 5 + Math.random() * 25, life: 1, lump: .9 + Math.random() * 1.2 });
+      if (side < 0) { z.ovL = 0; z.bL = 5 + Math.random() * 8; } else { z.ovR = 0; z.bR = 5 + Math.random() * 8; }
     }
     function pileStep(z, dt, now) {
       if (z.g < 1) { if (now >= z.gd) z.g = Math.min(1, z.g + dt * 2.4); return; }
@@ -523,11 +524,11 @@
       const K = [.12, .22, .32, .22, .12]; for (let j = -2; j <= 2; j++) { const k = c + j; if (k >= 0 && k < z.n) z.h[k] += amt * K[j + 2]; } return true;
     }
     function pilePath(z, oy) {
-      const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), Y = i => y0 + oy + dr[i] - h[i] * g;
-      P.moveTo(x0, y0 + oy + dr[0] + 2.2); P.lineTo(x0, Y(0));
+      const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), tx = z.tx || (z.tx = Float32Array.from({ length: n }, () => (Math.random() - .5) * .9)), tp = z.tp || (z.tp = Float32Array.from({ length: n }, (_, i) => { const d = Math.min(i, n - 1 - i) * st / Math.max(3, rad * 1.15); const e = Math.min(1, d); return e * e * (3 - 2 * e); })), Y = i => y0 + oy + dr[i] - Math.max(0, h[i] + (h[i] > 1 ? tx[i] : 0)) * g * tp[i]; // 모서리 곡선을 따라 눈이 0으로 잦아든다
+      P.moveTo(x0, Y(0));
       for (let i = 1; i < n - 1; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
       const xe = x0 + z.w; P.lineTo(xe, Y(n - 1));
-      for (let i = n - 1; i >= 0; i--) P.lineTo(x0 + i * st, y0 + oy + dr[i] + 2.2);
+      for (let i = n - 1; i >= 0; i--) P.lineTo(x0 + i * st, y0 + oy + dr[i] + 2.2 * tp[i]);
       P.closePath();
       return P;
     }
@@ -582,7 +583,7 @@
         if (f.layer === 1 && deposit(f)) spawn(f, true); else if (f.y > Hd + 10 || f.x > Wd + 50 || f.x < -60) spawn(f, true);
       }
       for (const z of zones) { if (!z.vis) continue; if (z.panel) pileStep(z, dt, now); else { settle(z); melt(z, dt); } }
-      for (const p of puffs) { if (p.lump) { p.vy += 380 * dt; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 1.7; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+      for (const p of puffs) { if (p.lump) { p.vy += 380 * dt; p.life -= dt * 1.6; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 1.7; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
       puffs = puffs.filter(p => p.life > 0 && p.y < Hd + 10).slice(-1800);
       draw();
       if (mv) { if (ghosts.length || (arrive && now - arrive.t < 1300)) raf = requestAnimationFrame(frame); else { raf = -1; tm = setTimeout(() => { tm = 0; raf = requestAnimationFrame(frame); }, 34); } } // 달 넘김 동안만 매 프레임
