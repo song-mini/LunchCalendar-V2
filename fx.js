@@ -589,7 +589,7 @@
     function pilePath(z, oy) {
       const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), tx = z.tx || (z.tx = Float32Array.from({ length: n }, () => (Math.random() - .5) * .9)), tp = z.tp || (z.tp = Float32Array.from({ length: n }, (_, i) => { const d = (Math.min(i, n - 1 - i) * st - rad * .5) / Math.max(3, rad * .8); const e = Math.max(0, Math.min(1, d)); return e * e * (3 - 2 * e); })), Y = i => y0 + oy + dr[i] - Math.max(0, h[i] + (h[i] > 1 ? tx[i] : 0)) * g * tp[i]; // 모서리 곡선을 따라 눈이 0으로 잦아든다
       let a = 0, b = n - 1; while (a < b && tp[a + 1] <= 0) a++; while (b > a && tp[b - 1] <= 0) b--; // 모서리 곡선 위엔 그리지 않는다 (꼬리처럼 늘어지지 않게)
-      const B = i => y0 + oy + dr[i] + 2.2 * tp[i];
+      const bg = Math.min(1, g * 1.5), B = i => y0 + oy + dr[i] + 2.2 * tp[i] * bg;
       const T = new Path2D(); P.moveTo(x0 + a * st, B(a)); T.moveTo(x0 + a * st, B(a));
       for (let i = a + 1; i < b; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); T.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
       P.lineTo(x0 + b * st, B(b)); T.lineTo(x0 + b * st, B(b)); P.top = T;
@@ -598,9 +598,10 @@
       return P;
     }
     function pileDraw(x, z, D) {
-      const L = LIT(); x.fillStyle = D ? 'rgba(0,0,0,.42)' : L ? 'rgba(40,60,92,.36)' : 'rgba(40,64,92,.2)'; x.fill(pilePath(z, L ? 2.2 : 1.8));
+      if (z.g <= 0) return; const ga = Math.min(1, z.g * 2.5); x.globalAlpha = ga; // 새로 내려앉는 눈: 그림자와 눈이 함께 나타난다 (그림자만 먼저 보이지 않게)
+      const L = LIT(); x.fillStyle = D ? 'rgba(0,0,0,.42)' : L ? 'rgba(40,60,92,.36)' : 'rgba(40,64,92,.2)'; x.fill(pilePath(z, (L ? 2.2 : 1.8) * Math.min(1, z.g * 1.5)));
       const gr = x.createLinearGradient(0, z.y0 - HMAX, 0, z.y0 + z.rad + 4); gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#fbfdff'); gr.addColorStop(1, D ? '#d5dde8' : L ? '#d3ddea' : '#e4ebf4');
-      const pp = pilePath(z, 0); x.fillStyle = gr; x.fill(pp); if (L) { x.strokeStyle = 'rgba(70,92,128,.32)'; x.lineWidth = .8; x.stroke(pp.top); } // 밝은 하늘: 눈 더미 윤곽을 살짝
+      const pp = pilePath(z, 0); x.fillStyle = gr; x.fill(pp); if (L) { x.strokeStyle = 'rgba(70,92,128,.32)'; x.lineWidth = .8; x.stroke(pp.top); } x.globalAlpha = 1; // 밝은 하늘: 눈 더미 윤곽을 살짝
     }
     function dust() { // 처음 켜질 때 칸 윗면이 이어진 한 겹으로 덮여 있고, 위로 군데군데 소복하게
       for (const z of zones) { if (z.dusted || z.panel) continue; z.dusted = true; const base = (z.up - 1) * z.cw, top = (z.up - 2) * z.cw;
