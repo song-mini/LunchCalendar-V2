@@ -200,8 +200,8 @@
       dusk:  ['#5b5a9e', '#ffc596', '#ff9c7a', '#f3a0c2', '#a99af0'],
       night: ['#3c4586', '#6d66a6', '#7383df', '#5dbccc', '#a07ed6'] },
     cloudy: {
-      dawn:  ['#c9b8c8', '#f6e6dc', '#ecbcb2', '#e2cfae', '#bdb6d8'],
-      day:   ['#a9b7c8', '#e6ebf1', '#bccada', '#cfdad2', '#d8d2e6'],
+      dawn:  ['#a8939f', '#d3c0bb', '#cf9c94', '#c4ae8a', '#9f97bf'],
+      day:   ['#8597ae', '#bfc9d6', '#99abc4', '#aebdb4', '#b5adca'],
       dusk:  ['#6e6a92', '#e0b09c', '#dc9686', '#cb9cb6', '#9c94c8'],
       night: ['#2f3652', '#4c536c', '#58627f', '#517282', '#706892'] },
     rain: {
@@ -525,15 +525,18 @@
     /* ---- 칸 위 눈 더미: 2px 기둥 높이로 매끈하게. 경사가 급해지면 옆으로 흘러내리고, 칸 끝에선 처마처럼 넘쳐 늘어지다 덩이째 떨어진다 ---- */
     const PST = 2, REP = 1.35, HMAX = 30;
     let arrive = null, ghosts = []; // 달 넘김 직후: 새 칸 눈이 칸 등장 순서대로 소복이 내려앉는다
-    function mkPile(w) {
-      const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2, w.r.width / 2), n = Math.max(3, Math.ceil(w.r.width / PST) + 1), st = w.r.width / (n - 1);
-      const h = new Float32Array(n), dr = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const d = Math.min(i * st, w.r.width - i * st); dr[i] = d < rad ? rad - Math.sqrt(Math.max(0, rad * rad - (rad - d) * (rad - d))) : 0; }
+    function shape(h, n, st, rad) {
       // 칸마다 생김새를 크게 다르게: 얇게 덮인 칸 · 소복한 칸 · 바람에 한쪽으로 몰린 칸 · 봉우리 한두 개 솟은 칸
       const R = Math.random, base = 2 + R() * 12 * (R() < .5 ? 1 : R()), tilt = (R() - .5) * (R() < .35 ? 9 : 3), p1 = R() * 7, p2 = R() * 7, f1 = 1 + R() * 3.5, f2 = 4 + R() * 7, a1 = R() * 3.2, a2 = R() * 1.6;
       const humps = []; for (let k = R() < .55 ? 1 + (R() * 2.4 | 0) : 0; k > 0; k--) humps.push([.15 + R() * .7, .05 + R() * .16, 4 + R() * 12]);
       for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); let v = base + tilt * (t - .5) + Math.sin(t * f1 + p1) * a1 + Math.sin(t * f2 + p2) * a2;
         for (const [c, w, hh] of humps) v += hh * Math.exp(-((t - c) * (t - c)) / (2 * w * w)); h[i] = (.3 + .7 * ed * ed * (3 - 2 * ed)) * Math.max(0, v); }
+    }
+    function mkPile(w) {
+      const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2, w.r.width / 2), n = Math.max(3, Math.ceil(w.r.width / PST) + 1), st = w.r.width / (n - 1);
+      const h = new Float32Array(n), dr = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const d = Math.min(i * st, w.r.width - i * st); dr[i] = d < rad ? rad - Math.sqrt(Math.max(0, rad * rad - (rad - d) * (rad - d))) : 0; }
+      shape(h, n, st, rad);
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
       const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 5 + Math.random() * 8, bR: 5 + Math.random() * 8, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
       if (arrive) { const col = w.i % 7, row = w.i / 7 | 0; z.g = 0; z.gd = arrive.t + 60 + ((arrive.dir > 0 ? col : 6 - col) + row) * 12 + 260; }
@@ -552,7 +555,7 @@
     function pileStep(z, dt, now) {
       if (z.g < 1) { if (now >= z.gd) z.g = Math.min(1, z.g + dt * 2.4); return; }
       const { h, n } = z;
-      if (z.tgt) { if (now - z.rf > 9000) z.tgt = null; else for (let i = 0; i < n; i++) if (h[i] < z.tgt[i]) h[i] = Math.min(z.tgt[i], h[i] + dt * (1.2 + z.tgt[i] * .35)); } // 털어낸 자리는 몇 초 만에 다시 소복해진다
+      if (z.tgt) { if (now - z.rf > 9000) z.tgt = null; else if (now - z.rf > 700) for (let i = 0; i < n; i++) if (z.bm[i] && h[i] < z.tgt[i]) h[i] = Math.min(z.tgt[i], h[i] + dt * (1.2 + z.tgt[i] * .35)); } // 털어낸 자리는 몇 초 만에 새 모양으로 다시 소복해진다
       relax(z, 1); for (let i = 1; i < n - 1; i++) h[i] += (h[i - 1] + h[i + 1] - 2 * h[i]) * .06; // 봉우리 끝을 둥글게
       for (let i = 0; i < n; i++) { if (h[i] > HMAX) { const e = h[i] - HMAX; h[i] = HMAX; if (i > 0) h[i - 1] += e / 2; if (i < n - 1) h[i + 1] += e / 2; } h[i] = Math.max(0, h[i] - dt * (.003 + h[i] * .0007)); }
       const sp = (i, side) => { const e = h[i] - 1.1; if (e > 0) { const m = e * Math.min(1, dt * .7); h[i] -= m; if (side < 0) z.ovL += m; else z.ovR += m; } };
@@ -566,18 +569,20 @@
       const K = [.12, .22, .32, .22, .12]; for (let j = -2; j <= 2; j++) { const k = c + j; if (k >= 0 && k < z.n) z.h[k] += amt * K[j + 2]; } return true;
     }
     function pilePath(z, oy) {
-      const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), tx = z.tx || (z.tx = Float32Array.from({ length: n }, () => (Math.random() - .5) * .9)), tp = z.tp || (z.tp = Float32Array.from({ length: n }, (_, i) => { const d = Math.min(i, n - 1 - i) * st / Math.max(3, rad * 1.15); const e = Math.min(1, d); return e * e * (3 - 2 * e); })), Y = i => y0 + oy + dr[i] - Math.max(0, h[i] + (h[i] > 1 ? tx[i] : 0)) * g * tp[i]; // 모서리 곡선을 따라 눈이 0으로 잦아든다
-      P.moveTo(x0, Y(0));
-      for (let i = 1; i < n - 1; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
-      const xe = x0 + z.w; P.lineTo(xe, Y(n - 1));
-      for (let i = n - 1; i >= 0; i--) P.lineTo(x0 + i * st, y0 + oy + dr[i] + 2.2 * tp[i]);
+      const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), tx = z.tx || (z.tx = Float32Array.from({ length: n }, () => (Math.random() - .5) * .9)), tp = z.tp || (z.tp = Float32Array.from({ length: n }, (_, i) => { const d = (Math.min(i, n - 1 - i) * st - rad * .5) / Math.max(3, rad * .8); const e = Math.max(0, Math.min(1, d)); return e * e * (3 - 2 * e); })), Y = i => y0 + oy + dr[i] - Math.max(0, h[i] + (h[i] > 1 ? tx[i] : 0)) * g * tp[i]; // 모서리 곡선을 따라 눈이 0으로 잦아든다
+      let a = 0, b = n - 1; while (a < b && tp[a + 1] <= 0) a++; while (b > a && tp[b - 1] <= 0) b--; // 모서리 곡선 위엔 그리지 않는다 (꼬리처럼 늘어지지 않게)
+      const B = i => y0 + oy + dr[i] + 2.2 * tp[i];
+      const T = new Path2D(); P.moveTo(x0 + a * st, B(a)); T.moveTo(x0 + a * st, B(a));
+      for (let i = a + 1; i < b; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); T.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
+      P.lineTo(x0 + b * st, B(b)); T.lineTo(x0 + b * st, B(b)); P.top = T;
+      for (let i = b - 1; i > a; i--) P.lineTo(x0 + i * st, B(i));
       P.closePath();
       return P;
     }
     function pileDraw(x, z, D) {
       const L = LIT(); x.fillStyle = D ? 'rgba(0,0,0,.42)' : L ? 'rgba(40,60,92,.36)' : 'rgba(40,64,92,.2)'; x.fill(pilePath(z, L ? 2.2 : 1.8));
       const gr = x.createLinearGradient(0, z.y0 - HMAX, 0, z.y0 + z.rad + 4); gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#fbfdff'); gr.addColorStop(1, D ? '#d5dde8' : L ? '#d3ddea' : '#e4ebf4');
-      const pp = pilePath(z, 0); x.fillStyle = gr; x.fill(pp); if (L) { x.strokeStyle = 'rgba(70,92,128,.32)'; x.lineWidth = .8; x.stroke(pp); } // 밝은 하늘: 눈 더미 윤곽을 살짝
+      const pp = pilePath(z, 0); x.fillStyle = gr; x.fill(pp); if (L) { x.strokeStyle = 'rgba(70,92,128,.32)'; x.lineWidth = .8; x.stroke(pp.top); } // 밝은 하늘: 눈 더미 윤곽을 살짝
     }
     function dust() { // 처음 켜질 때 칸 윗면이 이어진 한 겹으로 덮여 있고, 위로 군데군데 소복하게
       for (const z of zones) { if (z.dusted || z.panel) continue; z.dusted = true; const base = (z.up - 1) * z.cw, top = (z.up - 2) * z.cw;
@@ -657,7 +662,7 @@
     addEventListener('pointermove', e => { // 포인터로 쓸면 눈이 털려 떨어진다 (빛·렌즈 없음)
       if (!on || e.pointerType === 'touch') return; const x = e.clientX, y = e.clientY, dx = bx < 0 ? 0 : x - bx, sp = bx < 0 ? 0 : Math.hypot(dx, y - by); bx = x; by = y; if (sp < 2) return;
       const R = 14; for (const z of zones) { if (z.panel) { if (!z.vis || z.g < 1 || x < z.x0 - R || x > z.x0 + z.w + R || y < z.y0 - HMAX - R || y > z.y0 + R) continue;
-          for (let i = 0; i < z.n; i++) { const px = z.x0 + i * z.st, sy = z.y0 + z.dr[i] - z.h[i]; if (Math.abs(px - x) > R || Math.abs(sy - y) > R || z.h[i] < .3) continue; if (!z.tgt) z.tgt = Float32Array.from(z.h); z.rf = performance.now(); if (i < 4) z.ovL = 0; if (i > z.n - 5) z.ovR = 0; const m = z.h[i] * .7; z.h[i] -= m; if (Math.random() < m * .25) puffs.push({ x: px, y: sy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); }
+          for (let i = 0; i < z.n; i++) { const px = z.x0 + i * z.st, sy = z.y0 + z.dr[i] - z.h[i]; if (Math.abs(px - x) > R || Math.abs(sy - y) > R || z.h[i] < .3) continue; if (!z.tgt) { z.tgt = new Float32Array(z.n); shape(z.tgt, z.n, z.st, z.rad); z.bm = new Uint8Array(z.n); } for (let j = Math.max(0, i - 4); j <= Math.min(z.n - 1, i + 4); j++) z.bm[j] = 1; z.rf = performance.now(); if (i < 4) z.ovL = 0; if (i > z.n - 5) z.ovR = 0; const m = z.h[i] * .7; z.h[i] -= m; if (Math.random() < m * .25) puffs.push({ x: px, y: sy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); }
           continue; }
         if (!z.vis || x < z.x0 - R || x > z.x0 + z.cw * CELL + R || y < z.y0 - R || y > z.y0 + z.ch * CELL + R) continue;
         for (let gy = 0; gy < z.ch; gy++) for (let gx = 0; gx < z.cw; gx++) { const i = gy * z.cw + gx; if (!z.S[i]) continue; const cx = z.x0 + gx * CELL, cy = z.y0 + gy * CELL; if (Math.hypot(cx - x, cy - y) > R) continue; z.S[i] = 0; if (Math.random() < .4) puffs.push({ x: cx, y: cy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); } }
