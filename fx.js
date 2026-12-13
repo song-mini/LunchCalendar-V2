@@ -1081,9 +1081,9 @@
       if (window._onDiceWinner) window._onDiceWinner(w); done(); };
     if (RM.matches) return land();
     // 건너뛸 줄 순서: 같은 줄 연속 없이 무작위, 마지막은 당첨 줄
-    const hops = Math.max(4, Math.min(6, n + 2)); const seq = []; let prev = -1;
-    for (let k = 0; k < hops - 1; k++) { let i; do { i = Math.floor(Math.random() * n); } while (i === prev || (k === hops - 2 && i === pick && n > 1)); seq.push(i); prev = i; }
-    seq.push(pick);
+    // 당첨 줄에서 거꾸로 채운다 — 바로 앞 칸만 피해 고르므로 후보가 2개여도 항상 끝난다
+    const hops = Math.max(4, Math.min(6, n + 2)); const seq = [pick];
+    while (seq.length < hops) { const nx = seq[0]; let i = Math.floor(Math.random() * (n - 1)); if (i >= nx) i++; seq.unshift(i); }
     const bead = document.createElement('div'); bead.className = 'lgr-bead'; bead.innerHTML = '<i></i>';
     const shadow = document.createElement('div'); shadow.className = 'lgr-shadow';
     document.body.append(shadow, bead); const core = bead.firstChild;
