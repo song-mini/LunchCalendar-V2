@@ -241,7 +241,7 @@
   function applyWx() {
     W = wxNow(); P = palette(W);
     root.style.setProperty('--wxA', P[2]); root.style.setProperty('--wxB', P[3]); root.style.setProperty('--wxC', P[4]); root.style.setProperty('--wxD', P[5]); root.style.setProperty('--wxE', P[6]);
-    root.classList.toggle('lg-sun', ON && W.kind === 'clear' && (W.phase === 'day' || W.phase === 'dawn')); root.classList.toggle('lg-dusk', ON && W.phase === 'dusk' && W.kind !== 'rain');
+    root.classList.toggle('lg-sun', ON && W.kind === 'clear' && (W.phase === 'day' || W.phase === 'dawn')); root.classList.toggle('lg-dusk', ON && W.phase === 'dusk' && W.kind !== 'rain'); root.classList.toggle('lg-eve', ON && (W.phase === 'dusk' || W.phase === 'night')); // lg-eve: motion.js 저녁 불
     sky.reset(); chip(); fxw.set(WXON ? W.kind : 'clear'); document.querySelectorAll('.lg-pile').forEach(caus);
   }
 
@@ -425,6 +425,8 @@
       snap.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none';
       try { snap.getContext('2d').drawImage(cv, 0, 0); } catch (_) { return paint(); }
       cv.after(snap); paint();
+      // motion.js 가 있으면 수채 물결 앞면으로 번지며 걷히고, 없으면 2초 페이드
+      if (window._skyBleed && window._skyBleed(snap, () => snap.remove())) { setTimeout(() => snap.remove(), 3200); return; }
       const a = snap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
       a.onfinish = a.oncancel = () => snap.remove(); setTimeout(() => snap.remove(), 2600);
     }

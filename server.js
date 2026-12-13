@@ -178,7 +178,7 @@ function getHtmlCache() {
 }
 
 // 정적 스크립트 (polish.js 연출 · fx.js 효과) — index.html 과 같은 방식으로 캐시
-const JS_FILES = ['polish.js', 'fx.js'];
+const JS_FILES = ['polish.js', 'fx.js', 'motion.js'];
 const jsCache = {}; // name -> { mtimeMs, raw, gz, etag }
 
 function getJsCache(name) {

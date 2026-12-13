@@ -173,7 +173,7 @@
     }
   }
   // 당첨 도장 — 당첨 카드 오른쪽에 쾅 찍힌다
-  const STAMP_TEXTS = ['당첨!', '오늘은 여기!', '이걸로 가자!', 'PICK!'];
+  const STAMP_TEXTS = ['오늘은 이거!', '당첨!', '오늘은 여기!', '이걸로 가자!'];
   function stamp(el){
     if(REDUCE || !el || !el.isConnected) return;
     const r = el.getBoundingClientRect();
@@ -185,6 +185,19 @@
     s.style.top = (r.top + Math.min(r.height / 2, 28)) + 'px';
     getHost().appendChild(s);
     setTimeout(() => s.remove(), 2400);
+    // 찍히는 순간(0.12초) — 카드가 짧게 흔들리고 잉크 방울이 몇 개 튄다
+    setTimeout(() => {
+      if(el.isConnected && el.animate) el.animate([{ transform: 'none' }, { transform: 'translate(-3px, 2px)' }, { transform: 'translate(3px, -1px)' }, { transform: 'translate(-1px, 1px)' }, { transform: 'none' }], { duration: 200, easing: 'linear' });
+      const cx = parseFloat(s.style.left), cy = parseFloat(s.style.top);
+      for(let i = 0; i < 7; i++){
+        const d = document.createElement('span'); d.className = 'stamp-ink';
+        const a = Math.random() * Math.PI * 2, dist = 34 + Math.random() * 30, sz = 3 + Math.random() * 4;
+        Object.assign(d.style, { left: cx + 'px', top: cy + 'px', width: sz + 'px', height: sz + 'px' });
+        getHost().appendChild(d);
+        d.animate([{ transform: 'translate(-50%, -50%)', opacity: .9 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist * .7 + 'px)) scale(.6)', opacity: 0 }],
+          { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'forwards' }).onfinish = () => d.remove();
+      }
+    }, 120);
   }
   // 룰렛이 당첨자에 멈춘 순간 (점심·회식 공통) — 도장 쾅 → 링 → 김 + 컨페티
   window._onDiceWinner = function(w){

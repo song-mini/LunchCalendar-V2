@@ -2186,14 +2186,19 @@
     white-space: nowrap;
     pointer-events: none;
     transform-origin: 50% 50%;
-    animation: stamp-in .5s cubic-bezier(.2, 1.4, .4, 1) both, stamp-out .35s var(--ease-out) 1.9s forwards;
+    animation: stamp-in .46s linear both, stamp-out .35s var(--ease-out) 1.9s forwards;
     will-change: transform, opacity;
   }
+  /* 0.12초 만에 쾅 내려찍고(가속) 눌렸다가 두 번 작게 튀며 자리 잡음 */
   @keyframes stamp-in{
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-24deg); }
-    60%  { opacity: 1; transform: translate(-50%, -50%) scale(.9) rotate(-9deg); }
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-24deg); filter: blur(2px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+    26%  { opacity: 1; transform: translate(-50%, -50%) scale(.88) rotate(-10deg); filter: none; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+    46%  { transform: translate(-50%, -50%) scale(1.07) rotate(-11.5deg); animation-timing-function: ease-in-out; }
+    66%  { transform: translate(-50%, -50%) scale(.97) rotate(-10.8deg); animation-timing-function: ease-in-out; }
+    84%  { transform: translate(-50%, -50%) scale(1.015) rotate(-11deg); }
     100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-11deg); }
   }
+  .stamp-ink{ position: fixed; z-index: 409; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); pointer-events: none; }
   @keyframes stamp-out{
     to { opacity: 0; transform: translate(-50%, -50%) scale(1.15) rotate(-11deg); }
   }
@@ -3184,32 +3189,35 @@ function applyTheme(theme){
   if(ic) ic.className = 'ti ' + (theme==='dark' ? 'ti-sun' : 'ti-moon');
   syncThemeColor();
 }
-// 테마 전환 — View Transitions 를 지원하면 origin 요소에서 새 테마가 원형으로
-// 번져나가고, 아니면 기존 색 크로스페이드로 폴백. onApplied 는 실제로 테마가
-// 바뀐 직후 호출된다 (VT 콜백은 비동기라 호출부가 바로 다시 그리면 이전 상태가 보임).
-function switchTheme(theme, origin, onApplied){
-  try{ localStorage.setItem('gtl-theme', theme); }catch(e){}
-  const apply = () => { applyTheme(theme); if(onApplied) onApplied(); };
+// 색 바꾸기 공통 — 실크스크린 스퀴지처럼 넓은 날이 화면을 대각선으로 한 번 밀고 지나가며,
+// 날이 지나간 뒤쪽만 새 색이 된다 (일정한 속도, lemo-opuscar silkscreen 'palette re-ink').
+// View Transitions 가 없거나 움직임 줄이기면 그냥 바꾼다. 끝나면 done() 을 부른다.
+function _squeegee(apply, done){
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!document.startViewTransition || reduce || document.hidden){
     document.documentElement.classList.add('theme-switching');
     apply();
     setTimeout(() => document.documentElement.classList.remove('theme-switching'), 600);
+    if(done) done();
     return;
   }
-  const r = origin && origin.getBoundingClientRect();
-  const x = r && r.width ? r.left + r.width/2 : innerWidth/2;
-  const y = r && r.height ? r.top + r.height/2 : innerHeight/2;
-  const endR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   let vt;
   try { vt = document.startViewTransition(apply); }
-  catch(e){ apply(); return; }
+  catch(e){ apply(); if(done) done(); return; }
   vt.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: ['circle(0px at '+x+'px '+y+'px)', 'circle('+endR+'px at '+x+'px '+y+'px)'] },
-      { duration: 700, easing: 'cubic-bezier(.5, 0, .3, 1)', pseudoElement: '::view-transition-new(root)' }
-    );
+    const W = innerWidth, H = innerHeight, k = H * .45;   // 날의 기울기
+    const poly = a => 'polygon(0px 0px, ' + a + 'px 0px, ' + (a - k) + 'px ' + H + 'px, 0px ' + H + 'px)';
+    document.documentElement.animate({ clipPath: [poly(0), poly(W + k)] },
+      { duration: 520, easing: 'linear', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => {});
+  vt.finished.then(() => { if(done) done(); }).catch(() => { if(done) done(); });
+}
+// 테마 전환 — 스퀴지로 새 색을 밀어 칠하고(_squeegee), 다크로 바뀌면 오늘 칸·왕관이 네온처럼 켜진다.
+// onApplied 는 실제로 테마가 바뀐 직후 호출된다 (VT 콜백은 비동기라 호출부가 바로 다시 그리면 이전 상태가 보임).
+function switchTheme(theme, origin, onApplied){
+  try{ localStorage.setItem('gtl-theme', theme); }catch(e){}
+  const apply = () => { applyTheme(theme); if(onApplied) onApplied(); };
+  _squeegee(apply, () => { if(theme === 'dark' && window._neonOn) window._neonOn(); });
 }
 function toggleTheme(){
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -5680,6 +5688,7 @@ setInterval(() => {
 <!-- 연출 모음(셀 미리보기 · 컨페티 · 모달 모핑 · 팁) — 없어도 앱은 동작한다. 부팅 전에 읽혀야 첫 화면 연출이 걸린다 -->
 <script src="/polish.js"></script>
 <script src="/fx.js"></script>
+<script src="/motion.js"></script>
 
 <script>
 /* ============================================================
@@ -5719,9 +5728,12 @@ setInterval(() => {
   function setState(part){
     const root = document.documentElement;
     if(part.palette){
-      root.setAttribute('data-palette', part.palette);
       try { localStorage.setItem('gtl-palette', part.palette); } catch(e){}
-      if(typeof syncThemeColor === 'function') syncThemeColor();
+      _squeegee(() => {
+        root.setAttribute('data-palette', part.palette);
+        if(typeof syncThemeColor === 'function') syncThemeColor();
+        renderTweaks();
+      });
     }
     if(part.font){
       root.setAttribute('data-font', part.font);
