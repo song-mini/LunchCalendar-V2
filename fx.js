@@ -846,13 +846,15 @@
     const rec = { id, f, base: base && base !== 'none' ? base : 'blur(22px) saturate(180%)', w: 0, h: 0, near: 0, tgt: 0, bx: -999, by: -999 };
     rec.edge = f.querySelectorAll('feDisplacementMap')[0];
     lensMap.set(el, rec);
-    rec.ro = new ResizeObserver(() => lensFit(el)); rec.ro.observe(el); lensFit(el);
+    // 크기가 움직이는 동안(오늘 위젯 늘고 줄기·모달 목록 줄 빠짐)엔 매 프레임 굴절 지도를 새로 굽지 않고, 멈춘 뒤 한 번만
+    rec.ro = new ResizeObserver(() => { clearTimeout(rec.rt); rec.rt = setTimeout(() => lensFit(el), rec.w ? 180 : 0); }); rec.ro.observe(el); lensFit(el);
   }
   function lensFit(el) {
     const rec = lensMap.get(el); if (!rec) return; const r = el.getBoundingClientRect(); const w = Math.round(r.width), h = Math.round(r.height);
     if (!w || !h || (w === rec.w && h === rec.h)) return; rec.w = w; rec.h = h;
     const rad = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
-    const img = rec.f.querySelector('feImage'); img.setAttribute('href', dispMap(w, h, rad, Math.min(18, h / 2.4))); img.setAttribute('width', w); img.setAttribute('height', h);
+    const q = .5; // 지도는 반 해상도로 굽고 원래 크기로 늘려 쓴다 (부드러운 곡면이라 차이 없음, 4배 가벼움)
+    const img = rec.f.querySelector('feImage'); img.setAttribute('href', dispMap(Math.max(1, Math.round(w * q)), Math.max(1, Math.round(h * q)), rad * q, Math.min(18, h / 2.4) * q)); img.setAttribute('width', w); img.setAttribute('height', h);
     rec.el = el; setLens(rec);
   }
   function setLens(rec) {
@@ -860,7 +862,7 @@
     if (!rec.el) return; const bf = `url(#${rec.id}) ` + rec.base.replace(/blur\(([\d.]+)px\)/, (_, b) => `blur(${Math.round(+b * (1 - .62 * n))}px)`);
     if (bf !== rec.bf) { rec.bf = bf; rec.el.style.backdropFilter = bf; rec.el.style.webkitBackdropFilter = bf; }
   }
-  function lensDrop(el) { const rec = lensMap.get(el); if (!rec) return; rec.ro.disconnect(); rec.f.remove(); lensMap.delete(el); el.style.backdropFilter = ''; el.style.webkitBackdropFilter = ''; }
+  function lensDrop(el) { const rec = lensMap.get(el); if (!rec) return; clearTimeout(rec.rt); rec.ro.disconnect(); rec.f.remove(); lensMap.delete(el); el.style.backdropFilter = ''; el.style.webkitBackdropFilter = ''; }
 
   /* 가까이 가면 near 가 0→1 로 스프링처럼 오르고, 멀어지면 천천히 가라앉는다 */
   let px = -1e4, py = -1e4, nearRaf = 0, pulseT = 0;
@@ -1142,11 +1144,16 @@
     ['background', 'color', 'font', 'borderRadius', 'padding', 'boxShadow', 'border', 'display', 'gap', 'alignItems', 'flexDirection'].forEach(k => g.style[k] = cs[k]);
     g.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:255;pointer-events:none;box-sizing:border-box;animation:none;transition:none`;
     const id = el.dataset.eid || el.dataset.entryId;
-    const snap = HIC && !RM.matches ? snapMany([el]) : null; // 지우기 직전 실제 화면 픽셀
-    document.body.appendChild(g); el.style.visibility = 'hidden';
-    if (RM.matches) { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).onfinish = () => g.remove(); return; }
-    if (snap) { snap.then(out => { if (out && out[0]) { g.remove(); pixelBurst(r, out[0], id); } else fallbackDel(g, r, el); }); return; }
-    fallbackDel(g, r, el);
+    document.body.appendChild(g);
+    if (RM.matches) { el.style.visibility = 'hidden'; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).onfinish = () => g.remove(); return; }
+    // 누른 프레임은 가볍게 — 겉모습이 같은 복제본을 먼저 띄우고, 실제 픽셀 읽기(무거움)는 다음 프레임 뒤로 미룬다
+    g.animate([{ filter: 'none' }, { filter: 'brightness(1.12)' }], { duration: 120, fill: 'forwards' });
+    requestAnimationFrame(() => setTimeout(() => {
+      const snap = HIC && el.isConnected ? snapMany([el]) : null; // 지우기 직전 실제 화면 픽셀
+      el.style.visibility = 'hidden';
+      if (snap) { snap.then(out => { if (out && out[0]) { g.remove(); pixelBurst(r, out[0], id); } else fallbackDel(g, r, el); }); return; }
+      fallbackDel(g, r, el);
+    }, 0));
   }
   function fallbackDel(g, r, el) {
     g.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(1.02,.9)', filter: 'brightness(1.15)', offset: .18 }, { transform: 'translateX(10px) scale(1,.96)', filter: 'blur(2px) brightness(1.3)' }],
@@ -1159,7 +1166,7 @@
   /* html-in-canvas 'Pixel Disintegration' 방식: 줄의 실제 픽셀을 알갱이로 나눠 왼쪽부터 바람에 쓸려 흩어진다. 되돌리면 같은 알갱이가 제자리로 모인다 */
   const PIX = new Map();
   function grains(img) {
-    const P = [], st = Math.max(2, Math.round(Math.sqrt(img.w * img.h / 2600))), d = img.d;
+    const P = [], st = Math.max(2, Math.round(Math.sqrt(img.w * img.h / 1500))), d = img.d;
     for (let y = 0; y < img.h; y += st) for (let x = 0; x < img.w; x += st) { const k = (y * img.w + x) * 4, a = img.data[k + 3]; if (a < 40) continue;
       P.push({ x: x / d, y: y / d, s: st / d + .4, c: `rgba(${img.data[k]},${img.data[k + 1]},${img.data[k + 2]},${(a / 255).toFixed(2)})`, vx: 40 + Math.random() * 120, vy: -25 - Math.random() * 70, w: Math.random() * 6.3, j: Math.random() * .2 }); }
     return P;
@@ -1215,6 +1222,7 @@
   const rlCss = `
   .lgr-card{position:relative;will-change:transform;background:var(--surface-solid)!important;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 .5px rgba(0,0,0,.08),0 10px 22px -12px rgba(20,30,60,.45)!important}
   .lgr-card.lgr-pick{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,white),0 0 26px -4px color-mix(in srgb,var(--accent) 55%,transparent),0 16px 30px -14px rgba(20,30,60,.5)!important}
+  .lgfx .erow.removing{animation:none!important}
   .lgfx .dice-btn.lgr-spin .dice{animation:lgrDice .5s linear infinite}
   @keyframes lgrDice{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.lgfx .dice-btn.lgr-spin .dice{animation:none}}`;
