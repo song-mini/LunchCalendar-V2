@@ -192,14 +192,27 @@
   }
   /* 하늘 색: [위, 아래, 글로우 세 색]. 글로우는 시간대마다 서로 어울리는 2~3색만 쓴다 (사용자: 색이 너무 많다).
      시간대 사이에서는 서울 시각에 따라 조금씩 섞여, 하루 동안 색이 천천히 옮겨 간다 */
-  const PAL = {
-    dawn:  ['#f4c6b0', '#fff2e2', '#ffb49a', '#ffd88f', '#cdbdf0'],
-    day:   ['#cbe6f6', '#fff6e4', '#a6d8f0', '#ace3cc', '#ffe3a6'],
-    dusk:  ['#5b5a9e', '#ffc596', '#ff9c7a', '#f3a0c2', '#a99af0'],
-    night: ['#3c4586', '#6d66a6', '#7383df', '#5dbccc', '#a07ed6'],
-    cloudy:['#97a5ba', '#d5dbe5', '#aab7cc', '#c3bdd6', '#b6cdd5'],
-    rain:  ['#67819f', '#b4c3d4', '#809cc2', '#90b8c1', '#a39dc6'],
-    snow:  ['#adc5e2', '#eef3fb', '#bad3ef', '#d7d4f4', '#c6eaf1'],
+  const PALK = { // [날씨][시간대] — 같은 시간대라도 날씨마다, 같은 날씨라도 시간대마다 다른 하늘
+    clear: {
+      dawn:  ['#f4c6b0', '#fff2e2', '#ffb49a', '#ffd88f', '#cdbdf0'],
+      day:   ['#cbe6f6', '#fff6e4', '#a6d8f0', '#ace3cc', '#ffe3a6'],
+      dusk:  ['#5b5a9e', '#ffc596', '#ff9c7a', '#f3a0c2', '#a99af0'],
+      night: ['#3c4586', '#6d66a6', '#7383df', '#5dbccc', '#a07ed6'] },
+    cloudy: {
+      dawn:  ['#c9b8c8', '#f6e6dc', '#ecbcb2', '#e2cfae', '#bdb6d8'],
+      day:   ['#a9b7c8', '#e6ebf1', '#bccada', '#cfdad2', '#d8d2e6'],
+      dusk:  ['#6e6a92', '#e0b09c', '#dc9686', '#cb9cb6', '#9c94c8'],
+      night: ['#2f3652', '#4c536c', '#58627f', '#517282', '#706892'] },
+    rain: {
+      dawn:  ['#8f8aa8', '#d2c8d0', '#b4a2ba', '#a9b6c6', '#9e98c2'],
+      day:   ['#5f7891', '#aebccb', '#7893b4', '#86aeb8', '#9a96c0'],
+      dusk:  ['#4b4a74', '#a28496', '#b27c88', '#8e80aa', '#7a74b2'],
+      night: ['#1d2538', '#2e3c50', '#34506c', '#2f5e68', '#4a4c7a'] },
+    snow: {
+      dawn:  ['#d6cde8', '#fcf2f3', '#f2cad6', '#e8daef', '#cad9f3'],
+      day:   ['#bcd2ec', '#f4f8fd', '#c6dcf4', '#dfe0f6', '#cfeef4'],
+      dusk:  ['#8f88ba', '#f0d4dc', '#e8afc0', '#cab4de', '#aaa7e2'],
+      night: ['#283150', '#4c5678', '#5c6e9c', '#6c88aa', '#7c74aa'] },
   };
   // 서울 시각 → 시간대 섞기 [시각, 시간대]
   const ANCH = [[0, 'night'], [4.8, 'night'], [6.6, 'dawn'], [7.6, 'dawn'], [9.4, 'day'], [15.8, 'day'], [17.8, 'dusk'], [18.9, 'dusk'], [20.6, 'night'], [24, 'night']];
@@ -207,7 +220,7 @@
   const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const mixArr = (a, b, t) => a.map((c, i) => mix(c, b[i], t));
   function basePal(w) {
-    if (w.fixedPhase) return PAL[w.phase].slice();
+    const PAL = PALK[w.kind] || PALK.clear; if (w.fixedPhase) return PAL[w.phase].slice();
     const h = w.h;
     for (let i = 0; i < ANCH.length - 1; i++) {
       const [h0, k0] = ANCH[i], [h1, k1] = ANCH[i + 1];
@@ -218,7 +231,6 @@
   // 반환: [위, 아래, A, B, C, D, E] — D·E 는 같은 색 계열 안의 중간색 (예전 코드와 호환)
   function palette(w) {
     let b = basePal(w);
-    if (w.kind !== 'clear') b = mixArr(b, PAL[w.kind], w.phase === 'day' ? .85 : .6);
     return [...b, mix(b[2], b[4], .5), mix(b[3], b[4], .5)];
   }
   const ICON = {
@@ -289,27 +301,48 @@
         float grain = h21(floor(px * .9)); float fib = fbm(px * vec2(.8, .06)) * .6 + fbm(px * .22) * .4;
         float lift = smoothstep(.0, 1., q.y) + (fbm(P * 1.4 + 2.) - .5) * .18;
         vec3 col = mix(cBot, cTop, clamp(lift, 0., 1.));
-        if (phase > 1.5 && phase < 2.5) { float dm = kind < .5 ? 1. : .45; col = mix(col, vec3(.86,.48,.6), smoothstep(.75, .35, q.y) * smoothstep(.0, .35, q.y) * .55 * dm); col = mix(col, vec3(1.,.66,.42), smoothstep(.42, .0, q.y) * .7 * dm); }
+        float dawn = step(phase, .5), day = step(.5, phase) * step(phase, 1.5), dusk = step(1.5, phase) * step(phase, 2.5), night = step(2.5, phase);
+        float clr = step(kind, .5), cld = step(.5, kind) * step(kind, 1.5), rn = step(1.5, kind) * step(kind, 2.5), sn = step(2.5, kind);
+        // 지평선 빛: 아침=분홍·금빛, 저녁=노을(날씨가 궂을수록 약하고 낮게), 밤 흐림·비·눈=도시 불빛이 구름에 비친 호박색
+        vec3 hzc = dawn * vec3(1.,.72,.62) + dusk * vec3(1.,.6,.4) + night * vec3(.95,.62,.36) + day * vec3(1.,.95,.85);
+        float hza = dawn * (clr * .55 + cld * .38 + rn * .22 + sn * .4) + dusk * (clr * .75 + cld * .6 + rn * .32 + sn * .5) + night * (cld * .16 + rn * .22 + sn * .12) + day * (clr * .12 + sn * .18);
+        float hzh = .32 + dusk * clr * .12 - rn * .08;
+        col = mix(col, hzc, smoothstep(hzh, .0, q.y + (fbm(P * 2.3 + 4.) - .5) * .08) * hza);
+        if (dusk > .5) col = mix(col, cld > .5 ? vec3(.9,.55,.62) : vec3(.86,.48,.6), smoothstep(.75, .35, q.y) * smoothstep(.0, .35, q.y) * (clr * .55 + cld * .42 + rn * .18 + sn * .3));
         // 물이 고였던 자리처럼 번진 세 색 (정해진 자리, 움직이지 않음, 은은하게)
         col = wash(col, gA, bloom(P, vec2(asp * .14, .86), .58) * .34);
         col = wash(col, gB, bloom(P, vec2(asp * .86, .74), .52) * .28);
         col = wash(col, gC, bloom(P, vec2(asp * .5, .08), .62) * .3);
-        // 해: 한 번 찍은 듯한 납작한 원 (맑은 날만, 은은하게)
-        if (kind < .5 && phase < 2.5) {
-          vec2 sc = phase > 1.5 ? vec2(asp * .76, .16) : vec2(asp * .82, .84); float sr = phase > 1.5 ? .085 : .06;
-          float sd = length(P - sc) - sr; float disc = smoothstep(.003, -.003, sd + (noise(px * .35) - .5) * .004) * (.8 + .2 * grain);
-          vec3 sun = phase > 1.5 ? vec3(.95,.5,.34) : vec3(1.,.86,.58);
-          col = mix(col, sun, disc * (phase > 1.5 ? .78 : .55));
-          col = mix(col, sun, exp(-max(sd, 0.) * 9.) * .18);
+        // 해: 아침=왼쪽 낮게 떠오름, 낮=오른쪽 위, 저녁=오른쪽 낮게 짐. 맑으면 납작한 원, 흐리면 구름 뒤 번진 빛만
+        if (night < .5 && rn < .5) {
+          vec2 sc = dawn > .5 ? vec2(asp * .18, .2) : dusk > .5 ? vec2(asp * .76, .16) : vec2(asp * .82, .84); float sr = dawn > .5 ? .07 : dusk > .5 ? .085 : .06;
+          vec3 sun = dawn > .5 ? vec3(1.,.74,.56) : dusk > .5 ? vec3(.95,.5,.34) : vec3(1.,.86,.58);
+          float sd = length(P - sc) - sr;
+          if (clr > .5) { float disc = smoothstep(.003, -.003, sd + (noise(px * .35) - .5) * .004) * (.8 + .2 * grain); col = mix(col, sun, disc * (day > .5 ? .55 : .78)); col = mix(col, sun, exp(-max(sd, 0.) * (dawn > .5 ? 5. : 9.)) * (dawn > .5 ? .3 : .18)); }
+          else col = mix(col, sun, exp(-max(sd, 0.) * 3.5) * (cld * .26 + sn * .2));
         }
-        // 구름: 붓으로 눌러 칠한 띠
-        if (kind > .5) {
-          float k = kind > 1.5 && kind < 2.5 ? 1. : .7; vec3 cc = kind > 1.5 && kind < 2.5 ? vec3(.56,.62,.7) : vec3(.97,.98,1.);
-          for (int i = 0; i < 3; i++) { float fi = float(i); float y0 = .88 - fi * .2; float band = smoothstep(.0, .5, fbm(vec2(P.x * (1.3 + fi * .4) + fi * 5., q.y * 5. + fi)) - (abs(q.y - y0) * 3.2) );
-            col = wash(col, cc, band * .45 * k); }
+        // 달: 맑은 밤엔 초승달, 흐리거나 눈 오는 밤엔 구름 뒤 달무리
+        if (night > .5 && rn < .5) {
+          vec2 mc = vec2(asp * .8, .8); float md = length(P - mc) - .045;
+          if (clr > .5) { float disc = smoothstep(.003, -.003, md) * smoothstep(-.004, .004, length(P - mc - vec2(.022, .014)) - .042); col = mix(col, vec3(1.,.97,.86), disc * .85); col = mix(col, vec3(.85,.88,1.), exp(-max(md, 0.) * 7.) * .16); }
+          else col = mix(col, vec3(.82,.86,.98), exp(-max(md, 0.) * 4.) * (cld * .24 + sn * .3));
         }
-        // 밤: 듬성듬성한 별
-        if (phase > 2.5 && kind < .5) { vec2 g = floor(px / 3.); float st = step(.9965, h21(g)) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.), st * (.5 + .5 * h21(g + 3.))); }
+        // 구름: 붓으로 눌러 칠한 띠. 시간대마다 윗면·아랫면 색이 다르고(아침 분홍, 저녁 주황, 밤 은빛), 비는 무겁고 낮게, 눈은 얇고 높게
+        if (clr < .5) {
+          vec3 cTopc = dawn * vec3(.99,.93,.92) + day * vec3(.98,.99,1.) + dusk * vec3(.86,.74,.86) + night * vec3(.42,.47,.6);
+          vec3 cLit  = dawn * vec3(.98,.72,.7)  + day * vec3(.78,.82,.88) + dusk * vec3(1.,.62,.42) + night * vec3(.2,.23,.33);
+          if (rn > .5) { cTopc = mix(cTopc, vec3(.42,.47,.56), .55 + night * .3); cLit = mix(cLit, vec3(.3,.34,.42), .6 + night * .2); }
+          if (sn > .5) { cTopc = mix(cTopc, vec3(.96,.97,1.), .5 - night * .3); cLit = mix(cLit, vec3(.86,.88,.96), .4 - night * .3); }
+          float nb = rn > .5 ? 4. : sn > .5 ? 2. : 3., k = rn > .5 ? .62 : sn > .5 ? .38 : .5;
+          for (int i = 0; i < 4; i++) { float fi = float(i); if (fi >= nb) break; float y0 = (rn > .5 ? .94 : .88) - fi * (rn > .5 ? .16 : .2);
+            float f = fbm(vec2(P.x * (1.3 + fi * .4) + fi * 5., q.y * 5. + fi)), band = smoothstep(.0, .5, f - abs(q.y - y0) * (sn > .5 ? 4. : 3.2));
+            float under = smoothstep(y0 + .02, y0 - .09, q.y); col = wash(col, mix(cTopc, cLit, under), band * k); }
+        }
+        // 비: 비스듬히 그은 옅은 빗줄기 결, 눈: 아래쪽이 하얗게 밝은 눈빛 + 고운 점
+        if (rn > .5) { vec2 r = vec2(P.x + P.y * .22, P.y); float s = smoothstep(.72, 1., noise(vec2(r.x * 140., r.y * 3.))) * smoothstep(1., .2, q.y); col = mix(col, night > .5 ? vec3(.5,.6,.72) : vec3(.92,.95,1.), s * .16); col *= 1. - .06 * smoothstep(.5, 1., q.y); }
+        if (sn > .5) { col = mix(col, vec3(.97,.98,1.), smoothstep(.3, .0, q.y) * (night > .5 ? .14 : .3)); vec2 g = floor(px / 4.); col = mix(col, vec3(1.), step(.993, h21(g + 9.)) * .35); }
+        // 밤: 듬성듬성한 별 (맑을 때만, 흐리면 구름 틈으로 몇 개)
+        if (night > .5 && (clr > .5 || cld > .5)) { vec2 g = floor(px / 3.); float st = step(clr > .5 ? .9965 : .9992, h21(g)) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.), st * (.5 + .5 * h21(g + 3.))); }
         col *= .965 + .07 * grain; col -= (fib - .5) * .03;
         vec2 e = abs(q - .5) * 2.; col *= 1. - .07 * pow(max(e.x, e.y), 6.);
         if (dk > .5) col = mix(col, vec3(.043,.05,.078), .74) + (grain - .5) * .012;
@@ -453,10 +486,13 @@
       const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2, w.r.width / 2), n = Math.max(3, Math.ceil(w.r.width / PST) + 1), st = w.r.width / (n - 1);
       const h = new Float32Array(n), dr = new Float32Array(n);
       for (let i = 0; i < n; i++) { const d = Math.min(i * st, w.r.width - i * st); dr[i] = d < rad ? rad - Math.sqrt(Math.max(0, rad * rad - (rad - d) * (rad - d))) : 0; }
-      const p1 = Math.random() * 7, p2 = Math.random() * 7, f1 = 1.5 + Math.random() * 2, f2 = 4 + Math.random() * 4;
-      for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); h[i] = (.35 + .65 * ed * ed * (3 - 2 * ed)) * Math.max(0, 5.5 + Math.sin(t * f1 + p1) * 2.6 + Math.sin(t * f2 + p2) * 1.2 + (Math.random() < .05 ? 4 : 0)); }
+      // 칸마다 생김새를 크게 다르게: 얇게 덮인 칸 · 소복한 칸 · 바람에 한쪽으로 몰린 칸 · 봉우리 한두 개 솟은 칸
+      const R = Math.random, base = 1.5 + R() * R() * 9, tilt = (R() - .5) * (R() < .35 ? 9 : 3), p1 = R() * 7, p2 = R() * 7, f1 = 1 + R() * 3.5, f2 = 4 + R() * 7, a1 = R() * 3.2, a2 = R() * 1.6;
+      const humps = []; for (let k = R() < .55 ? 1 + (R() * 2.4 | 0) : 0; k > 0; k--) humps.push([R(), .05 + R() * .16, 3 + R() * 8]);
+      for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); let v = base + tilt * (t - .5) + Math.sin(t * f1 + p1) * a1 + Math.sin(t * f2 + p2) * a2;
+        for (const [c, w, hh] of humps) v += hh * Math.exp(-((t - c) * (t - c)) / (2 * w * w)); h[i] = (.3 + .7 * ed * ed * (3 - 2 * ed)) * Math.max(0, v); }
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
-      const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 1 + Math.random() * 4, ovR: 1 + Math.random() * 4, bL: 6 + Math.random() * 9, bR: 6 + Math.random() * 9, g: 1, gd: 0 };
+      const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 1.5 + Math.random() * 3, bR: 1.5 + Math.random() * 3, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
       if (arrive) { const col = w.i % 7, row = w.i / 7 | 0; z.g = 0; z.gd = arrive.t + 60 + ((arrive.dir > 0 ? col : 6 - col) + row) * 12 + 260; }
       return z;
     }
@@ -466,13 +502,15 @@
       for (let i = n - 1; i > 0; i--) { const d = (h[i] - dr[i]) - (h[i - 1] - dr[i - 1]); if (d > REP && h[i] > 0) { const m = Math.min(h[i], (d - REP) * .3 * k); h[i] -= m; h[i - 1] += m; } }
     }
     function chunk(z, side) { // 처마가 무거워지면 덩이째 떨어진다
-      const ov = side < 0 ? z.ovL : z.ovR, ext = Math.min(6, Math.sqrt(ov) * 1.7), x = side < 0 ? z.x0 - ext * .5 : z.x0 + z.w + ext * .5, y = z.y0 + z.rad + Math.min(9, ov * .55);
-      const k = 2 + Math.random() * 3 | 0; for (let j = 0; j < k; j++) puffs.push({ x: x + (Math.random() - .5) * 5, y: y + (Math.random() - .5) * 4, vx: side * (6 + Math.random() * 16), vy: 10 + Math.random() * 30, life: 1, lump: 1.4 + Math.random() * 1.8 });
-      if (side < 0) { z.ovL *= .2; z.bL = 6 + Math.random() * 10; } else { z.ovR *= .2; z.bR = 6 + Math.random() * 10; }
+      const ov = side < 0 ? z.ovL : z.ovR, x = side < 0 ? z.x0 - 1 : z.x0 + z.w + 1, y = z.y0 + z.rad * .6;
+      const k = 1 + Math.min(3, ov / 2) | 0; for (let j = 0; j < k; j++) puffs.push({ x: x + side * Math.random() * 2, y: y + (Math.random() - .5) * 3, vx: side * (10 + Math.random() * 20), vy: 5 + Math.random() * 25, life: 1, lump: .9 + Math.random() * 1.2 });
+      if (side < 0) { z.ovL = 0; z.bL = 1.5 + Math.random() * 3; } else { z.ovR = 0; z.bR = 1.5 + Math.random() * 3; }
     }
     function pileStep(z, dt, now) {
       if (z.g < 1) { if (now >= z.gd) z.g = Math.min(1, z.g + dt * 2.4); return; }
-      const { h, n } = z; relax(z, 1);
+      const { h, n } = z;
+      if (z.tgt) { if (now - z.rf > 9000) z.tgt = null; else for (let i = 0; i < n; i++) if (h[i] < z.tgt[i]) h[i] = Math.min(z.tgt[i], h[i] + dt * (1.2 + z.tgt[i] * .35)); } // 털어낸 자리는 몇 초 만에 다시 소복해진다
+      relax(z, 1);
       for (let i = 0; i < n; i++) { if (h[i] > HMAX) { const e = h[i] - HMAX; h[i] = HMAX; if (i > 0) h[i - 1] += e / 2; if (i < n - 1) h[i + 1] += e / 2; } h[i] = Math.max(0, h[i] - dt * (.004 + h[i] * .0012)); }
       const sp = (i, side) => { const e = h[i] - 1.1; if (e > 0) { const m = e * Math.min(1, dt * .7); h[i] -= m; if (side < 0) z.ovL += m; else z.ovR += m; } };
       sp(0, -1); sp(n - 1, 1);
@@ -480,22 +518,18 @@
       if (z.ovL > z.bL) chunk(z, -1); if (z.ovR > z.bR) chunk(z, 1);
     }
     function pileAdd(z, x, y, amt) { // 떨어진 눈이 표면에 닿으면 그 자리에 소복이 얹힌다
-      if (z.g < 1 || x < z.x0 || x >= z.x0 + z.w) return false; const c = Math.round((x - z.x0) / z.st), top = z.y0 + z.dr[c] - z.h[c];
+      if (z.g < 1 || x < z.x0 || x >= z.x0 + z.w) return false; amt *= z.cat || 1; const c = Math.round((x - z.x0) / z.st), top = z.y0 + z.dr[c] - z.h[c];
       if (y < top - 1.5 || y > z.y0 + z.dr[c] + 6) return false;
       const K = [.12, .22, .32, .22, .12]; for (let j = -2; j <= 2; j++) { const k = c + j; if (k >= 0 && k < z.n) z.h[k] += amt * K[j + 2]; } return true;
     }
     function pilePath(z, oy) {
       const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), Y = i => y0 + oy + dr[i] - h[i] * g;
-      const oL = z.ovL * g, oR = z.ovR * g, eL = Math.min(6, Math.sqrt(oL) * 1.7), eR = Math.min(6, Math.sqrt(oR) * 1.7), dL = Math.min(9, oL * .55), dR = Math.min(9, oR * .55);
-      const sideY = y0 + oy + rad;
       P.moveTo(x0, y0 + oy + dr[0] + 2.2); P.lineTo(x0, Y(0));
       for (let i = 1; i < n - 1; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
       const xe = x0 + z.w; P.lineTo(xe, Y(n - 1));
       for (let i = n - 1; i >= 0; i--) P.lineTo(x0 + i * st, y0 + oy + dr[i] + 2.2);
       P.closePath();
-      const blob = (cx, eo, dd, s) => { if (eo < .8) return; const rx = 1.2 + eo * .75, ry = 2 + dd * .5, cy = y0 + oy + rad * .45 + dd * .45, bx = cx - s * eo * .25; // 모서리를 감싸고 옆으로 늘어진 눈 처마
-        P.moveTo(bx + rx, cy); P.ellipse(bx, cy, rx, ry, 0, 0, 7); P.moveTo(bx + rx * .7, cy + ry * .6); P.ellipse(bx - s * .3, cy + ry * .75, rx * .6, ry * .55, 0, 0, 7); };
-      blob(x0 + rad * .12, eL, dL, 1); blob(xe - rad * .12, eR, dR, -1); return P;
+      return P;
     }
     function pileDraw(x, z, D) {
       x.fillStyle = D ? 'rgba(0,0,0,.42)' : 'rgba(40,64,92,.2)'; x.fill(pilePath(z, 1.8));
@@ -579,7 +613,7 @@
     addEventListener('pointermove', e => { // 포인터로 쓸면 눈이 털려 떨어진다 (빛·렌즈 없음)
       if (!on || e.pointerType === 'touch') return; const x = e.clientX, y = e.clientY, dx = bx < 0 ? 0 : x - bx, sp = bx < 0 ? 0 : Math.hypot(dx, y - by); bx = x; by = y; if (sp < 2) return;
       const R = 14; for (const z of zones) { if (z.panel) { if (!z.vis || z.g < 1 || x < z.x0 - R || x > z.x0 + z.w + R || y < z.y0 - HMAX - R || y > z.y0 + R) continue;
-          for (let i = 0; i < z.n; i++) { const px = z.x0 + i * z.st, sy = z.y0 + z.dr[i] - z.h[i]; if (Math.abs(px - x) > R || Math.abs(sy - y) > R || z.h[i] < .3) continue; const m = z.h[i] * .7; z.h[i] -= m; if (Math.random() < m * .25) puffs.push({ x: px, y: sy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); }
+          for (let i = 0; i < z.n; i++) { const px = z.x0 + i * z.st, sy = z.y0 + z.dr[i] - z.h[i]; if (Math.abs(px - x) > R || Math.abs(sy - y) > R || z.h[i] < .3) continue; if (!z.tgt) z.tgt = Float32Array.from(z.h); z.rf = performance.now(); if (i < 4) z.ovL = 0; if (i > z.n - 5) z.ovR = 0; const m = z.h[i] * .7; z.h[i] -= m; if (Math.random() < m * .25) puffs.push({ x: px, y: sy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); }
           continue; }
         if (!z.vis || x < z.x0 - R || x > z.x0 + z.cw * CELL + R || y < z.y0 - R || y > z.y0 + z.ch * CELL + R) continue;
         for (let gy = 0; gy < z.ch; gy++) for (let gx = 0; gx < z.cw; gx++) { const i = gy * z.cw + gx; if (!z.S[i]) continue; const cx = z.x0 + gx * CELL, cy = z.y0 + gy * CELL; if (Math.hypot(cx - x, cy - y) > R) continue; z.S[i] = 0; if (Math.random() < .4) puffs.push({ x: cx, y: cy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); } }
