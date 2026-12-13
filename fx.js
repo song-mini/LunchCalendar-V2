@@ -153,7 +153,7 @@
   /* ---------- 서울 날씨 · 시간 ---------- */
   const SEOUL = { lat: 37.5665, lon: 126.978 };
   const seoulHour = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); const h = +p.find(x => x.type === 'hour').value % 24, m = +p.find(x => x.type === 'minute').value; return h + m / 60; };
-  const phaseOf = h => h >= 5.5 && h < 8.5 ? 'dawn' : h >= 8.5 && h < 17 ? 'day' : h >= 17 && h < 19.5 ? 'dusk' : 'night';
+  const phaseOf = h => h >= 5.5 && h < 17 ? 'day' : h >= 17 && h < 19.5 ? 'dusk' : 'night';
   const kindOf = c => c <= 1 ? 'clear' : c <= 48 ? 'cloudy' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
   const WXNAME = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈' };
   let LIVE = null;      // {kind, temp, isDay}
@@ -187,7 +187,7 @@
   }
   function wxNow() {
     const h = seoulHour();
-    const phase = PREVIEW && PREVIEW.phase || phaseOf(h);
+    let phase = PREVIEW && PREVIEW.phase || phaseOf(h); if (phase === 'dawn') phase = 'day';
     const kind = PREVIEW && PREVIEW.kind || (LIVE ? LIVE.kind : 'clear');
     return { h, fixedPhase: !!(PREVIEW && PREVIEW.phase), phase, kind, temp: !(PREVIEW && PREVIEW.kind) && LIVE ? LIVE.temp : null, live: !PREVIEW && !!LIVE };
   }
@@ -195,33 +195,29 @@
      시간대 사이에서는 서울 시각에 따라 조금씩 섞여, 하루 동안 색이 천천히 옮겨 간다 */
   const PALK = { // [날씨][시간대] — 같은 시간대라도 날씨마다, 같은 날씨라도 시간대마다 다른 하늘
     clear: {
-      dawn:  ['#f4c6b0', '#fff2e2', '#ffb49a', '#ffd88f', '#cdbdf0'],
       day:   ['#cbe6f6', '#fff6e4', '#a6d8f0', '#ace3cc', '#ffe3a6'],
       dusk:  ['#5b5a9e', '#ffc596', '#ff9c7a', '#f3a0c2', '#a99af0'],
       night: ['#3c4586', '#6d66a6', '#7383df', '#5dbccc', '#a07ed6'] },
     cloudy: {
-      dawn:  ['#a8939f', '#d3c0bb', '#cf9c94', '#c4ae8a', '#9f97bf'],
       day:   ['#8597ae', '#bfc9d6', '#99abc4', '#aebdb4', '#b5adca'],
-      dusk:  ['#6e6a92', '#e0b09c', '#dc9686', '#cb9cb6', '#9c94c8'],
-      night: ['#2f3652', '#4c536c', '#58627f', '#517282', '#706892'] },
+      dusk:  ['#5d5f72', '#a99c9c', '#b48e86', '#9c8ca2', '#7f7e9c'],
+      night: ['#272b36', '#3d424e', '#4a505e', '#46525e', '#555668'] },
     rain: {
-      dawn:  ['#8f8aa8', '#d2c8d0', '#b4a2ba', '#a9b6c6', '#9e98c2'],
       day:   ['#5f7891', '#aebccb', '#7893b4', '#86aeb8', '#9a96c0'],
       dusk:  ['#4b4a74', '#a28496', '#b27c88', '#8e80aa', '#7a74b2'],
       night: ['#1d2538', '#2e3c50', '#34506c', '#2f5e68', '#4a4c7a'] },
     snow: {
-      dawn:  ['#bdb3d6', '#e9dde6', '#e4b8c8', '#d6c6e4', '#b5c8e8'],
       day:   ['#9fb8d8', '#d9e3ef', '#adc6e6', '#c9cbea', '#b5d9e6'],
       dusk:  ['#8f88ba', '#f0d4dc', '#e8afc0', '#cab4de', '#aaa7e2'],
       night: ['#283150', '#4c5678', '#5c6e9c', '#6c88aa', '#7c74aa'] },
   };
   // 서울 시각 → 시간대 섞기 [시각, 시간대]
-  const ANCH = [[0, 'night'], [4.8, 'night'], [6.6, 'dawn'], [7.6, 'dawn'], [9.4, 'day'], [15.8, 'day'], [17.8, 'dusk'], [18.9, 'dusk'], [20.6, 'night'], [24, 'night']];
+  const ANCH = [[0, 'night'], [4.8, 'night'], [7.4, 'day'], [15.8, 'day'], [17.8, 'dusk'], [18.9, 'dusk'], [20.6, 'night'], [24, 'night']];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const mixArr = (a, b, t) => a.map((c, i) => mix(c, b[i], t));
   function basePal(w) {
-    const PAL = PALK[w.kind] || PALK.clear; if (w.fixedPhase) return PAL[w.phase].slice();
+    const PAL = PALK[w.kind] || PALK.clear; if (w.fixedPhase) return (PAL[w.phase] || PAL.day).slice();
     const h = w.h;
     for (let i = 0; i < ANCH.length - 1; i++) {
       const [h0, k0] = ANCH[i], [h1, k1] = ANCH[i + 1];
@@ -305,7 +301,7 @@
         vec3 sc = vec3(1.,.99,.95); if (dk > .5) sc = mix(sc, vec3(.043,.05,.078), .74);
         gl_FragColor = vec4(mix(col, sc, stars(px, q, clr, t)), 1.); }`;
     const FS = `precision highp float;
-      uniform vec2 res; uniform float dpr, phase, kind, dk, seed, twk;
+      uniform vec2 res, sunC; uniform float dpr, phase, kind, dk, seed, twk, sunR;
       uniform vec3 cTop, cBot, gA, gB, gC, gD, gE;
       ${H21}${STARS}
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -322,17 +318,17 @@
         float clr = step(kind, .5), cld = step(.5, kind) * step(kind, 1.5), rn = step(1.5, kind) * step(kind, 2.5), sn = step(2.5, kind);
         // 지평선 빛: 아침=분홍·금빛, 저녁=노을(날씨가 궂을수록 약하고 낮게), 밤 흐림·비·눈=도시 불빛이 구름에 비친 호박색
         vec3 hzc = dawn * vec3(1.,.72,.62) + dusk * vec3(1.,.6,.4) + night * vec3(.95,.62,.36) + day * vec3(1.,.95,.85);
-        float hza = dawn * (clr * .55 + cld * .38 + rn * .22 + sn * .4) + dusk * (clr * .75 + cld * .6 + rn * .32 + sn * .5) + night * (cld * .16 + rn * .22 + sn * .12) + day * (clr * .12 + sn * .18);
+        float hza = dawn * (clr * .55 + cld * .38 + rn * .22 + sn * .4) + dusk * (clr * .75 + cld * .28 + rn * .24 + sn * .4) + night * (cld * .16 + rn * .22 + sn * .12) + day * (clr * .12 + sn * .18);
         float hzh = .32 + dusk * clr * .12 - rn * .08;
         col = mix(col, hzc, smoothstep(hzh, .0, q.y + (fbm(P * 2.3 + 4.) - .5) * .08) * hza);
-        if (dusk > .5) col = mix(col, cld > .5 ? vec3(.9,.55,.62) : vec3(.86,.48,.6), smoothstep(.75, .35, q.y) * smoothstep(.0, .35, q.y) * (clr * .55 + cld * .42 + rn * .18 + sn * .3));
+        if (dusk > .5) col = mix(col, cld > .5 ? vec3(.9,.55,.62) : vec3(.86,.48,.6), smoothstep(.75, .35, q.y) * smoothstep(.0, .35, q.y) * (clr * .55 + cld * .18 + rn * .14 + sn * .26));
         // 물이 고였던 자리처럼 번진 세 색 (정해진 자리, 움직이지 않음, 은은하게)
         col = wash(col, gA, bloom(P, vec2(asp * .14, .86), .58) * .34);
         col = wash(col, gB, bloom(P, vec2(asp * .86, .74), .52) * .28);
         col = wash(col, gC, bloom(P, vec2(asp * .5, .08), .62) * .3);
         // 해: 아침=왼쪽 낮게 떠오름, 낮=오른쪽 위, 저녁=오른쪽 낮게 짐. 맑으면 납작한 원, 흐리면 구름 뒤 번진 빛만
         if (night < .5 && rn < .5) {
-          vec2 sc = dawn > .5 ? vec2(asp * .18, .2) : dusk > .5 ? vec2(asp * .76, .16) : vec2(asp * .82, .84); float sr = dawn > .5 ? .07 : dusk > .5 ? .085 : .06;
+          vec2 sc = sunR > 0. ? sunC : dusk > .5 ? vec2(asp * .76, .16) : vec2(asp * .82, .84); float sr = sunR > 0. ? sunR : dusk > .5 ? .085 : .06; // 달력 첫 줄 빈칸 자리 (없으면 기본 자리)
           vec3 sun = dawn > .5 ? vec3(1.,.74,.56) : dusk > .5 ? vec3(.95,.5,.34) : vec3(1.,.86,.58);
           float sd = length(P - sc) - sr;
           if (clr > .5) { float disc = smoothstep(.003, -.003, sd + (noise(px * .35) - .5) * .004) * (.8 + .2 * grain); col = mix(col, sun, disc * (day > .5 ? .55 : .78)); col = mix(col, sun, exp(-max(sd, 0.) * (dawn > .5 ? 5. : 9.)) * (dawn > .5 ? .3 : .18)); }
@@ -340,8 +336,8 @@
         }
         // 달: 맑은 밤엔 초승달, 흐리거나 눈 오는 밤엔 구름 뒤 달무리
         if (night > .5 && rn < .5) {
-          vec2 mc = vec2(asp * .8, .8); float md = length(P - mc) - .045;
-          if (clr > .5) { float disc = smoothstep(.003, -.003, md) * smoothstep(-.004, .004, length(P - mc - vec2(.022, .014)) - .042); col = mix(col, vec3(1.,.97,.86), disc * .85); col = mix(col, vec3(.85,.88,1.), exp(-max(md, 0.) * 7.) * .16); }
+          vec2 mc = sunR > 0. ? sunC : vec2(asp * .8, .8); float mr = sunR > 0. ? sunR * .8 : .045; float md = length(P - mc) - mr;
+          if (clr > .5) { float disc = smoothstep(.003, -.003, md) * smoothstep(-.004, .004, length(P - mc - vec2(mr * .49, mr * .31)) - mr * .93); col = mix(col, vec3(1.,.97,.86), disc * .85); col = mix(col, vec3(.85,.88,1.), exp(-max(md, 0.) * 7.) * .16); }
           else col = mix(col, vec3(.82,.86,.98), exp(-max(md, 0.) * 4.) * (cld * .24 + sn * .3));
         }
         // 구름: 붓으로 눌러 칠한 띠. 시간대마다 윗면·아랫면 색이 다르고(아침 분홍, 저녁 주황, 밤 은빛), 비는 무겁고 낮게, 눈은 얇고 높게
@@ -350,7 +346,7 @@
           vec3 cLit  = dawn * vec3(.98,.72,.7)  + day * vec3(.78,.82,.88) + dusk * vec3(1.,.62,.42) + night * vec3(.2,.23,.33);
           if (rn > .5) { cTopc = mix(cTopc, vec3(.42,.47,.56), .55 + night * .3); cLit = mix(cLit, vec3(.3,.34,.42), .6 + night * .2); }
           if (sn > .5) { cTopc = mix(cTopc, vec3(.96,.97,1.), .5 - night * .3); cLit = mix(cLit, vec3(.86,.88,.96), .4 - night * .3); }
-          float nb = rn > .5 ? 4. : sn > .5 ? 2. : 3., k = rn > .5 ? .62 : sn > .5 ? .38 : .5;
+          float nb = rn > .5 ? 4. : sn > .5 ? 2. : 4., k = rn > .5 ? .62 : sn > .5 ? .38 : .66; // 흐림은 구름이 하늘을 넓게 덮어 맑음과 확실히 다르게
           for (int i = 0; i < 4; i++) { float fi = float(i); if (fi >= nb) break; float y0 = (rn > .5 ? .94 : .88) - fi * (rn > .5 ? .16 : .2);
             float f = fbm(vec2(P.x * (1.3 + fi * .4) + fi * 5., q.y * 5. + fi)), band = smoothstep(.0, .5, f - abs(q.y - y0) * (sn > .5 ? 4. : 3.2));
             float under = smoothstep(y0 + .02, y0 - .09, q.y); col = wash(col, mix(cTopc, cLit, under), band * k); }
@@ -375,7 +371,7 @@
         prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ['res', 'dpr', 'phase', 'kind', 'dk', 'seed', 'twk', 'cTop', 'cBot', 'gA', 'gB', 'gC', 'gD', 'gE'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+        ['res', 'dpr', 'phase', 'kind', 'dk', 'seed', 'twk', 'sunC', 'sunR', 'cTop', 'cBot', 'gA', 'gB', 'gC', 'gD', 'gE'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
         try { // 별 숨쉬기용 (안 되면 별은 예전처럼 가만히)
           sprog = gl.createProgram(); gl.bindAttribLocation(sprog, loc, 'p'); gl.attachShader(sprog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, STAR_FS)); gl.linkProgram(sprog);
           if (!gl.getProgramParameter(sprog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(sprog));
@@ -401,7 +397,7 @@
       const ph = { dawn: 0, day: 1, dusk: 2, night: 3 }[W.phase], kd = { clear: 0, cloudy: 1, rain: 2, snow: 3 }[W.kind];
       const tw = twinkles();
       gl.useProgram(prog);
-      gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.phase, ph); gl.uniform1f(U.kind, kd); gl.uniform1f(U.dk, dark() ? 1 : 0); gl.uniform1f(U.seed, .37); gl.uniform1f(U.twk, tw ? 1 : 0);
+      gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.phase, ph); gl.uniform1f(U.kind, kd); gl.uniform1f(U.dk, dark() ? 1 : 0); gl.uniform1f(U.seed, .37); { const sp = sunSpot(); gl.uniform2f(U.sunC, sp ? sp[0] : 0, sp ? sp[1] : 0); gl.uniform1f(U.sunR, sp ? sp[2] : 0); } gl.uniform1f(U.twk, tw ? 1 : 0);
       gl.uniform3fv(U.cTop, v3(P[0])); gl.uniform3fv(U.cBot, v3(P[1])); ['gA', 'gB', 'gC', 'gD', 'gE'].forEach((n, i) => gl.uniform3fv(U[n], v3(P[2 + i])));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!tw) return twStop();
@@ -432,11 +428,31 @@
       const a = snap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
       a.onfinish = a.oncancel = () => snap.remove(); setTimeout(() => snap.remove(), 2600);
     }
+    // 해·달 자리: 달력 첫 줄(없으면 마지막 줄)의 빈칸 묶음 한가운데 (사용자: 날짜 옆 위 빈 공간으로). 마땅한 빈칸이 없으면 기본 자리
+    function sunSpot() {
+      const cal = document.querySelector('.cal:not(.cal-ghost)'); if (!cal) return null; const cs = [...cal.querySelectorAll('.cell')]; if (!cs.length) return null;
+      const run = list => { const rs = []; for (const c of list) { if (!c.classList.contains('empty')) break; const r = c.getBoundingClientRect(); if (r.width) rs.push(r); } return rs; };
+      let rs = run(cs); if (rs.length < 1) rs = run(cs.slice().reverse()); if (!rs.length) return null;
+      const L = Math.min(...rs.map(r => r.left)), Rr = Math.max(...rs.map(r => r.right)), T = Math.min(...rs.map(r => r.top)), B = Math.max(...rs.map(r => r.bottom)), w = Rr - L, h = B - T;
+      if (w < 56 || h < 40 || B < 0 || T > innerHeight) return null; const rad = Math.min(h * .3, w * .28, 46);
+      return [((L + Rr) / 2) / innerHeight, 1 - ((T + B) / 2) / innerHeight, rad / innerHeight];
+    }
+    let spotKey = '';
+    function move() { // 달이 바뀌어 빈칸 자리가 달라지면 해를 0.7초 동안 새 자리로 옮겨 그린다
+      const sp = sunSpot(), k = sp ? sp.map(v => v.toFixed(3)).join() : '-'; if (k === spotKey) return; const first = !spotKey; spotKey = k;
+      if (first || RM.matches || !cv.isConnected || cv.width < 2 || W.phase === 'night' && W.kind === 'rain') return paint();
+      const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.setAttribute('aria-hidden', 'true');
+      snap.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none';
+      try { snap.getContext('2d').drawImage(cv, 0, 0); } catch (_) { return paint(); }
+      cv.after(snap); paint(); const a = snap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
+      a.onfinish = a.oncancel = () => snap.remove(); setTimeout(() => snap.remove(), 1200);
+    }
+    let scT = 0; addEventListener('scroll', () => { if (!ON || !cv.isConnected) return; clearTimeout(scT); scT = setTimeout(move, 180); }, { passive: true, capture: true });
     function start() { if (!cv.isConnected) document.body.prepend(cv); lastKey = W.phase + '|' + W.kind; paint(); }
     function stop() { twStop(); cv.remove(); }
     addEventListener('resize', () => { if (!ON) return; clearTimeout(rzT); rzT = setTimeout(paint, 160); });
     new MutationObserver(() => ON && paint()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return { start, stop, reset };
+    return { start, stop, reset, move };
   })();
   setInterval(() => { if (ON && !PREVIEW) applyWx(); }, 5 * 60 * 1000);
   // 탭이 숨어 있으면 받지 않는다 (밤새 열어 둔 탭이 Render 를 깨우지 않게) — 돌아오면 visibilitychange 가 바로 받는다
@@ -502,7 +518,8 @@
     async function rebuild() {
       if (building) return; building = true;
       const want = [];
-      document.querySelectorAll(BOX).forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.width > 4 && r.bottom > 0 && r.top < Hd) want.push({ el, r, panel: true, i, key: 'c' + i + '|' + (el.dataset.day || el.textContent.slice(0, 4)) + '|' + Math.round(r.width) + 'x' + Math.round(r.height) }); });
+      document.querySelectorAll(BOX).forEach((el, i) => { const b = el.getBoundingClientRect(), ow = el.offsetWidth, oh = el.offsetHeight, r = { left: b.left, top: b.top, right: b.left + ow, bottom: b.top + oh, width: ow, height: oh }; // 크기는 변형(등장 애니메이션 scale) 영향 없는 레이아웃 값 — 안 그러면 애니메이션 중 다시 만들어져 쌓인 눈이 사라짐
+        if (ow > 4 && b.bottom > 0 && b.top < Hd) want.push({ el, r, panel: true, i, key: 'c' + i + '|' + (el.dataset.day || el.textContent.slice(0, 4)) + '|' + ow + 'x' + oh }); });
       TXT.forEach((sel, si) => document.querySelectorAll(sel).forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.width > 4 && r.bottom > 0 && r.top < Hd && getComputedStyle(el).visibility !== 'hidden') want.push({ el, r, panel: false, key: si + '|' + i + '|' + el.textContent.trim() + '|' + Math.round(r.width) + 'x' + Math.round(r.height) }); }));
       const fresh = want.filter(w => !(byKey.get(w.key)));
       const txt = fresh.filter(w => !w.panel);
@@ -539,7 +556,8 @@
       shape(h, n, st, rad);
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
       const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 5 + Math.random() * 8, bR: 5 + Math.random() * 8, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
-      if (arrive) { const col = w.i % 7, row = w.i / 7 | 0; z.g = 0; z.gd = arrive.t + 60 + ((arrive.dir > 0 ? col : 6 - col) + row) * 12 + 260; }
+      if (arrive) { const now = performance.now(), cx = (arrive.dir > 0 ? w.r.left : innerWidth - w.r.right) / Math.max(40, w.r.width), ry = w.r.top / Math.max(40, w.r.height); z.g = 0; z.gd = Math.max(now + 380, arrive.t + 260 + (cx + ry) * 70); // 새 달 칸: 칸 등장 물결을 따라 눈 한 줌이 떨어져 내려앉고 더미가 부풀어 오른다
+        const n0 = 6 + (w.r.width / 14 | 0); for (let k = 0; k < n0; k++) { const fx = w.r.left + w.r.width * (.12 + .76 * Math.random()); puffs.push({ fall: 1, x: fx, y: w.r.top - 40 - Math.random() * 60, vx: (Math.random() - .5) * 14, vy: 40 + Math.random() * 40, r: .9 + Math.random() * 1.4, t: -Math.max(0, (z.gd - 380 + Math.random() * 160 - now) / 1000), ty: w.r.top - 1, life: 1 }); } }
       return z;
     }
     function relax(z, k) { // 표면(칸 모서리 곡선 + 눈 높이) 기준으로 안식각보다 급하면 낮은 쪽으로 흘려보낸다
@@ -630,7 +648,7 @@
         if (f.layer === 1 && deposit(f)) spawn(f, true); else if (f.y > Hd + 10 || f.x > Wd + 50 || f.x < -60) spawn(f, true);
       }
       for (const z of zones) { if (!z.vis) continue; if (z.panel) pileStep(z, dt, now); else { settle(z); melt(z, dt); } }
-      for (const p of puffs) { if (p.lump) { p.vy += 380 * dt; p.life -= dt * 1.6; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 1.7; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+      for (const p of puffs) { if (p.fall) { if (p.t < 0) { p.t += dt; continue; } p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y >= p.ty) p.life = 0; continue; } if (p.lump) { p.vy += 380 * dt; p.life -= dt * 1.6; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 2.6; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
       puffs = puffs.filter(p => p.life > 0 && p.y < Hd + 10).slice(-1800);
       draw();
       if (mv) { if (ghosts.length || (arrive && now - arrive.t < 1300)) raf = requestAnimationFrame(frame); else { raf = -1; tm = setTimeout(() => { tm = 0; raf = requestAnimationFrame(frame); }, 34); } } // 달 넘김 동안만 매 프레임
@@ -651,7 +669,7 @@
         for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) { const i = gy * cw + gx; if (!S[i]) continue; const cx = z.x0 + gx * CELL + CELL / 2, cy = z.y0 + gy * CELL + CELL / 2;
           if (gy + 1 >= ch || !S[i + cw]) { shade.moveTo(cx + r, cy + 1.3); shade.arc(cx, cy + 1.3, r, 0, 7); } snow.moveTo(cx + r, cy); snow.arc(cx, cy, r, 0, 7); } }
       x.fillStyle = D ? 'rgba(0,0,0,.45)' : 'rgba(40,64,92,.22)'; x.fill(shade); x.fillStyle = '#fff'; x.fill(snow);
-      x.fillStyle = 'rgba(255,255,255,.95)'; for (const p of puffs) { x.globalAlpha = Math.max(0, Math.min(1, p.life)); if (p.lump || p.swoosh) { x.beginPath(); x.arc(p.x, p.y, p.lump || p.r, 0, 7); x.fill(); } else if (p.slide) { x.beginPath(); x.arc(p.x + 1.5, p.y + 1.5, 2.3, 0, 7); x.fill(); } else x.fillRect(p.x, p.y, 2.2, 2.2); }
+      x.fillStyle = 'rgba(255,255,255,.95)'; for (const p of puffs) { x.globalAlpha = Math.max(0, Math.min(1, p.life)); if (p.fall) { if (p.t < 0) continue; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); } else if (p.lump || p.swoosh) { x.beginPath(); x.arc(p.x, p.y, p.lump || p.r, 0, 7); x.fill(); } else if (p.slide) { x.beginPath(); x.arc(p.x + 1.5, p.y + 1.5, 2.3, 0, 7); x.fill(); } else x.fillRect(p.x, p.y, 2.2, 2.2); }
       x.globalAlpha = 1; x.fillStyle = '#fff';
       for (const f of flakes) if (f.layer === 1) { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
       const bk = bokeh(); if (L) { x.fillStyle = 'rgba(52,72,104,.16)'; for (const f of flakes) if (f.layer === 2) { x.beginPath(); x.arc(f.x + 1, f.y + 1.2, f.r * 1.5, 0, 7); x.fill(); } } for (const f of flakes) if (f.layer === 2) { const rr = f.r * 1.8; x.drawImage(bk, f.x - rr, f.y - rr, rr * 2, rr * 2); }
@@ -681,10 +699,10 @@
       const gc = document.querySelectorAll('.cal-ghost .cell:not(.empty)'); let k = 0;
       for (const z of zones) { if (!z.panel) continue; const el = gc[k++]; if (!z.vis) continue; const i0 = zones.indexOf(z), col = i0 % 7, row = i0 / 7 | 0, ord = ((dir > 0 ? col : 6 - col) + row) * .012;
         ghosts.push({ z, el, x0: z.x0, y0: z.y0, t0: t0 + ord * 1000, dir, path: pilePath(z, 0), sh: pilePath(z, 1.8) });
-        for (let i = 0; i < z.n; i += 3) { const hh = z.h[i] * z.g; if (hh < 1.5 || Math.random() < .4) continue; puffs.push({ swoosh: 1, x: z.x0 + i * z.st, y: z.y0 + z.dr[i] - hh * Math.random(), vx: -dir * (160 + Math.random() * 200), vy: -14 - Math.random() * 36, r: .9 + Math.random() * 1.2, t: -ord - .08 - Math.random() * .22, ph: Math.random() * 7, dl: .15 + Math.random() * .3, life: 1 }); } }
+        for (let i = 0; i < z.n; i += 2) { const hh = z.h[i] * z.g; if (hh < 1.5 || Math.random() < .25) continue; for (let m = 0; m < 1 + hh / 12; m++) puffs.push({ swoosh: 1, x: z.x0 + i * z.st, y: z.y0 + z.dr[i] - hh * Math.random(), vx: -dir * (120 + Math.random() * 260), vy: -70 + Math.random() * 90, r: .9 + Math.random() * 1.2, t: -Math.random() * .12, ph: Math.random() * 7, dl: .05 + Math.random() * .18, life: 1 }); } }
       if (RM.matches) { puffs = puffs.filter(p => !p.swoosh); ghosts = []; } else { arrive = { t: t0, dir }; if (tm) { clearTimeout(tm); tm = 0; raf = requestAnimationFrame(frame); } }
       for (const z of zones) { if (!z.vis || z.panel) continue; for (let i = 0; i < z.S.length; i++) if (z.S[i]) puffs.push({ x: z.x0 + (i % z.cw) * CELL, y: z.y0 + ((i / z.cw) | 0) * CELL, vx: -dir * (220 + Math.random() * 80), vy: -10 + Math.random() * 20, life: 1, slide: true }); }
-      zones = []; byKey.clear(); zoneT = performance.now() - 420; draw();
+      zones = []; byKey.clear(); zoneT = performance.now() - 2000; draw();
     }
     return { set, flush, get source() { return src; } };
   })();
@@ -1182,7 +1200,7 @@
   let monKey = null, monRaf = 0;
   const monthNow = () => { try { return curYear * 12 + cur; } catch (_) { return null; } };
   function monthIn() {
-    monRaf = 0; const k = monthNow(); if (k == null) return; if (monKey == null) { monKey = k; return; }
+    monRaf = 0; const k = monthNow(); if (k == null) return; if (ON) setTimeout(() => ON && sky.move(), monKey == null ? 0 : 520); if (monKey == null) { monKey = k; return; }
     if (k === monKey) return; const dir = k > monKey ? 1 : -1; monKey = k; snowfall.flush(dir); if (!ON || RM.matches) return;
     const cells = [...document.querySelectorAll('.cal:not(.cal-ghost) .cell')]; const cols = 7;
     cells.forEach((c, i) => { const col = i % cols, row = (i / cols) | 0; const order = dir > 0 ? col + row : (cols - 1 - col) + row;
@@ -1317,7 +1335,7 @@
 
   function sw() {
     const b = document.createElement('div'); b.className = 'lgfx-sw on'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '시안 비교와 날씨 미리보기');
-    const W8 = [['live', '날씨 실시간'], ['clear', '맑음'], ['cloudy', '흐림'], ['rain', '비'], ['snow', '눈']], T8 = [['live', '시간 실시간'], ['dawn', '아침'], ['day', '낮'], ['dusk', '저녁'], ['night', '밤']];
+    const W8 = [['live', '날씨 실시간'], ['clear', '맑음'], ['cloudy', '흐림'], ['rain', '비'], ['snow', '눈']], T8 = [['live', '시간 실시간'], ['day', '아침·낮'], ['dusk', '저녁'], ['night', '밤']];
     b.innerHTML = '<button type="button" data-v="0" aria-pressed="false">지금</button><button type="button" data-v="1" aria-pressed="true">효과 얹은 시안</button>' +
       '<i class="wxg"></i>' + T8.map(([k, n]) => `<button type="button" class="wxg" data-ph="${k}" aria-pressed="${k === 'live'}">${n}</button>`).join('') +
       '<i class="wxg"></i>' + W8.map(([k, n]) => `<button type="button" class="wxg" data-wx="${k}" aria-pressed="${k === 'live'}">${n}</button>`).join('');
