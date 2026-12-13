@@ -3621,12 +3621,15 @@ async function updateEntryAsync(entryId, name, memo){
   setSyncState('ok');
   return true;
 }
+// 줄 접힘 애니메이션을 기다리는 시간. 효과 레이어(fx.js)가 켜져 있으면 줄을 접지 않고 제자리에서 흩뜨리므로
+// 금방 다시 그려 아래 줄이 바로 올라오게 한다.
+function _removeWait(){ return document.documentElement.classList.contains('lgfx') && !prefersReducedMotion() ? 70 : 240; }
 // 행 삭제 (점심 후보·회식 장소 공통) — 줄이 접히는 애니메이션 뒤 화면에서 먼저 빼고,
 // 저장이 실패하면 제자리에 되돌린다. detach() 는 로컬 데이터에서 빼고 되돌리는 함수를 돌려준다.
 async function _deleteRow(rowId, table, id, detach){
   const els = document.querySelectorAll('[data-eid="'+rowId+'"], [data-entry-id="'+rowId+'"]');
   els.forEach(el => el.classList.add('removing'));
-  if(els.length){ await new Promise(r => setTimeout(r, 240)); }
+  if(els.length){ await new Promise(r => setTimeout(r, _removeWait())); }
   const restore = detach();
   if(restore) rerender();
   setSyncState('sv');
@@ -3647,7 +3650,7 @@ async function deleteEntryWithUndo(entryId){
   if(_pendingDeletes.has(entryId)) return;
   const els = document.querySelectorAll('[data-eid="'+entryId+'"], [data-entry-id="'+entryId+'"]');
   els.forEach(el => el.classList.add('removing'));
-  if(els.length){ await new Promise(r => setTimeout(r, 240)); }
+  if(els.length){ await new Promise(r => setTimeout(r, _removeWait())); }
   const list = D[f.y][f.m][f.d].entries;
   const i = list.indexOf(f.entry);
   if(i >= 0) list.splice(i, 1);
@@ -5127,7 +5130,9 @@ function _flipPlay(root, sel, snap){
     const dy = snap.get(k) - el.getBoundingClientRect().top;
     if(Math.abs(dy) < 2) return;
     el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }],
-      { duration: 460, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      CSS.supports('animation-timing-function', 'linear(0, 1)')
+        ? { duration: 560, easing: _HERO_SPRING }      // 살짝 스프링 — 빈자리로 올라와 톡 자리 잡음
+        : { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
   });
 }
 // 표 수가 바뀌면 숫자가 굴러 바뀐다 (늘면 아래에서, 줄면 위에서 살짝 올라와 앉음),

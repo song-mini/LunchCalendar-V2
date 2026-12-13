@@ -1155,7 +1155,7 @@
     document.body.appendChild(g);
     if (RM.matches) { el.style.visibility = 'hidden'; g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).onfinish = () => g.remove(); return; }
     // 누른 프레임은 가볍게 — 겉모습이 같은 복제본을 먼저 띄우고, 실제 픽셀 읽기(무거움)는 다음 프레임 뒤로 미룬다
-    g.animate([{ filter: 'none' }, { filter: 'brightness(1.12)' }], { duration: 120, fill: 'forwards' });
+    g.animate([{ filter: 'none' }, { filter: 'brightness(1.12)' }], { duration: 80, fill: 'forwards' });
     requestAnimationFrame(() => setTimeout(() => {
       const snap = HIC && el.isConnected ? snapMany([el]) : null; // 지우기 직전 실제 화면 픽셀
       el.style.visibility = 'hidden';
@@ -1165,8 +1165,8 @@
   }
   function fallbackDel(g, r, el) {
     g.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(1.02,.9)', filter: 'brightness(1.15)', offset: .18 }, { transform: 'translateX(10px) scale(1,.96)', filter: 'blur(2px) brightness(1.3)' }],
-      { duration: 760, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
-    const m = g.animate([{ '--lgp': '-20%' }, { '--lgp': '-20%', offset: .15 }, { '--lgp': '110%' }], { duration: 760, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'forwards' });
+      { duration: 480, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+    const m = g.animate([{ '--lgp': '-20%' }, { '--lgp': '-20%', offset: .1 }, { '--lgp': '110%' }], { duration: 480, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'forwards' });
     g.style.webkitMaskImage = g.style.maskImage = 'linear-gradient(90deg,transparent var(--lgp),#000 calc(var(--lgp) + 22%))';
     m.onfinish = () => g.remove(); setTimeout(() => g.remove(), 1200);
     setTimeout(() => dust(r, el.isConnected ? el : g), 110);
@@ -1186,9 +1186,9 @@
   }
   function pixelBurst(r, img, id) {
     const P = grains(img); if (!P.length) return; if (id) PIX.set(id, P);
-    const pad = 90, [c, x] = grainCanvas(r, pad), T = 1000, t0 = performance.now(), w = r.width;
+    const pad = 90, [c, x] = grainCanvas(r, pad), T = 640, t0 = performance.now(), w = r.width;
     const step = now => { const t = (now - t0) / T; x.clearRect(0, 0, r.width + pad * 2, r.height + pad * 2); let alive = false;
-      for (const p of P) { const k = Math.min(1, Math.max(0, (t * 1.45 - p.x / w * .45 - p.j) / .9)); if (k >= 1) continue; alive = true; const e = k * k;
+      for (const p of P) { const k = Math.min(1, Math.max(0, (t * 1.5 - p.x / w * .4 - p.j * .6) / .85)); if (k >= 1) continue; alive = true; const e = k * (2 - k) * .55 + k * k * .45;
         x.globalAlpha = 1 - k; x.fillStyle = p.c; x.fillRect(pad + p.x + p.vx * e + Math.sin(p.w + k * 5) * 5 * k, pad + p.y + p.vy * e, p.s * (1 - k * .4), p.s * (1 - k * .4)); }
       if (alive && t < 2) requestAnimationFrame(step); else c.remove(); };
     requestAnimationFrame(step);
