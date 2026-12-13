@@ -3,7 +3,7 @@
    - 유리: 상단 바·오늘 위젯·회식 배너·월 선택은 유리판, 달력 칸은 반투명. 가까이 가면 판 전체가 고르게 밝아진다 (포인터를 따라다니는 빛·렌즈는 없음).
    - 날씨: 비 = 유리에 맺혀 흘러내리는 물방울, 눈 = 달력 칸 윗면에 쌓이고 천천히 녹음 (포인터로 쓸면 털림, 달을 넘기면 함께 미끄러져 사라짐).
    - html-in-canvas(Chrome 157+): 후보·회식 삭제 때 실제 화면 픽셀을 읽어 알갱이로 흩뜨린다. 지원하지 않으면 가루 효과로 대체.
-   - 오늘 위젯 무드등, 유리 자동완성(자모·초성 검색), 메뉴 정해줘(제자리에서 하나씩 지워 나가기), 달 넘김 물결, 말랑한 누름.
+   - 오늘 위젯 무드등, 유리 자동완성(자모·초성 검색), 메뉴 정해줘(후보 줄 위를 통통 튀는 유리 물방울), 달 넘김 물결, 말랑한 누름.
    - 움직임 줄이기·투명도 줄이기를 따르고, 탭이 숨으면 그리기를 멈춘다. ?fxpreview 를 붙이면 시간·날씨 미리보기 버튼이 나온다. */
 (() => {
   const root = document.documentElement;
@@ -143,6 +143,7 @@
   .lgfx .tabs-wrap .tab{color:var(--text)!important;font-weight:600;transition:background-color .2s,box-shadow .2s}
   .lgfx[data-glass="on"] .tab.active,.lgfx[data-glass="on"] .tab-ink{background:#fff!important;color:var(--accent)!important;font-weight:700;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 4px 14px -4px rgba(20,30,60,.28),inset 0 1px 0 #fff!important}
   [data-theme="dark"].lgfx[data-glass="on"] .tab.active,[data-theme="dark"].lgfx[data-glass="on"] .tab-ink{background:rgba(255,255,255,.2)!important;color:#fff!important}
+  .lgfx[data-glass="on"] .tabs-wrap .tab.active.ink-pending{background:transparent!important;box-shadow:none!important;color:var(--text)!important;font-weight:600}
   .lgfx .tabs-wrap .tab.has-data::after{opacity:1!important;width:5px!important;height:5px!important}
   [data-theme="dark"].lgfx .lg-shine::before{opacity:calc(.3 + var(--near,0) * .3)}
 `;
@@ -641,17 +642,10 @@
   }
   function scan(r) { (r.matches && r.matches(SEL) ? [r] : []).concat([...(r.querySelectorAll ? r.querySelectorAll(SEL) : [])]).forEach(decorate); }
 
-  function liquidInk(ink) { // 달 탭 하이라이트가 물방울처럼 늘어났다가 스프링으로 자리 잡는다
-    const a = ink.getAnimations()[0]; if (!a || RM.matches) return;
-    const kf = a.effect.getKeyframes(); const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scaleX\(([\d.]+)\)/.exec(kf[0].transform || ''); if (!m) return;
-    const dx = +m[1], dy = +m[2], sx = +m[3]; const stt = 1 + Math.min(.5, Math.abs(dx) / 500);
-    a.effect.setKeyframes([{ transform: kf[0].transform }, { transform: `translate(${dx * .42}px,${dy * .42}px) scaleX(${((sx + 1) / 2 * stt).toFixed(3)}) scaleY(.84)`, offset: .38 }, { transform: 'translate(0,0) scaleX(1) scaleY(1)' }]);
-    a.effect.updateTiming({ duration: Math.max(460, S_INK.ms + 140), easing: S_POP.e });
-  }
   function dropIn(t) { if (RM.matches) return; t.animate([{ transform: 'translateY(16px) scale(.72,.5)', opacity: 0, filter: 'blur(5px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: S_POP.ms, easing: S_POP.e }); }
   new MutationObserver(ms => {
     if (!ON) return;
-    for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.classList.contains('tab-ink')) { queueMicrotask(() => liquidInk(n)); return; } if (n.classList.contains('toast')) dropIn(n); scan(n); if (n.matches('.big-date') || n.querySelector('.big-date')) chip(); });
+    for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.classList.contains('tab-ink') || n.classList.contains('tab-lit')) return; if (n.classList.contains('toast')) dropIn(n); scan(n); if (n.matches('.big-date') || n.querySelector('.big-date')) chip(); });
     for (const h of hosts) if (!h.isConnected) { hosts.delete(h); lensDrop(h); }
   }).observe(document.body, { childList: true, subtree: true });
 
@@ -1052,9 +1046,13 @@
   const origRoll = window.rollDice;
   /* 메뉴 정해줘 — 새 창 없이 지금 화면(오늘 카드)에서 고른다. 후보가 사이드바에 다 안 보이면 앱처럼 오늘 창을 열어 그 목록에서 고른다 */
   const rlCss = `
-  .lgr-ring{position:fixed;z-index:249;pointer-events:none;border-radius:18px;box-shadow:0 0 0 2px color-mix(in srgb,var(--wxA) 80%,white)}
-  .lgr-on .today-leader,.lgr-on .today-row,.lgr-on .erow{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
-  .lgr-on .lgr-hit{transform:scale(1.025)}
+  .lgr-bead,.lgr-shadow{position:fixed;left:0;top:0;z-index:260;pointer-events:none;will-change:transform,opacity}
+  .lgr-bead{width:18px;height:18px;margin:-9px 0 0 -9px}
+  .lgr-bead>i{display:block;width:100%;height:100%;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#fff 0 14%,rgba(255,255,255,.55) 24%,transparent 46%),radial-gradient(circle at 60% 70%,color-mix(in srgb,var(--accent) 85%,white),color-mix(in srgb,var(--accent) 70%,black));
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.12),0 0 14px -2px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .lgr-shadow{width:16px;height:7px;margin:-3.5px 0 0 -8px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,25,45,.55),transparent)}
+  .lgr-ripple{position:fixed;z-index:259;pointer-events:none;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,white),inset 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent)}
   .lgfx .dice-btn.lgr-spin .dice{animation:lgrDice .5s linear infinite}
   @keyframes lgrDice{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.lgfx .dice-btn.lgr-spin .dice{animation:none}}`;
@@ -1072,31 +1070,64 @@
       const byId = new Map(getTodayEntries().map(e => [String(e.id), e])); let rec = new Set(); try { if (getSkipRecent()) rec = recentLunchKeys(); } catch (_) { }
       let pool = rows.map((r, i) => i).filter(i => { const e = byId.get(rows[i].getAttribute('data-entry-id') || rows[i].getAttribute('data-eid')); try { return !(e && rec.has(_menuKey(e.name))); } catch (_) { return true; } });
       if (!pool.length) pool = rows.map((r, i) => i);
-      eliminate(rows, pool[Math.floor(Math.random() * pool.length)], done);
+      bounce(rows, pool[Math.floor(Math.random() * pool.length)], done, inModal ? null : btn);
     }, inModal ? 620 : 120);
   }
-  /* 하나씩 지워 나가기 (사용자: 룰렛은 길고 다른 방식) — 후보들이 잠깐 같이 떨리다가 떨어지는 후보가 하나씩 흐려지며 물러나고,
-     마지막에 남은 하나가 떠오르며 도장이 찍힌다. 후보 수와 상관없이 1.2~1.6초 */
-  function eliminate(rows, pick, done) {
-    const n = rows.length, host = rows[0].closest('#todaySidebar,.modal') || document.body;
+  /* 통통 튀는 유리 물방울 (사용자: 룰렛·하나씩 지우기 말고 다른 방식) — 주사위 버튼에서 물방울 하나가 튀어나와
+     후보 줄 위를 통통 건너뛴다. 위에서 내려다본 공처럼 뜰 땐 커지고 그림자는 줄에 남으며, 닿을 때마다 줄이 살짝 눌리고 물결이 번진다.
+     튈수록 낮아지다 마지막 한 번은 길게 떠서 당첨 줄에 떨어지고, 퍼지며 스며든 뒤 도장. 후보 수와 상관없이 1.3~1.7초 */
+  function bounce(rows, pick, done, from) {
+    const n = rows.length;
     const land = () => { const w = rows[pick];
-      anim(w, [{ transform: 'scale(1)' }, { transform: 'scale(1.045)', offset: .4 }, { transform: 'scale(1)' }], { ms: S_PRESS.ms, e: S_PRESS.e });
-      if (navigator.vibrate) { try { navigator.vibrate([12, 60, 18]); } catch (_) { } }
       w.scrollIntoView({ block: 'nearest', behavior: w.closest('.elist') ? 'auto' : 'smooth' });
+      if (navigator.vibrate) { try { navigator.vibrate([12, 60, 18]); } catch (_) { } }
       w.classList.add('dice-winner'); w.addEventListener('animationend', () => w.classList.remove('dice-winner'), { once: true });
       if (window._onDiceWinner) window._onDiceWinner(w); done(); };
     if (RM.matches) return land();
-    host.classList.add('lgr-on');
-    // 1) 다 같이 살짝 떨림 (0.28초)
-    rows.forEach((r, i) => r.animate([{ transform: 'none' }, { transform: `translateX(${i % 2 ? 2 : -2}px) rotate(${i % 2 ? .4 : -.4}deg)` }, { transform: `translateX(${i % 2 ? -2 : 2}px)` }, { transform: 'none' }], { duration: 280, easing: 'ease-in-out' }));
-    // 2) 떨어지는 후보를 무작위 순서로 하나씩 물러나게
-    const losers = rows.map((r, i) => i).filter(i => i !== pick).sort(() => Math.random() - .5);
-    const gap = Math.max(120, Math.min(260, 900 / losers.length)); const held = [];
-    losers.forEach((i, k) => setTimeout(() => { const r = rows[i];
-      const a = r.animate([{ opacity: 1, filter: 'none', transform: 'none' }, { opacity: .28, filter: 'blur(1.2px) grayscale(.6)', transform: 'scale(.97) translateX(6px)' }], { duration: 300, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }); held.push(a);
-    }, 300 + k * gap));
-    // 3) 남은 하나가 떠오른다 → 잠시 뒤 나머지도 원래대로
-    setTimeout(() => { land(); setTimeout(() => { held.forEach(a => { const b = a.effect.target.animate([{ opacity: .28, filter: 'blur(1.2px) grayscale(.6)', transform: 'scale(.97) translateX(6px)' }, { opacity: 1, filter: 'none', transform: 'none' }], { duration: 380, easing: S_POP.e }); a.cancel(); }); host.classList.remove('lgr-on'); }, 1300); }, 300 + losers.length * gap + 180);
+    // 건너뛸 줄 순서: 같은 줄 연속 없이 무작위, 마지막은 당첨 줄
+    const hops = Math.max(4, Math.min(6, n + 2)); const seq = []; let prev = -1;
+    for (let k = 0; k < hops - 1; k++) { let i; do { i = Math.floor(Math.random() * n); } while (i === prev || (k === hops - 2 && i === pick && n > 1)); seq.push(i); prev = i; }
+    seq.push(pick);
+    const bead = document.createElement('div'); bead.className = 'lgr-bead'; bead.innerHTML = '<i></i>';
+    const shadow = document.createElement('div'); shadow.className = 'lgr-shadow';
+    document.body.append(shadow, bead); const core = bead.firstChild;
+    const spot = (i, k) => { const r = rows[i]; if (r.closest('.elist')) r.scrollIntoView({ block: 'nearest' }); const b = r.getBoundingClientRect();
+      const fx = k === hops - 1 ? .5 : .28 + Math.random() * .44; return { x: b.left + b.width * fx, y: b.top + b.height / 2 }; };
+    let p0;
+    if (from && from.isConnected) { const b = from.getBoundingClientRect(); p0 = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+    else { const b = rows[0].getBoundingClientRect(); p0 = { x: b.left + b.width / 2, y: b.top - 24 }; }
+    const at = (el, x, y, s, o) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: o });
+    let k = 0, cur = p0;
+    const hop = () => {
+      const last = k === hops - 1, first = k === 0;
+      const p1 = spot(seq[k], k);
+      // 높이(=커지는 정도)와 시간: 처음이 제일 높고 점점 낮아지다, 마지막은 다시 높고 느리게
+      const lift = last ? .9 : first ? 1.1 : .75 - .35 * (k / Math.max(1, hops - 2));
+      const ms = last ? 400 : first ? 300 : 230 - 50 * (k / Math.max(1, hops - 2));
+      const bf = [], sf = [];
+      for (let s = 0; s <= 12; s++) { const p = s / 12, x = cur.x + (p1.x - cur.x) * p, y = cur.y + (p1.y - cur.y) * p, h = 4 * p * (1 - p);
+        bf.push(at(bead, x, y - h * 10 * lift, 1 + h * lift, first && p < .25 ? p * 4 : 1));
+        sf.push(at(shadow, x, y + 3, 1 - .45 * h * lift, (first && p < .25 ? p * 4 : 1) * (.55 - .3 * h))); }
+      bead.animate(bf, { duration: ms, easing: 'linear', fill: 'forwards' });
+      const a = shadow.animate(sf, { duration: ms, easing: 'linear', fill: 'forwards' });
+      a.onfinish = () => {
+        const r = rows[seq[k]]; cur = p1;
+        // 닿음: 물방울 찌그러짐 + 줄 눌림 + 물결
+        core.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3,.72)', offset: .3 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+        r.animate([{ transform: 'none' }, { transform: 'scale(.985) translateY(1px)', offset: .3 }, { transform: 'none' }], { duration: S_PRESS.ms, easing: S_PRESS.e });
+        const rp = document.createElement('div'); rp.className = 'lgr-ripple'; rp.style.left = p1.x + 'px'; rp.style.top = p1.y + 'px'; document.body.appendChild(rp);
+        rp.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .9 }, { transform: `translate(-50%,-50%) scale(${last ? 3.4 : 1.6})`, opacity: 0 }], { duration: last ? 700 : 480, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => rp.remove();
+        if (navigator.vibrate && !last) { try { navigator.vibrate(6); } catch (_) { } }
+        k++;
+        if (!last) return setTimeout(hop, 16);
+        // 마지막: 퍼지며 줄에 스며든다
+        const end = at(bead, p1.x, p1.y, 1, 1);
+        bead.animate([end, { transform: end.transform.replace(/scale\([^)]*\)/, 'scale(2.6)'), opacity: 0 }], { duration: 360, delay: 140, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => bead.remove();
+        shadow.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 300, delay: 140, fill: 'forwards' }).onfinish = () => shadow.remove();
+        setTimeout(land, 200);
+      };
+    };
+    hop();
   }
   /* 회식 취소: 확인을 누르면 배너·달력 회식 표시·설정 줄이 실제 픽셀 알갱이로 흩어진다 (원래 취소 동작은 그대로 실행) */
   const origDinDel = window.onDeleteDinnerClick;
@@ -1115,6 +1146,13 @@
     return pr;
   };
   if (typeof origRoll === 'function') window.rollDice = function () { return ON ? rollHere() : origRoll.apply(this, arguments); };
+  const origDinRoll = window.rollDinnerDice;
+  if (typeof origDinRoll === 'function') window.rollDinnerDice = function () {
+    if (!ON) return origDinRoll.apply(this, arguments);
+    const list = document.getElementById('dinnerList'); const rows = list ? [...list.querySelectorAll('.erow')] : []; if (rows.length < 2) return;
+    const btn = document.getElementById('dinnerDiceBtn'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
+    bounce(rows, Math.floor(Math.random() * rows.length), () => { if (btn) btn.disabled = false; }, btn);
+  };
 
   /* ---------- 비교 스위치 + 날씨 미리보기 ---------- */
   const swCss = `
