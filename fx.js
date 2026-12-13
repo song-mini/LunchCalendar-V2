@@ -3,7 +3,7 @@
    - 유리: 상단 바·오늘 위젯·회식 배너·월 선택은 유리판, 달력 칸은 반투명. 가까이 가면 판 전체가 고르게 밝아진다 (포인터를 따라다니는 빛·렌즈는 없음).
    - 날씨: 비 = 빗발 + 유리에 계속 새로 맺혔다 흘러내리거나 마르는 물방울, 눈 = 화면에 붙어 녹아 흐르는 결정 + 달력 칸 윗면에 쌓이고 천천히 녹음 (포인터로 쓸면 털림, 달을 넘기면 함께 미끄러져 사라짐).
    - html-in-canvas(Chrome 157+): 후보·회식 삭제 때 실제 화면 픽셀을 읽어 알갱이로 흩뜨린다. 지원하지 않으면 가루 효과로 대체.
-   - 오늘 위젯 무드등, 유리 자동완성(자모·초성 검색), 메뉴 정해줘(후보 줄 위를 통통 튀는 유리 물방울), 달 넘김 물결, 말랑한 누름.
+   - 오늘 위젯 무드등, 유리 자동완성(자모·초성 검색), 메뉴 정해줘(후보가 카드처럼 모여 섞이고 한 장이 뽑혀 나옴), 달 넘김 물결, 말랑한 누름.
    - 움직임 줄이기·투명도 줄이기를 따르고, 탭이 숨으면 그리기를 멈춘다. ?fxpreview 를 붙이면 시간·날씨 미리보기 버튼이 나온다. */
 (() => {
   const root = document.documentElement;
@@ -1145,13 +1145,8 @@
   const origRoll = window.rollDice;
   /* 메뉴 정해줘 — 새 창 없이 지금 화면(오늘 카드)에서 고른다. 후보가 사이드바에 다 안 보이면 앱처럼 오늘 창을 열어 그 목록에서 고른다 */
   const rlCss = `
-  .lgr-bead,.lgr-shadow{position:fixed;left:0;top:0;z-index:260;pointer-events:none;will-change:transform,opacity}
-  .lgr-bead{width:18px;height:18px;margin:-9px 0 0 -9px}
-  .lgr-bead>i{display:block;width:100%;height:100%;border-radius:50%;
-    background:radial-gradient(circle at 34% 30%,#fff 0 14%,rgba(255,255,255,.55) 24%,transparent 46%),radial-gradient(circle at 60% 70%,color-mix(in srgb,var(--accent) 85%,white),color-mix(in srgb,var(--accent) 70%,black));
-    box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.12),0 0 14px -2px color-mix(in srgb,var(--accent) 60%,transparent)}
-  .lgr-shadow{width:16px;height:7px;margin:-3.5px 0 0 -8px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,25,45,.55),transparent)}
-  .lgr-ripple{position:fixed;z-index:259;pointer-events:none;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,white),inset 0 0 6px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .lgr-card{position:relative;will-change:transform;background:var(--surface-solid)!important;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 .5px rgba(0,0,0,.08),0 10px 22px -12px rgba(20,30,60,.45)!important}
+  .lgr-card.lgr-pick{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,white),0 0 26px -4px color-mix(in srgb,var(--accent) 55%,transparent),0 16px 30px -14px rgba(20,30,60,.5)!important}
   .lgfx .dice-btn.lgr-spin .dice{animation:lgrDice .5s linear infinite}
   @keyframes lgrDice{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.lgfx .dice-btn.lgr-spin .dice{animation:none}}`;
@@ -1169,13 +1164,13 @@
       const byId = new Map(getTodayEntries().map(e => [String(e.id), e])); let rec = new Set(); try { if (getSkipRecent()) rec = recentLunchKeys(); } catch (_) { }
       let pool = rows.map((r, i) => i).filter(i => { const e = byId.get(rows[i].getAttribute('data-entry-id') || rows[i].getAttribute('data-eid')); try { return !(e && rec.has(_menuKey(e.name))); } catch (_) { return true; } });
       if (!pool.length) pool = rows.map((r, i) => i);
-      bounce(rows, pool[Math.floor(Math.random() * pool.length)], done, inModal ? null : btn);
+      deck(rows, pool[Math.floor(Math.random() * pool.length)], done);
     }, inModal ? 620 : 120);
   }
-  /* 통통 튀는 유리 물방울 (사용자: 룰렛·하나씩 지우기 말고 다른 방식) — 주사위 버튼에서 물방울 하나가 튀어나와
-     후보 줄 위를 통통 건너뛴다. 위에서 내려다본 공처럼 뜰 땐 커지고 그림자는 줄에 남으며, 닿을 때마다 줄이 살짝 눌리고 물결이 번진다.
-     튈수록 낮아지다 마지막 한 번은 길게 떠서 당첨 줄에 떨어지고, 퍼지며 스며든 뒤 도장. 후보 수와 상관없이 1.3~1.7초 */
-  function bounce(rows, pick, done, from) {
+  /* 카드 섞기 (사용자: 룰렛·하나씩 지우기·통통 물방울 말고 다른 예쁜 방식) — 후보 줄들이 카드처럼 가운데로 모여
+     살짝 비뚤게 한 무더기가 되고, 맨 위 카드를 들어 밑으로 넣으며 세 번 섞는다. 그다음 무더기 속에서 한 장이
+     빛나며 쏙 뽑혀 올라오고, 나머지는 제자리로 흩어져 돌아간 뒤 뽑힌 카드가 제자리에 내려앉으며 도장. 약 1.7초 */
+  function deck(rows, pick, done) {
     const n = rows.length;
     const land = () => { const w = rows[pick];
       w.scrollIntoView({ block: 'nearest', behavior: w.closest('.elist') ? 'auto' : 'smooth' });
@@ -1183,50 +1178,54 @@
       w.classList.add('dice-winner'); w.addEventListener('animationend', () => w.classList.remove('dice-winner'), { once: true });
       if (window._onDiceWinner) window._onDiceWinner(w); done(); };
     if (RM.matches) return land();
-    // 건너뛸 줄 순서: 같은 줄 연속 없이 무작위, 마지막은 당첨 줄
-    // 당첨 줄에서 거꾸로 채운다 — 바로 앞 칸만 피해 고르므로 후보가 2개여도 항상 끝난다
-    const hops = Math.max(4, Math.min(6, n + 2)); const seq = [pick];
-    while (seq.length < hops) { const nx = seq[0]; let i = Math.floor(Math.random() * (n - 1)); if (i >= nx) i++; seq.unshift(i); }
-    const bead = document.createElement('div'); bead.className = 'lgr-bead'; bead.innerHTML = '<i></i>';
-    const shadow = document.createElement('div'); shadow.className = 'lgr-shadow';
-    document.body.append(shadow, bead); const core = bead.firstChild;
-    const spot = (i, k) => { const r = rows[i]; if (r.closest('.elist')) r.scrollIntoView({ block: 'nearest' }); const b = r.getBoundingClientRect();
-      const fx = k === hops - 1 ? .5 : .28 + Math.random() * .44; return { x: b.left + b.width * fx, y: b.top + b.height / 2 }; };
-    let p0;
-    if (from && from.isConnected) { const b = from.getBoundingClientRect(); p0 = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
-    else { const b = rows[0].getBoundingClientRect(); p0 = { x: b.left + b.width / 2, y: b.top - 24 }; }
-    const at = (el, x, y, s, o) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`, opacity: o });
-    let k = 0, cur = p0;
-    const hop = () => {
-      const last = k === hops - 1, first = k === 0;
-      const p1 = spot(seq[k], k);
-      // 높이(=커지는 정도)와 시간: 처음이 제일 높고 점점 낮아지다, 마지막은 다시 높고 느리게
-      const lift = last ? .9 : first ? 1.1 : .75 - .35 * (k / Math.max(1, hops - 2));
-      const ms = last ? 400 : first ? 300 : 230 - 50 * (k / Math.max(1, hops - 2));
-      const bf = [], sf = [];
-      for (let s = 0; s <= 12; s++) { const p = s / 12, x = cur.x + (p1.x - cur.x) * p, y = cur.y + (p1.y - cur.y) * p, h = 4 * p * (1 - p);
-        bf.push(at(bead, x, y - h * 10 * lift, 1 + h * lift, first && p < .25 ? p * 4 : 1));
-        sf.push(at(shadow, x, y + 3, 1 - .45 * h * lift, (first && p < .25 ? p * 4 : 1) * (.55 - .3 * h))); }
-      bead.animate(bf, { duration: ms, easing: 'linear', fill: 'forwards' });
-      const a = shadow.animate(sf, { duration: ms, easing: 'linear', fill: 'forwards' });
-      a.onfinish = () => {
-        const r = rows[seq[k]]; cur = p1;
-        // 닿음: 물방울 찌그러짐 + 줄 눌림 + 물결
-        core.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3,.72)', offset: .3 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
-        r.animate([{ transform: 'none' }, { transform: 'scale(.985) translateY(1px)', offset: .3 }, { transform: 'none' }], { duration: S_PRESS.ms, easing: S_PRESS.e });
-        const rp = document.createElement('div'); rp.className = 'lgr-ripple'; rp.style.left = p1.x + 'px'; rp.style.top = p1.y + 'px'; document.body.appendChild(rp);
-        rp.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .9 }, { transform: `translate(-50%,-50%) scale(${last ? 3.4 : 1.6})`, opacity: 0 }], { duration: last ? 700 : 480, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => rp.remove();
-        if (navigator.vibrate && !last) { try { navigator.vibrate(6); } catch (_) { } }
-        k++;
-        if (!last) return setTimeout(hop, 16);
-        // 마지막: 퍼지며 줄에 스며든다
-        const end = at(bead, p1.x, p1.y, 1, 1);
-        bead.animate([end, { transform: end.transform.replace(/scale\([^)]*\)/, 'scale(2.6)'), opacity: 0 }], { duration: 360, delay: 140, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => bead.remove();
-        shadow.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 300, delay: 140, fill: 'forwards' }).onfinish = () => shadow.remove();
-        setTimeout(land, 200);
-      };
-    };
-    hop();
+    const win = rows[pick]; const list = win.closest('.elist');
+    if (list) win.scrollIntoView({ block: 'nearest' });
+    const R = rows.map(r => r.getBoundingClientRect());
+    // 무더기 자리: 목록이 스크롤되는 창이면 보이는 칸 가운데, 아니면 후보들 가운데
+    let cx, cy;
+    if (list) { const b = list.getBoundingClientRect(); cx = b.left + b.width / 2; cy = b.top + Math.min(b.height, 260) / 2; }
+    else { const top = Math.min(...R.map(r => r.top)), bot = Math.max(...R.map(r => r.bottom)); cx = R[0].left + R[0].width / 2; cy = (top + bot) / 2; }
+    // 1위 카드처럼 큰 줄은 무더기에서 작게 줄여 카드 크기를 맞춘다
+    const hMin = Math.min(...R.map(r => r.height));
+    const sc = R.map(r => Math.min(.94, Math.max(.5, hMin * 1.6 / r.height)));
+    const lift = Math.max(...R.map((r, i) => r.height * sc[i])) * .9;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const st = rows.map((r, i) => ({ x: 0, y: 0, r: 0, s: 1, hx: cx - (R[i].left + R[i].width / 2), hy: cy - (R[i].top + R[i].height / 2) }));
+    const order = rows.map((_, i) => i).sort(() => Math.random() - .5);   // 아래 → 위
+    const z = () => order.forEach((i, k) => { rows[i].style.zIndex = String(10 + k); });
+    const tf = s => `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.r.toFixed(2)}deg) scale(${s.s.toFixed(3)})`;
+    const live = [];
+    const go = (i, to, ms, e, delay) => { const s = st[i]; const from = tf(s); Object.assign(s, to);
+      live.push(rows[i].animate([{ transform: from }, { transform: tf(s) }], { duration: ms, easing: e || 'cubic-bezier(.3,.8,.3,1)', delay: delay || 0, fill: 'forwards' })); };
+    rows.forEach(r => r.classList.add('lgr-card'));
+    z();
+    // 1) 모으기 — 아래 카드부터 차례로, 살짝 비뚤게
+    order.forEach((i, k) => go(i, { x: st[i].hx + rnd(-3, 3), y: st[i].hy + rnd(-2, 2), r: rnd(-5, 5), s: sc[i] }, 380, S_POP.e, k * 28));
+    let t = 380 + n * 28;
+    // 2) 섞기 세 번 — 맨 위 카드를 들어 올렸다가 맨 밑으로 넣는다
+    for (let c = 0; c < 3; c++) {
+      const at = t + c * 210;
+      setTimeout(() => {
+        const i = order[order.length - 1]; const side = c % 2 ? 1 : -1;
+        go(i, { y: st[i].hy - lift, x: st[i].hx + side * 14, r: side * 9 }, 105, 'cubic-bezier(.3,0,.4,1)');
+        setTimeout(() => { order.unshift(order.pop()); z(); go(i, { y: st[i].hy + rnd(-2, 2), x: st[i].hx + rnd(-3, 3), r: rnd(-5, 5) }, 105, 'cubic-bezier(.2,.7,.3,1)'); }, 105);
+      }, at);
+    }
+    t += 3 * 210 + 60;
+    // 3) 뽑기 — 무더기 속에서 당첨 카드가 빛나며 위로 쏙
+    setTimeout(() => {
+      win.style.zIndex = '60'; win.classList.add('lgr-pick');
+      go(pick, { y: st[pick].hy - lift * 1.05, x: st[pick].hx, r: 0, s: Math.min(1.04, sc[pick] * 1.12) }, 300, S_POP.e);
+      // 나머지는 제자리로 흩어져 돌아감
+      order.filter(i => i !== pick).forEach((i, k) => go(i, { x: 0, y: 0, r: 0, s: 1 }, S_POP.ms, S_POP.e, 220 + k * 30));
+    }, t);
+    // 4) 뽑힌 카드가 제자리에 내려앉음
+    setTimeout(() => go(pick, { x: 0, y: 0, r: 0, s: 1 }, S_POP.ms, S_POP.e), t + 560);
+    setTimeout(() => {
+      live.forEach(a => a.cancel());
+      rows.forEach(r => { r.classList.remove('lgr-card', 'lgr-pick'); r.style.zIndex = ''; });
+      land();
+    }, t + 560 + Math.min(S_POP.ms, 520));
   }
   /* 회식 취소: 확인을 누르면 배너·달력 회식 표시·설정 줄이 실제 픽셀 알갱이로 흩어진다 (원래 취소 동작은 그대로 실행) */
   const origDinDel = window.onDeleteDinnerClick;
@@ -1250,7 +1249,7 @@
     if (!ON) return origDinRoll.apply(this, arguments);
     const list = document.getElementById('dinnerList'); const rows = list ? [...list.querySelectorAll('.erow')] : []; if (rows.length < 2) return;
     const btn = document.getElementById('dinnerDiceBtn'); if (btn) { if (btn.disabled) return; btn.disabled = true; }
-    bounce(rows, Math.floor(Math.random() * rows.length), () => { if (btn) btn.disabled = false; }, btn);
+    deck(rows, Math.floor(Math.random() * rows.length), () => { if (btn) btn.disabled = false; });
   };
 
   /* ---------- 비교 스위치 + 날씨 미리보기 ---------- */
