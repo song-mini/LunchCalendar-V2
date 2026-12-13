@@ -1,7 +1,7 @@
 /* =================================================================
    motion.js — 달력 연출 (fx.js 바로 뒤에서 읽힘, 없어도 앱은 동작)
    참고: lemo-opuscar(MIT) 데모들의 움직임 문법을 웹 UI 에 옮김.
-   - 펜 동그라미: 달을 열면 오늘·회식 날 숫자에 손으로 그린 동그라미 (whiteboard 획 속도)
+   - 공동 휴무: 달을 열면 휴무 칸에 셔터가 드르륵 내려왔다 걷히고, '휴무' 팻말이 핀에 매달려 흔들리다 멈춤 (shadow-puppet 감쇠 진자)
    - 월 글자 솟음: 달을 넘기면 새 달 글자가 잘린 틀 안에서 아래로부터 올라옴 (swiss-motion)
    - 공휴일 색연필: 달을 열면 공휴일 칸이 왼→오 거친 앞면으로 칠해짐 (colored-pencil)
    - 저녁 불: 저녁·밤이 되면 칸마다 은은한 불이 오늘 칸부터 차례로 켜짐 (paper-lantern)
@@ -19,8 +19,6 @@
   const root = document.documentElement;
 
   const css = `
-  .mo-circle{position:absolute;pointer-events:none;overflow:visible;z-index:2}
-  .mo-circle path{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
   .mo-clip{display:inline-block;overflow:hidden;vertical-align:bottom;line-height:inherit}
   .mo-clip>span{display:inline-block}
   .mo-paint{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
@@ -47,47 +45,6 @@
   const SPRING_OUT = 'cubic-bezier(.34, 1.56, .64, 1)';
   const sonar = (el, c) => { if(window._sonar && el && el.isConnected) window._sonar(el, c || 'var(--accent)', 1); };
 
-  /* ---------- 1. 펜 동그라미 ---------- */
-  // 손으로 그린 원: 시작점을 살짝 넘겨 겹치게, 반지름은 천천히 흔들리게
-  function circlePath(w, h, seed){
-    const cx = w / 2, cy = h / 2, rx = w / 2 - 2, ry = h / 2 - 2, pts = [];
-    const a0 = -2.1 + hash(seed) * .5, sweep = Math.PI * 2 + .55;
-    for(let i = 0; i <= 40; i++){
-      const u = i / 40, a = a0 + sweep * u;
-      const wob = 1 + .045 * Math.sin(a * 2 + seed) + .03 * Math.sin(a * 3.7 + seed * 2) + u * .06;
-      pts.push((cx + Math.cos(a) * rx * wob).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * wob * (1 - u * .05)).toFixed(1));
-    }
-    return 'M' + pts.join(' L');
-  }
-  function drawCircles(g, animate){
-    let i = 0;
-    g.querySelectorAll('.cell[data-dn]').forEach(cell => {
-      const isToday = cell.classList.contains('today'), hasDinner = !!cell.querySelector('.dinner-tag');
-      if(!isToday && !hasDinner) return;
-      const dn = cell.querySelector('.dn'); if(!dn || !dn.offsetWidth) return;
-      // 숫자 글자 자체의 크기 (칸 안 위치) — .dn 상자는 글자보다 넓을 수 있다
-      const rg = document.createRange(); rg.selectNodeContents(dn);
-      const tr = rg.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-      if(!tr.width) return;
-      const w = Math.max(tr.width, tr.height) + 14, h = tr.height + 10;
-      const ox = tr.left - cr.left - cell.clientLeft + tr.width / 2, oy = tr.top - cr.top - cell.clientTop + tr.height / 2;
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'mo-circle'); svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-      svg.style.left = (ox - w / 2) + 'px';
-      svg.style.top = (oy - h / 2) + 'px';
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', circlePath(w, h, +cell.dataset.dn));
-      svg.appendChild(p); cell.appendChild(svg);
-      if(!animate || still()) return;
-      const len = p.getTotalLength();
-      p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      // 펜 속도: 천천히 → 빠르게 → 천천히 (u − sin(2πu)/2π × 0.8)
-      const kf = []; for(let s = 0; s <= 16; s++){ const u = s / 16; const q = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) * .8; kf.push({ strokeDashoffset: len * (1 - q) }); }
-      p.animate(kf, { duration: 650, delay: 380 + i++ * 160, easing: 'linear', fill: 'both' });
-    });
-  }
-
   /* ---------- 3. 공휴일 색연필 ---------- */
   function paintHolidays(g, skip){
     if(still()) return;
@@ -111,6 +68,32 @@
       const end = () => { cell.style.removeProperty('--hol-bg'); cell.style.removeProperty('isolation'); layer.remove(); };
       setTimeout(() => cell.style.removeProperty('--hol-bg'), delay + 560);  // 칠이 끝나면 진짜 배경을 돌려놓고 결만 서서히
       fade.onfinish = fade.oncancel = end;
+    });
+  }
+
+  /* ---------- 공동 휴무: 셔터 + 흔들리는 팻말 ---------- */
+  function closeShop(g){
+    if(still()) return;
+    g.querySelectorAll('.cell.off').forEach(cell => {
+      const cs = getComputedStyle(cell), bd = cs.getPropertyValue('--off-bd').trim() || 'rgba(0,0,0,.15)', bg = cs.getPropertyValue('--off-bg').trim() || 'rgba(0,0,0,.05)';
+      const sh = document.createElement('span'); sh.className = 'mo-paint'; sh.setAttribute('aria-hidden', 'true');
+      // 가로 살이 촘촘한 셔터 — 위에서 내려와 잠깐 머물렀다가 위로 말려 올라가며 걷힘
+      sh.style.background = 'repeating-linear-gradient(180deg, ' + bg + ' 0 5px, ' + bd + ' 5px 6px), ' + bg;
+      sh.style.boxShadow = 'inset 0 -2px 0 ' + bd;
+      cell.style.isolation = 'isolate'; cell.prepend(sh);
+      const a = sh.animate([
+        { clipPath: 'inset(0 0 100% 0)', opacity: 1 },
+        { clipPath: 'inset(0 0 0% 0)', opacity: 1, offset: .42 },
+        { clipPath: 'inset(0 0 0% 0)', opacity: 1, offset: .62 },
+        { clipPath: 'inset(0 0 0% 0)', opacity: 0 }
+      ], { duration: 1500, delay: 320, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
+      a.onfinish = a.oncancel = () => { sh.remove(); cell.style.removeProperty('isolation'); };
+      // 팻말: 위쪽 가운데 핀을 축으로 감쇠 진자처럼 흔들리다 멈춤
+      const tag = cell.querySelector('.off-tag'); if(!tag) return;
+      tag.style.transformOrigin = '50% -6px';
+      const kf = []; for(let i = 0; i <= 24; i++){ const t = i / 24; kf.push({ transform: 'rotate(' + (16 * Math.exp(-4.2 * t) * Math.cos(t * 14)).toFixed(2) + 'deg)' }); }
+      kf[0].opacity = 0; kf[1].opacity = 1;
+      tag.animate(kf, { duration: 1300, delay: 620, easing: 'linear', fill: 'backwards' });
     });
   }
 
@@ -155,8 +138,7 @@
       const fresh = !sameMonth || animate;
       if(typeof _loaded !== 'undefined' && !_loaded) return r;
       lastKey = mkey();
-      drawCircles(g, fresh);
-      if(fresh) paintHolidays(g); else { popNew(g, s); if(s) paintHolidays(g, s.hols); }
+      if(fresh){ paintHolidays(g); closeShop(g); } else { popNew(g, s); if(s) paintHolidays(g, s.hols); }
       return r;
     };
   }
