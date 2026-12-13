@@ -536,7 +536,7 @@
         }
         z.S = new Uint8Array(z.cw * z.ch); nz.push(z); nk.set(w.key, z);
       }
-      zones = nz; byKey = nk; place(); building = false; dust(); if (arrive && performance.now() - arrive.t > 1500) arrive = null;
+      zones = nz; byKey = nk; place(); building = false; dust(); if (arrive && performance.now() - arrive.t > 2400) arrive = null;
     }
     function place() { for (const z of zones) { const r = z.el.getBoundingClientRect(); z.x0 = r.left; z.y0 = z.panel ? r.top + 1.2 : r.top - z.up * CELL; z.vis = r.width > 0; } moved = false; }
     /* ---- 칸 위 눈 더미: 2px 기둥 높이로 매끈하게. 경사가 급해지면 옆으로 흘러내리고, 칸 끝에선 처마처럼 넘쳐 늘어지다 덩이째 떨어진다 ---- */
@@ -556,8 +556,8 @@
       shape(h, n, st, rad);
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
       const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 0, ovR: 0, bL: 5 + Math.random() * 8, bR: 5 + Math.random() * 8, cat: .6 + Math.random() * .9, tgt: null, rf: 0, g: 1, gd: 0 };
-      if (arrive) { const now = performance.now(), cx = (arrive.dir > 0 ? w.r.left : innerWidth - w.r.right) / Math.max(40, w.r.width), ry = w.r.top / Math.max(40, w.r.height); z.g = 0; z.gd = Math.max(now + 380, arrive.t + 260 + (cx + ry) * 70); // 새 달 칸: 칸 등장 물결을 따라 눈 한 줌이 떨어져 내려앉고 더미가 부풀어 오른다
-        const n0 = 6 + (w.r.width / 14 | 0); for (let k = 0; k < n0; k++) { const fx = w.r.left + w.r.width * (.12 + .76 * Math.random()); puffs.push({ fall: 1, x: fx, y: w.r.top - 40 - Math.random() * 60, vx: (Math.random() - .5) * 14, vy: 40 + Math.random() * 40, r: .9 + Math.random() * 1.4, t: -Math.max(0, (z.gd - 380 + Math.random() * 160 - now) / 1000), ty: w.r.top - 1, life: 1 }); } }
+      if (arrive) { const now = performance.now(), cx = (arrive.dir > 0 ? w.r.left : innerWidth - w.r.right) / Math.max(40, w.r.width), ry = w.r.top / Math.max(40, w.r.height); z.g = 0; z.gd = Math.max(now + 380, arrive.t + 600 + (cx + ry) * 60); // 지난달 복제본이 다 빠지고 새 달 칸이 자리 잡은 뒤에 내려앉는다 // 새 달 칸: 칸 등장 물결을 따라 눈 한 줌이 떨어져 내려앉고 더미가 부풀어 오른다
+        const n0 = 6 + (w.r.width / 14 | 0); for (let k = 0; k < n0; k++) { const fr = .12 + .76 * Math.random(), fx = w.r.left + w.r.width * fr; puffs.push({ fall: 1, z, fr, dx: 0, x: fx, y: w.r.top - 40 - Math.random() * 60, vx: (Math.random() - .5) * 14, vy: 40 + Math.random() * 40, r: .9 + Math.random() * 1.4, t: -Math.max(0, (z.gd - 380 + Math.random() * 160 - now) / 1000), ty: w.r.top - 1, life: 1 }); } }
       return z;
     }
     function relax(z, k) { // 표면(칸 모서리 곡선 + 눈 높이) 기준으로 안식각보다 급하면 낮은 쪽으로 흘려보낸다
@@ -641,7 +641,7 @@
     function frame(now) {
       raf = 0; if (!on || document.hidden) return;
       const dt = Math.min(.05, (now - last) / 1000); last = now; const mv = !RM.matches;
-      if (moved || (arrive && now - arrive.t < 1300)) place(); if (now - zoneT > 900) { zoneT = now; rebuild(); }
+      if (moved || (arrive && now - arrive.t < 1800)) place(); if (now - zoneT > 900) { zoneT = now; rebuild(); }
       const wind = Math.sin(now / 3400) * 12 + Math.sin(now / 1100) * 4;
       const want = COARSE ? 90 : 170; while (flakes.length < want) flakes.push(spawn({}, false));
       for (const f of flakes) {
@@ -649,7 +649,7 @@
         if (f.layer === 1 && deposit(f)) spawn(f, true); else if (f.y > Hd + 10 || f.x > Wd + 50 || f.x < -60) spawn(f, true);
       }
       for (const z of zones) { if (!z.vis) continue; if (z.panel) pileStep(z, dt, now); else { settle(z); melt(z, dt); } }
-      for (const p of puffs) { if (p.fall) { if (p.t < 0) { p.t += dt; continue; } p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y >= p.ty) p.life = 0; continue; } if (p.lump) { p.vy += 380 * dt; p.life -= dt * 1.6; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 2.6; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+      for (const p of puffs) { if (p.fall) { if (p.t < 0) { p.t += dt; continue; } p.vy += 520 * dt; p.dx += p.vx * dt; p.x = p.z.x0 != null ? p.z.x0 + p.fr * p.z.w + p.dx : p.x; if (p.z.y0 != null) p.ty = p.z.y0 - 2; p.y += p.vy * dt; if (p.y >= p.ty) p.life = 0; continue; } /* 새 달 칸을 따라 떨어진다 */ if (p.lump) { p.vy += 380 * dt; p.life -= dt * 1.6; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 2.6; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
       puffs = puffs.filter(p => p.life > 0 && p.y < Hd + 10).slice(-1800);
       draw();
       if (mv) { if (ghosts.length || (arrive && now - arrive.t < 1300)) raf = requestAnimationFrame(frame); else { raf = -1; tm = setTimeout(() => { tm = 0; raf = requestAnimationFrame(frame); }, 34); } } // 달 넘김 동안만 매 프레임
