@@ -1519,6 +1519,17 @@
   }
   .chip-count { margin-top: 2px; font-family: var(--ff-numeric); font-size: 10.5px; color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
   .chip-count.voted { color: var(--accent); }
+  /* 새 1위 — 테두리가 한 번 반짝이고 왕관이 살짝 튐 */
+  .top-new { animation: topNew .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .top-new .rank .ti { display: inline-block; }
+  .top-new .chip-crown, .top-new .erank, .top-new .rank .ti { animation: topCrown .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+  @keyframes topNew {
+    0%   { outline: 2px solid color-mix(in srgb, var(--accent) 0%, transparent); outline-offset: 0; }
+    22%  { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 1px; }
+    100% { outline: 2px solid color-mix(in srgb, var(--accent) 0%, transparent); outline-offset: 5px; }
+  }
+  @keyframes topCrown { 0% { transform: scale(1); } 45% { transform: scale(1.28) rotate(-8deg); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce){ .top-new, .top-new .chip-crown, .top-new .erank, .top-new .rank .ti { animation: none; } }
   .chip-crown { font-size: 10px; flex-shrink: 0; line-height: 1; display: inline-block; }
   .vote-num { display: inline-block; vertical-align: bottom; overflow: hidden; }
   .vote-num.rolling { animation: vote-roll .25s var(--ease-spring); }
@@ -3703,6 +3714,7 @@ function _animateVote(entryId, becameVoted){
     document.querySelectorAll(
       '[data-eid="'+entryId+'"] .vote-num, [data-entry-id="'+entryId+'"] .vote-num'
     ).forEach(el => {
+      if(el.getAnimations && el.getAnimations().length) return; // 다시 그릴 때 이미 굴러 바뀌는 중 (_fxPlay)
       el.classList.remove('rolling');
       void el.offsetWidth;
       el.classList.add('rolling');
@@ -3815,11 +3827,13 @@ function renderSidebarHero(){
   const oldRect = oldBody ? { t: oldBody.offsetTop, l: oldBody.offsetLeft, w: oldBody.offsetWidth } : null;
   const ghost = oldBody ? oldBody.cloneNode(true) : null;
   const keep = [...el.children].filter(c => c.classList.contains('lg-shine'));  // 효과 레이어가 붙인 유리 광택은 다시 그려도 유지
+  const fs = shown ? _fxSnap(el) : null;
   _renderSidebarHero(el);
   keep.forEach(k => { if(!k.isConnected) el.prepend(k); });
   const mode = el.hidden ? '' : (isTodaysMonth() ? 'today' : 'other');
   el.dataset.mode = mode;
   _flipPlay(el, SEL, snap);
+  if(prevMode === mode) _fxPlay(el, fs);
   if(shown && prevMode && mode && prevMode !== mode) _morphSidebar(el, h0, ghost, oldRect, mode);
 }
 
@@ -3917,14 +3931,14 @@ function _renderSidebarHero(el){
 
 
   const leaderHTML = leader ? `
-    <div class="today-leader" data-entry-id="${leader.id}" onclick="openModalForToday(${t.d})">
+    <div class="today-leader" data-entry-id="${leader.id}"${leader.voters.size ? ' data-top="'+leader.id+'"' : ''} onclick="openModalForToday(${t.d})">
       <div class="rank"><i class="ti ti-trophy"></i>1위</div>
       <div class="name">${esc(leader.name)}${skip && isRecent(leader) ? '<span class="recent-tag">최근</span>' : ''}</div>
       ${leader.memo ? '<div class="memo">'+esc(leader.memo)+'</div>' : ''}
       ${placeTagsHTML(leader.name)}
       <div class="vote-row">
         <i class="ti ti-heart-filled"></i>
-        <span class="voter-count">${leader.voters.size}표</span>
+        <span class="voter-count"><span class="vote-num">${leader.voters.size}</span>표</span>
       </div>
     </div>
   ` : `
@@ -3941,12 +3955,13 @@ function _renderSidebarHero(el){
         <div class="today-row${skip && isRecent(e) ? ' recent' : ''}" data-entry-id="${e.id}" onclick="openModalForToday(${t.d})">
           <span class="rk">${i + 2}.</span>
           <span class="nm">${esc(e.name)}${skip && isRecent(e) ? '<span class="recent-tag">최근</span>' : ''}</span>
-          <span class="vcnt"><i class="ti ti-heart-filled"></i>${e.voters.size}</span>
+          <span class="vcnt"><i class="ti ti-heart-filled"></i><span class="vote-num">${e.voters.size}</span></span>
         </div>
       `).join('')}
     </div>
   ` : '';
 
+  el.dataset.topScope = 't' + t.y + '-' + t.m + '-' + t.d;
   el.innerHTML = `
     ${bigDateHTML(t)}
     <div class="body-inner">
@@ -4784,6 +4799,7 @@ function render(animate){
   // 키보드로 칸을 고르던 중이면 다시 그린 뒤 같은 날짜 칸에 포커스를 돌려준다
   const ae = document.activeElement;
   const focusDn = (ae && g.contains(ae) && ae.dataset && ae.dataset.dn) ? ae.dataset.dn : null;
+  const fs = animate ? null : _fxSnap(g);
   g.innerHTML='';
   if(animate){
     g.classList.add('mounting');
@@ -4844,6 +4860,7 @@ function render(animate){
     cell.className=cls;
     cell.setAttribute('role', 'gridcell');
     cell.dataset.dn = dn;
+    cell.dataset.topScope = 'c' + curYear + '-' + cur + '-' + dn;
     cell.tabIndex = isToday || (!viewingToday && dn===1) ? 0 : -1;
     cell.onclick=()=>openModal(dn);
     cell.onfocus=()=>{
@@ -4899,6 +4916,7 @@ function render(animate){
       const c=document.createElement('div');
       c.className='chip'+(my?' voted':'');
       c.dataset.eid = e.id;
+      if(isTop) c.dataset.top = e.id;
       c.innerHTML=(isTop ? '<span class="chip-crown">👑</span>' : '<span class="chip-dot"></span>')+
         '<span class="chip-txt">'+esc(e.name)+(e.memo?' · '+esc(e.memo):'')+'</span>'+
         (v>0 ? '<span class="chip-count'+(my?' voted':'')+'">👍 <span class="vote-num">'+v+'</span></span>' : '');
@@ -4929,6 +4947,7 @@ function render(animate){
     const fc = g.querySelector('.cell[data-dn="' + focusDn + '"]');
     if(fc){ g.querySelectorAll('.cell[role="gridcell"]').forEach(c => { c.tabIndex = c === fc ? 0 : -1; }); fc.focus({ preventScroll: true }); }
   }
+  _fxPlay(g, fs);
 
   if(animate){
     // 리플이 퍼지기 시작할 때 진원지(오늘 칸)에서 소나 링을 쏜다
@@ -5084,12 +5103,44 @@ function _flipPlay(root, sel, snap){
       { duration: 460, easing: 'cubic-bezier(.22, 1, .36, 1)' });
   });
 }
+// 표 수가 바뀌면 숫자가 굴러 바뀐다 (늘면 아래에서, 줄면 위에서 살짝 올라와 앉음),
+// 그 칸·목록의 1위가 새로 바뀌면 새 1위 테두리가 한 번 반짝인다. 그리기 전에 떠 두고(_fxSnap) 그린 뒤 비교(_fxPlay)
+function _fxKey(n){ const h = n.closest('[data-eid],[data-entry-id]'); return h ? 'e' + (h.dataset.eid || h.dataset.entryId) : (n.id || null); }
+function _fxSnap(root){
+  if(!root || prefersReducedMotion()) return null;
+  const nums = new Map(), tops = new Map();
+  root.querySelectorAll('.vote-num').forEach(n => { const k = _fxKey(n); if(k) nums.set(k, +n.textContent); });
+  const scopes = root.dataset.topScope ? [root] : [];
+  root.querySelectorAll('[data-top-scope]').forEach(sc => scopes.push(sc));
+  scopes.forEach(sc => { const w = sc.querySelector('[data-top]'); tops.set(sc.dataset.topScope, w ? w.dataset.top : ''); });
+  return { nums, tops };
+}
+function _rollNum(n, a, b){
+  if(!n || typeof n.animate !== 'function' || isNaN(a) || isNaN(b) || a === b || prefersReducedMotion()) return;
+  n.animate([{ transform: 'translateY(' + (b > a ? '.6em' : '-.6em') + ')', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+}
+function _fxPlay(root, s){
+  if(!root || !s) return;
+  root.querySelectorAll('.vote-num').forEach(n => { const k = _fxKey(n); if(k && s.nums.has(k)) _rollNum(n, s.nums.get(k), +n.textContent); });
+  const scopes = root.dataset.topScope ? [root] : [];
+  root.querySelectorAll('[data-top-scope]').forEach(sc => scopes.push(sc));
+  scopes.forEach(sc => {
+    const k = sc.dataset.topScope; if(!s.tops.has(k)) return;
+    const w = sc.querySelector('[data-top]'); if(!w || w.dataset.top === s.tops.get(k)) return;
+    w.classList.remove('top-new'); void w.offsetWidth; w.classList.add('top-new');
+    w.addEventListener('animationend', ev => { if(ev.animationName === 'topNew') w.classList.remove('top-new'); });
+  });
+}
 function _renderRows(list, html){
   const first = !list.dataset.mounted;
   const prev = first ? null : new Set([...list.querySelectorAll('.erow[data-eid]')].map(r => r.dataset.eid));
   const snap = first ? new Map() : _flipSnap(list, '.erow[data-eid]');
+  if(first) list.dataset.topScope = 'm';
+  const fs = first ? null : _fxSnap(list);
   list.innerHTML = html;
   _flipPlay(list, '.erow[data-eid]', snap);
+  _fxPlay(list, fs);
   list.dataset.mounted = '1';
   list.querySelectorAll('.erow[data-eid]').forEach(r => {
     if(first) r.classList.add('enter');
@@ -5133,7 +5184,7 @@ function refreshModalContent(dn, modalEl){
       </div>`;
     }
     return `
-    <div class="erow${win?' winner':''}" data-eid="${e.id}">
+    <div class="erow${win?' winner':''}" data-eid="${e.id}"${win?' data-top="'+e.id+'"':''}>
       <div class="erank">${win?'👑':(i+1)}</div>
       <div class="einfo">
         <div class="ename">${esc(e.name)}</div>
@@ -5164,7 +5215,7 @@ function refreshModalContent(dn, modalEl){
   const vWrap = modalEl.querySelector('#mVotesWrap');
   const vEl = modalEl.querySelector('#mVotes');
   if(vWrap) vWrap.hidden = totalV === 0;
-  if(vEl) vEl.textContent = totalV;
+  if(vEl){ const was = vEl.textContent; vEl.textContent = totalV; if(!vWrap || !vWrap.hidden) _rollNum(vEl, +was, totalV); }
   if(_editingId != null && !keepEdit){
     const el = document.getElementById('editName_'+_editingId);
     if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }

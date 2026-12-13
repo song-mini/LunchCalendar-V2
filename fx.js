@@ -286,12 +286,28 @@
      매 프레임 다시 그리지 않으니 배경 때문에 생기는 부하가 없다. 셰이더가 안 되면 2D 그라데이션으로 칠한다 */
   const sky = (() => {
     const cv = document.createElement('canvas'); cv.id = 'lgsky'; cv.setAttribute('aria-hidden', 'true');
-    let gl = null, prog = null, U = {}, rzT = 0, dpr = 1;
+    let gl = null, prog = null, U = {}, rzT = 0, dpr = 1, sprog = null, SU = {}, stex = null, twRaf = 0, twLast = 0;
     const dark = () => root.getAttribute('data-theme') === 'dark';
+    const H21 = 'float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21) + seed); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n';
+    // 밤: 듬성듬성한 별 (맑을 때만, 흐리면 구름 틈으로 몇 개). t < 0 이면 가만히, 아니면 별마다 7~18초 주기로
+    // 천천히 숨 쉬듯 밝아졌다 잦아든다 — 한 번에 4분의 1쯤만 또렷 (lemo-opuscar 'firefly' 스타일의 숨쉬기)
+    const STARS = `float stars(vec2 px, vec2 q, float clr, float t){
+        vec2 g = floor(px / 16.), o = vec2(h21(g + 1.7), h21(g + 5.3)) * 12. + 2.; float on = step(clr > .5 ? .955 : .992, h21(g)), r = .35 + .9 * h21(g + 3.) * h21(g + 6.); float d = length(fract(px / 16.) * 16. - o);
+        float st = on * (smoothstep(r + .9, r - .4, d) + exp(-d * d / (r * 9.)) * .35) * smoothstep(.25, .7, q.y), b = .45 + .55 * h21(g + 8.);
+        if (t >= 0.) { float w = .5 + .5 * sin(t * 6.2832 / (7. + 11. * h21(g + 11.)) + 6.2832 * h21(g + 13.)); b *= .42 + .78 * smoothstep(.35, 1., w); }
+        return clamp(st, 0., 1.) * clamp(b, 0., 1.); }
+`;
+    // 별만 그리는 가벼운 셰이더: 별 없이 한 번 칠해 둔 하늘(tex) 위에 별을 얹는다 — 무거운 하늘은 다시 칠하지 않음
+    const STAR_FS = `precision highp float;
+      uniform vec2 res; uniform float dpr, seed, clr, dk, t; uniform sampler2D tex;
+      ${H21}${STARS}
+      void main(){ vec2 px = gl_FragCoord.xy / dpr, q = gl_FragCoord.xy / res; vec3 col = texture2D(tex, q).rgb;
+        vec3 sc = vec3(1.,.99,.95); if (dk > .5) sc = mix(sc, vec3(.043,.05,.078), .74);
+        gl_FragColor = vec4(mix(col, sc, stars(px, q, clr, t)), 1.); }`;
     const FS = `precision highp float;
-      uniform vec2 res; uniform float dpr, phase, kind, dk, seed;
+      uniform vec2 res; uniform float dpr, phase, kind, dk, seed, twk;
       uniform vec3 cTop, cBot, gA, gB, gC, gD, gE;
-      float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21) + seed); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      ${H21}${STARS}
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
       float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + 7.3; a *= .5; } return s; }
@@ -343,8 +359,8 @@
         if (rn > .5) col *= 1. - .06 * smoothstep(.5, 1., q.y); // 하늘에 그어 둔 흰 빗줄기 결은 뺌 (사용자: 하얀 줄 없었으면)
         if (sn > .5) { col = mix(col, vec3(.97,.98,1.), smoothstep(.3, .0, q.y) * (night > .5 ? .14 : .3)); }
         // 밤: 듬성듬성한 별 (맑을 때만, 흐리면 구름 틈으로 몇 개)
-        if (night > .5 && (clr > .5 || cld > .5)) { vec2 g = floor(px / 16.), o = vec2(h21(g + 1.7), h21(g + 5.3)) * 12. + 2.; float on = step(clr > .5 ? .955 : .992, h21(g)), r = .35 + .9 * h21(g + 3.) * h21(g + 6.); float d = length(fract(px / 16.) * 16. - o);
-          float st = on * (smoothstep(r + .9, r - .4, d) + exp(-d * d / (r * 9.)) * .35) * smoothstep(.25, .7, q.y); col = mix(col, vec3(1.,.99,.95), clamp(st, 0., 1.) * (.45 + .55 * h21(g + 8.))); } // 둥글고 부드러운 별, 빛번짐 살짝
+        // 별이 숨 쉴 때(twk)는 여기선 빼고, 아래 STAR_FS 가 이 그림 위에 별만 따로 얹는다
+        if (twk < .5 && night > .5 && (clr > .5 || cld > .5)) col = mix(col, vec3(1.,.99,.95), stars(px, q, clr, -1.)); // 둥글고 부드러운 별, 빛번짐 살짝
         col *= .965 + .07 * grain; col -= (fib - .5) * .03;
         vec2 e = abs(q - .5) * 2.; col *= 1. - .07 * pow(max(e.x, e.y), 6.);
         if (dk > .5) col = mix(col, vec3(.043,.05,.078), .74) + (grain - .5) * .012;
@@ -359,7 +375,15 @@
         prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ['res', 'dpr', 'phase', 'kind', 'dk', 'seed', 'cTop', 'cBot', 'gA', 'gB', 'gC', 'gD', 'gE'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+        ['res', 'dpr', 'phase', 'kind', 'dk', 'seed', 'twk', 'cTop', 'cBot', 'gA', 'gB', 'gC', 'gD', 'gE'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+        try { // 별 숨쉬기용 (안 되면 별은 예전처럼 가만히)
+          sprog = gl.createProgram(); gl.bindAttribLocation(sprog, loc, 'p'); gl.attachShader(sprog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, STAR_FS)); gl.linkProgram(sprog);
+          if (!gl.getProgramParameter(sprog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(sprog));
+          ['res', 'dpr', 'seed', 'clr', 'dk', 't', 'tex'].forEach(n => SU[n] = gl.getUniformLocation(sprog, n));
+          stex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, stex);
+          [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+          gl.useProgram(prog);
+        } catch (err) { console.warn('별 숨쉬기 끔:', err); sprog = null; gl.useProgram(prog); }
         return true;
       } catch (err) { console.warn('하늘 셰이더 끔:', err); gl = false; return false; }
     }
@@ -375,10 +399,27 @@
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       if (!init()) return paint2d();
       const ph = { dawn: 0, day: 1, dusk: 2, night: 3 }[W.phase], kd = { clear: 0, cloudy: 1, rain: 2, snow: 3 }[W.kind];
-      gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.phase, ph); gl.uniform1f(U.kind, kd); gl.uniform1f(U.dk, dark() ? 1 : 0); gl.uniform1f(U.seed, .37);
+      const tw = twinkles();
+      gl.useProgram(prog);
+      gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.phase, ph); gl.uniform1f(U.kind, kd); gl.uniform1f(U.dk, dark() ? 1 : 0); gl.uniform1f(U.seed, .37); gl.uniform1f(U.twk, tw ? 1 : 0);
       gl.uniform3fv(U.cTop, v3(P[0])); gl.uniform3fv(U.cBot, v3(P[1])); ['gA', 'gB', 'gC', 'gD', 'gE'].forEach((n, i) => gl.uniform3fv(U[n], v3(P[2 + i])));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!tw) return twStop();
+      // 별 없는 하늘을 텍스처로 떠 두고, 별만 1초에 12번 얹는다 (밤·맑음/흐림·보이는 탭·움직임 허용일 때만)
+      gl.bindTexture(gl.TEXTURE_2D, stex); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, w, h, 0);
+      gl.useProgram(sprog); gl.uniform2f(SU.res, w, h); gl.uniform1f(SU.dpr, dpr); gl.uniform1f(SU.seed, .37); gl.uniform1f(SU.clr, W.kind === 'clear' ? 1 : 0); gl.uniform1f(SU.dk, dark() ? 1 : 0); gl.uniform1i(SU.tex, 0);
+      starFrame(performance.now()); if (!twRaf) twRaf = requestAnimationFrame(twTick);
     }
+    function twinkles() { return !!(sprog && stex && W.phase === 'night' && (W.kind === 'clear' || W.kind === 'cloudy') && !RM.matches && !document.hidden); }
+    function starFrame(now) { gl.useProgram(sprog); gl.uniform1f(SU.t, now / 1000 % 3600); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    function twTick(now) {
+      twRaf = 0; if (!cv.isConnected || !twinkles()) return;
+      if (now - twLast > 83) { twLast = now; starFrame(now); }
+      twRaf = requestAnimationFrame(twTick);
+    }
+    function twStop() { if (twRaf) cancelAnimationFrame(twRaf); twRaf = 0; }
+    RM.addEventListener?.('change', () => ON && cv.isConnected && paint());
+    document.addEventListener('visibilitychange', () => { if (ON && cv.isConnected && !document.hidden && W.phase === 'night') paint(); });
     // 시간대·날씨가 바뀌면 예전 하늘 사진을 위에 잠깐 덮어 두고 2초 동안 서서히 걷어 낸다 (갑자기 바뀌지 않게)
     let lastKey = '';
     function reset() {
@@ -392,7 +433,7 @@
       a.onfinish = a.oncancel = () => snap.remove(); setTimeout(() => snap.remove(), 2600);
     }
     function start() { if (!cv.isConnected) document.body.prepend(cv); lastKey = W.phase + '|' + W.kind; paint(); }
-    function stop() { cv.remove(); }
+    function stop() { twStop(); cv.remove(); }
     addEventListener('resize', () => { if (!ON) return; clearTimeout(rzT); rzT = setTimeout(paint, 160); });
     new MutationObserver(() => ON && paint()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     return { start, stop, reset };
