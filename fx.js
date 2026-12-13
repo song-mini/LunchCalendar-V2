@@ -481,15 +481,15 @@
     }
     function place() { for (const z of zones) { const r = z.el.getBoundingClientRect(); z.x0 = r.left; z.y0 = z.panel ? r.top + 1.2 : r.top - z.up * CELL; z.vis = r.width > 0; } moved = false; }
     /* ---- 칸 위 눈 더미: 2px 기둥 높이로 매끈하게. 경사가 급해지면 옆으로 흘러내리고, 칸 끝에선 처마처럼 넘쳐 늘어지다 덩이째 떨어진다 ---- */
-    const PST = 2, REP = 1.25, HMAX = 22;
+    const PST = 2, REP = 1.35, HMAX = 30;
     let arrive = null, ghosts = []; // 달 넘김 직후: 새 칸 눈이 칸 등장 순서대로 소복이 내려앉는다
     function mkPile(w) {
       const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2, w.r.width / 2), n = Math.max(3, Math.ceil(w.r.width / PST) + 1), st = w.r.width / (n - 1);
       const h = new Float32Array(n), dr = new Float32Array(n);
       for (let i = 0; i < n; i++) { const d = Math.min(i * st, w.r.width - i * st); dr[i] = d < rad ? rad - Math.sqrt(Math.max(0, rad * rad - (rad - d) * (rad - d))) : 0; }
       // 칸마다 생김새를 크게 다르게: 얇게 덮인 칸 · 소복한 칸 · 바람에 한쪽으로 몰린 칸 · 봉우리 한두 개 솟은 칸
-      const R = Math.random, base = 1.5 + R() * R() * 9, tilt = (R() - .5) * (R() < .35 ? 9 : 3), p1 = R() * 7, p2 = R() * 7, f1 = 1 + R() * 3.5, f2 = 4 + R() * 7, a1 = R() * 3.2, a2 = R() * 1.6;
-      const humps = []; for (let k = R() < .55 ? 1 + (R() * 2.4 | 0) : 0; k > 0; k--) humps.push([R(), .05 + R() * .16, 3 + R() * 8]);
+      const R = Math.random, base = 2 + R() * 12 * (R() < .5 ? 1 : R()), tilt = (R() - .5) * (R() < .35 ? 9 : 3), p1 = R() * 7, p2 = R() * 7, f1 = 1 + R() * 3.5, f2 = 4 + R() * 7, a1 = R() * 3.2, a2 = R() * 1.6;
+      const humps = []; for (let k = R() < .55 ? 1 + (R() * 2.4 | 0) : 0; k > 0; k--) humps.push([.15 + R() * .7, .05 + R() * .16, 4 + R() * 12]);
       for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); let v = base + tilt * (t - .5) + Math.sin(t * f1 + p1) * a1 + Math.sin(t * f2 + p2) * a2;
         for (const [c, w, hh] of humps) v += hh * Math.exp(-((t - c) * (t - c)) / (2 * w * w)); h[i] = (.3 + .7 * ed * ed * (3 - 2 * ed)) * Math.max(0, v); }
       for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
@@ -511,8 +511,8 @@
       if (z.g < 1) { if (now >= z.gd) z.g = Math.min(1, z.g + dt * 2.4); return; }
       const { h, n } = z;
       if (z.tgt) { if (now - z.rf > 9000) z.tgt = null; else for (let i = 0; i < n; i++) if (h[i] < z.tgt[i]) h[i] = Math.min(z.tgt[i], h[i] + dt * (1.2 + z.tgt[i] * .35)); } // 털어낸 자리는 몇 초 만에 다시 소복해진다
-      relax(z, 1);
-      for (let i = 0; i < n; i++) { if (h[i] > HMAX) { const e = h[i] - HMAX; h[i] = HMAX; if (i > 0) h[i - 1] += e / 2; if (i < n - 1) h[i + 1] += e / 2; } h[i] = Math.max(0, h[i] - dt * (.004 + h[i] * .0012)); }
+      relax(z, 1); for (let i = 1; i < n - 1; i++) h[i] += (h[i - 1] + h[i + 1] - 2 * h[i]) * .06; // 봉우리 끝을 둥글게
+      for (let i = 0; i < n; i++) { if (h[i] > HMAX) { const e = h[i] - HMAX; h[i] = HMAX; if (i > 0) h[i - 1] += e / 2; if (i < n - 1) h[i + 1] += e / 2; } h[i] = Math.max(0, h[i] - dt * (.003 + h[i] * .0007)); }
       const sp = (i, side) => { const e = h[i] - 1.1; if (e > 0) { const m = e * Math.min(1, dt * .7); h[i] -= m; if (side < 0) z.ovL += m; else z.ovR += m; } };
       sp(0, -1); sp(n - 1, 1);
       z.ovL = Math.max(0, z.ovL - dt * (.04 + z.ovL * .01)); z.ovR = Math.max(0, z.ovR - dt * (.04 + z.ovR * .01));
