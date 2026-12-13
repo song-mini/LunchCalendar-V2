@@ -426,7 +426,7 @@
     async function rebuild() {
       if (building) return; building = true;
       const want = [];
-      document.querySelectorAll(BOX).forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.width > 4 && r.bottom > 0 && r.top < Hd) want.push({ el, r, panel: true, key: 'c' + i + '|' + (el.dataset.day || el.textContent.slice(0, 4)) + '|' + Math.round(r.width) + 'x' + Math.round(r.height) }); });
+      document.querySelectorAll(BOX).forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.width > 4 && r.bottom > 0 && r.top < Hd) want.push({ el, r, panel: true, i, key: 'c' + i + '|' + (el.dataset.day || el.textContent.slice(0, 4)) + '|' + Math.round(r.width) + 'x' + Math.round(r.height) }); });
       TXT.forEach((sel, si) => document.querySelectorAll(sel).forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.width > 4 && r.bottom > 0 && r.top < Hd && getComputedStyle(el).visibility !== 'hidden') want.push({ el, r, panel: false, key: si + '|' + i + '|' + el.textContent.trim() + '|' + Math.round(r.width) + 'x' + Math.round(r.height) }); }));
       const fresh = want.filter(w => !(byKey.get(w.key)));
       const txt = fresh.filter(w => !w.panel);
@@ -436,21 +436,74 @@
         const old = byKey.get(w.key);
         if (old) { old.el = w.el; nz.push(old); nk.set(w.key, old); continue; }
         const cw = Math.ceil(w.r.width / CELL); let z;
-        if (w.panel) {
-          const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2), solid = new Uint8Array(cw * (UPP + 1)), inset = Math.ceil(rad * .55 / CELL);
-          for (let gx = inset; gx < cw - inset; gx++) solid[UPP * cw + gx] = 1;
-          z = { el: w.el, panel: true, up: UPP, cw, ch: UPP + 1, solid };
-        } else {
+        if (w.panel) { z = mkPile(w); nz.push(z); nk.set(w.key, z); continue; }
+        else {
           const chT = Math.ceil(w.r.height / CELL), j = txt.indexOf(w); const img = imgs && imgs[j] ? imgs[j] : textMask(w.el, w.r, cw, chT);
           z = { el: w.el, panel: false, up: UPT, cw, ch: chT + UPT, solid: maskFrom(img, cw, chT, UPT) };
         }
         z.S = new Uint8Array(z.cw * z.ch); nz.push(z); nk.set(w.key, z);
       }
-      zones = nz; byKey = nk; place(); building = false; dust();
+      zones = nz; byKey = nk; place(); building = false; dust(); if (arrive && performance.now() - arrive.t > 1500) arrive = null;
     }
-    function place() { for (const z of zones) { const r = z.el.getBoundingClientRect(); z.x0 = r.left; z.y0 = r.top - z.up * CELL + (z.panel ? 2 : 0); z.vis = r.width > 0; } moved = false; }
+    function place() { for (const z of zones) { const r = z.el.getBoundingClientRect(); z.x0 = r.left; z.y0 = z.panel ? r.top + 1.2 : r.top - z.up * CELL; z.vis = r.width > 0; } moved = false; }
+    /* ---- 칸 위 눈 더미: 2px 기둥 높이로 매끈하게. 경사가 급해지면 옆으로 흘러내리고, 칸 끝에선 처마처럼 넘쳐 늘어지다 덩이째 떨어진다 ---- */
+    const PST = 2, REP = 1.25, HMAX = 22;
+    let arrive = null, ghosts = []; // 달 넘김 직후: 새 칸 눈이 칸 등장 순서대로 소복이 내려앉는다
+    function mkPile(w) {
+      const rad = Math.min(parseFloat(getComputedStyle(w.el).borderTopLeftRadius) || 0, w.r.height / 2, w.r.width / 2), n = Math.max(3, Math.ceil(w.r.width / PST) + 1), st = w.r.width / (n - 1);
+      const h = new Float32Array(n), dr = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const d = Math.min(i * st, w.r.width - i * st); dr[i] = d < rad ? rad - Math.sqrt(Math.max(0, rad * rad - (rad - d) * (rad - d))) : 0; }
+      const p1 = Math.random() * 7, p2 = Math.random() * 7, f1 = 1.5 + Math.random() * 2, f2 = 4 + Math.random() * 4;
+      for (let i = 0; i < n; i++) { const t = i / (n - 1), ed = Math.min(1, Math.min(i, n - 1 - i) * st / Math.max(4, rad)); h[i] = (.35 + .65 * ed * ed * (3 - 2 * ed)) * Math.max(0, 5.5 + Math.sin(t * f1 + p1) * 2.6 + Math.sin(t * f2 + p2) * 1.2 + (Math.random() < .05 ? 4 : 0)); }
+      for (let k = 0; k < 6; k++) relax({ h, dr, n }, 1);
+      const z = { el: w.el, panel: true, n, st, h, dr, rad, w: w.r.width, ovL: 1 + Math.random() * 4, ovR: 1 + Math.random() * 4, bL: 6 + Math.random() * 9, bR: 6 + Math.random() * 9, g: 1, gd: 0 };
+      if (arrive) { const col = w.i % 7, row = w.i / 7 | 0; z.g = 0; z.gd = arrive.t + 60 + ((arrive.dir > 0 ? col : 6 - col) + row) * 12 + 260; }
+      return z;
+    }
+    function relax(z, k) { // 표면(칸 모서리 곡선 + 눈 높이) 기준으로 안식각보다 급하면 낮은 쪽으로 흘려보낸다
+      const { h, dr, n } = z;
+      for (let i = 0; i < n - 1; i++) { const d = (h[i] - dr[i]) - (h[i + 1] - dr[i + 1]); if (d > REP && h[i] > 0) { const m = Math.min(h[i], (d - REP) * .3 * k); h[i] -= m; h[i + 1] += m; } else if (d < -REP && h[i + 1] > 0) { const m = Math.min(h[i + 1], (-d - REP) * .3 * k); h[i + 1] -= m; h[i] += m; } }
+      for (let i = n - 1; i > 0; i--) { const d = (h[i] - dr[i]) - (h[i - 1] - dr[i - 1]); if (d > REP && h[i] > 0) { const m = Math.min(h[i], (d - REP) * .3 * k); h[i] -= m; h[i - 1] += m; } }
+    }
+    function chunk(z, side) { // 처마가 무거워지면 덩이째 떨어진다
+      const ov = side < 0 ? z.ovL : z.ovR, ext = Math.min(6, Math.sqrt(ov) * 1.7), x = side < 0 ? z.x0 - ext * .5 : z.x0 + z.w + ext * .5, y = z.y0 + z.rad + Math.min(9, ov * .55);
+      const k = 2 + Math.random() * 3 | 0; for (let j = 0; j < k; j++) puffs.push({ x: x + (Math.random() - .5) * 5, y: y + (Math.random() - .5) * 4, vx: side * (6 + Math.random() * 16), vy: 10 + Math.random() * 30, life: 1, lump: 1.4 + Math.random() * 1.8 });
+      if (side < 0) { z.ovL *= .2; z.bL = 6 + Math.random() * 10; } else { z.ovR *= .2; z.bR = 6 + Math.random() * 10; }
+    }
+    function pileStep(z, dt, now) {
+      if (z.g < 1) { if (now >= z.gd) z.g = Math.min(1, z.g + dt * 2.4); return; }
+      const { h, n } = z; relax(z, 1);
+      for (let i = 0; i < n; i++) { if (h[i] > HMAX) { const e = h[i] - HMAX; h[i] = HMAX; if (i > 0) h[i - 1] += e / 2; if (i < n - 1) h[i + 1] += e / 2; } h[i] = Math.max(0, h[i] - dt * (.004 + h[i] * .0012)); }
+      const sp = (i, side) => { const e = h[i] - 1.1; if (e > 0) { const m = e * Math.min(1, dt * .7); h[i] -= m; if (side < 0) z.ovL += m; else z.ovR += m; } };
+      sp(0, -1); sp(n - 1, 1);
+      z.ovL = Math.max(0, z.ovL - dt * (.04 + z.ovL * .01)); z.ovR = Math.max(0, z.ovR - dt * (.04 + z.ovR * .01));
+      if (z.ovL > z.bL) chunk(z, -1); if (z.ovR > z.bR) chunk(z, 1);
+    }
+    function pileAdd(z, x, y, amt) { // 떨어진 눈이 표면에 닿으면 그 자리에 소복이 얹힌다
+      if (z.g < 1 || x < z.x0 || x >= z.x0 + z.w) return false; const c = Math.round((x - z.x0) / z.st), top = z.y0 + z.dr[c] - z.h[c];
+      if (y < top - 1.5 || y > z.y0 + z.dr[c] + 6) return false;
+      const K = [.12, .22, .32, .22, .12]; for (let j = -2; j <= 2; j++) { const k = c + j; if (k >= 0 && k < z.n) z.h[k] += amt * K[j + 2]; } return true;
+    }
+    function pilePath(z, oy) {
+      const { h, dr, n, st, x0, y0, rad } = z, g = z.g < 1 ? 1 - Math.pow(1 - z.g, 3) : 1, P = new Path2D(), Y = i => y0 + oy + dr[i] - h[i] * g;
+      const oL = z.ovL * g, oR = z.ovR * g, eL = Math.min(6, Math.sqrt(oL) * 1.7), eR = Math.min(6, Math.sqrt(oR) * 1.7), dL = Math.min(9, oL * .55), dR = Math.min(9, oR * .55);
+      const sideY = y0 + oy + rad;
+      P.moveTo(x0, y0 + oy + dr[0] + 2.2); P.lineTo(x0, Y(0));
+      for (let i = 1; i < n - 1; i++) { const xm = x0 + (i + .5) * st, ym = (Y(i) + Y(i + 1)) / 2; P.quadraticCurveTo(x0 + i * st, Y(i), xm, ym); }
+      const xe = x0 + z.w; P.lineTo(xe, Y(n - 1));
+      for (let i = n - 1; i >= 0; i--) P.lineTo(x0 + i * st, y0 + oy + dr[i] + 2.2);
+      P.closePath();
+      const blob = (cx, eo, dd, s) => { if (eo < .8) return; const rx = 1.2 + eo * .75, ry = 2 + dd * .5, cy = y0 + oy + rad * .45 + dd * .45, bx = cx - s * eo * .25; // 모서리를 감싸고 옆으로 늘어진 눈 처마
+        P.moveTo(bx + rx, cy); P.ellipse(bx, cy, rx, ry, 0, 0, 7); P.moveTo(bx + rx * .7, cy + ry * .6); P.ellipse(bx - s * .3, cy + ry * .75, rx * .6, ry * .55, 0, 0, 7); };
+      blob(x0 + rad * .12, eL, dL, 1); blob(xe - rad * .12, eR, dR, -1); return P;
+    }
+    function pileDraw(x, z, D) {
+      x.fillStyle = D ? 'rgba(0,0,0,.42)' : 'rgba(40,64,92,.2)'; x.fill(pilePath(z, 1.8));
+      const gr = x.createLinearGradient(0, z.y0 - HMAX, 0, z.y0 + z.rad + 4); gr.addColorStop(0, '#fff'); gr.addColorStop(.55, '#fbfdff'); gr.addColorStop(1, D ? '#d5dde8' : '#e4ebf4');
+      x.fillStyle = gr; x.fill(pilePath(z, 0));
+    }
     function dust() { // 처음 켜질 때 칸 윗면이 이어진 한 겹으로 덮여 있고, 위로 군데군데 소복하게
-      for (const z of zones) { if (z.dusted) continue; z.dusted = true; const base = (z.up - 1) * z.cw, top = (z.up - 2) * z.cw;
+      for (const z of zones) { if (z.dusted || z.panel) continue; z.dusted = true; const base = (z.up - 1) * z.cw, top = (z.up - 2) * z.cw;
         let bump = 0; for (let gx = 0; gx < z.cw; gx++) { if (!z.solid[base + z.cw + gx]) continue; z.S[base + gx] = 1; if (Math.random() < .08) bump = 2 + Math.random() * 5 | 0; if (bump > 0) { z.S[top + gx] = 1; bump--; } } }
     }
     function spawn(f, top) {
@@ -472,6 +525,7 @@
     }
     function deposit(f) {
       for (const z of zones) {
+        if (z.panel) { if (z.vis && pileAdd(z, f.x, f.y, 1.5 * (f.r / 1.9) * (f.r / 1.9))) return true; continue; }
         if (!z.vis || f.x < z.x0 || f.y < z.y0 || f.x >= z.x0 + z.cw * CELL || f.y >= z.y0 + z.ch * CELL) continue;
         const gx = (f.x - z.x0) / CELL | 0, gy = (f.y - z.y0) / CELL | 0, cw = z.cw; let i = gy * cw + gx;
         const P = .85;
@@ -486,18 +540,18 @@
     function frame(now) {
       raf = 0; if (!on || document.hidden) return;
       const dt = Math.min(.05, (now - last) / 1000); last = now; const mv = !RM.matches;
-      if (moved) place(); if (now - zoneT > 900) { zoneT = now; rebuild(); }
+      if (moved || (arrive && now - arrive.t < 1300)) place(); if (now - zoneT > 900) { zoneT = now; rebuild(); }
       const wind = Math.sin(now / 3400) * 12 + Math.sin(now / 1100) * 4;
       const want = COARSE ? 90 : 170; while (flakes.length < want) flakes.push(spawn({}, false));
       for (const f of flakes) {
         if (mv) { f.ph += dt * 1.3; f.x += (Math.sin(f.ph) * f.sw * 2.4 + wind * (.4 + .35 * f.layer)) * dt; f.y += f.vy * dt; }
         if (f.layer === 1 && deposit(f)) spawn(f, true); else if (f.y > Hd + 10 || f.x > Wd + 50 || f.x < -60) spawn(f, true);
       }
-      for (const z of zones) { if (z.vis) { settle(z); melt(z, dt); } }
-      for (const p of puffs) { if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } p.x += p.vx * dt; p.y += p.vy * dt; }
-      puffs = puffs.filter(p => p.life > 0 && p.y < Hd + 10).slice(-600);
+      for (const z of zones) { if (!z.vis) continue; if (z.panel) pileStep(z, dt, now); else { settle(z); melt(z, dt); } }
+      for (const p of puffs) { if (p.lump) { p.vy += 380 * dt; p.vx *= .97; if (p.vy > 0) for (const z of zones) if (z.panel && z.vis && pileAdd(z, p.x, p.y, p.lump * .9)) { p.life = 0; break; } } else if (p.swoosh) { p.t += dt; p.vx *= 1 - dt * 1.4; p.vy += (Math.sin(p.t * 9 + p.ph) * 60 - p.vy * 1.5) * dt; if (p.t > p.dl) p.life -= dt * 1.7; } else if (p.slide) { p.vx *= .9; p.life -= dt * 3.2; } else { p.vy += 240 * dt; p.vx *= .98; p.life -= dt * 1.1; } if (!(p.swoosh && p.t < 0)) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+      puffs = puffs.filter(p => p.life > 0 && p.y < Hd + 10).slice(-1800);
       draw();
-      if (mv) { raf = -1; tm = setTimeout(() => { tm = 0; raf = requestAnimationFrame(frame); }, 34); }
+      if (mv) { if (ghosts.length || (arrive && now - arrive.t < 1300)) raf = requestAnimationFrame(frame); else { raf = -1; tm = setTimeout(() => { tm = 0; raf = requestAnimationFrame(frame); }, 34); } } // 달 넘김 동안만 매 프레임
     }
     function draw() {
       const x = cv.getContext('2d'); x.setTransform(dd, 0, 0, dd, 0, 0); x.clearRect(0, 0, Wd, Hd);
@@ -505,11 +559,16 @@
       for (const f of flakes) if (f.layer === 0) { x.globalAlpha = D ? .55 : .85; x.fillStyle = '#fff'; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
       x.globalAlpha = 1;
       const shade = new Path2D(), snow = new Path2D(), r = CELL * .78;
-      for (const z of zones) { if (!z.vis) continue; const { cw, ch, S } = z;
+      for (const z of zones) if (z.vis && z.panel) pileDraw(x, z, D);
+      if (ghosts.length) { const now = performance.now(), T = 560; ghosts = ghosts.filter(g => now - g.t0 < T && !(g.el && !g.el.isConnected && g.att)); const ops = new Map();
+        for (const g of ghosts) { const e = Math.max(0, (now - g.t0) / T), ee = e * e; let ox = -g.dir * 150 * ee, oy = -6 * e, op = 1 - ee;
+          if (g.el && g.el.isConnected) { g.att = 1; const r = g.el.getBoundingClientRect(), cal = g.el.closest('.cal-ghost'); if (!ops.has(cal)) ops.set(cal, +getComputedStyle(cal).opacity); ox = r.left - g.x0 - g.dir * 40 * ee; oy = r.top + 1.2 - g.y0 - 5 * e; op = Math.min(op, ops.get(cal) * 1.15); }
+          x.save(); x.globalAlpha = Math.max(0, op); x.translate(ox, oy); x.fillStyle = D ? 'rgba(0,0,0,.42)' : 'rgba(40,64,92,.2)'; x.fill(g.sh); x.fillStyle = '#fbfdff'; x.fill(g.path); x.restore(); } }
+      for (const z of zones) { if (!z.vis || z.panel) continue; const { cw, ch, S } = z;
         for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) { const i = gy * cw + gx; if (!S[i]) continue; const cx = z.x0 + gx * CELL + CELL / 2, cy = z.y0 + gy * CELL + CELL / 2;
           if (gy + 1 >= ch || !S[i + cw]) { shade.moveTo(cx + r, cy + 1.3); shade.arc(cx, cy + 1.3, r, 0, 7); } snow.moveTo(cx + r, cy); snow.arc(cx, cy, r, 0, 7); } }
       x.fillStyle = D ? 'rgba(0,0,0,.45)' : 'rgba(40,64,92,.22)'; x.fill(shade); x.fillStyle = '#fff'; x.fill(snow);
-      x.fillStyle = 'rgba(255,255,255,.95)'; for (const p of puffs) { x.globalAlpha = Math.max(0, p.life); if (p.slide) { x.beginPath(); x.arc(p.x + 1.5, p.y + 1.5, 2.3, 0, 7); x.fill(); } else x.fillRect(p.x, p.y, 2.2, 2.2); }
+      x.fillStyle = 'rgba(255,255,255,.95)'; for (const p of puffs) { x.globalAlpha = Math.max(0, Math.min(1, p.life)); if (p.lump || p.swoosh) { x.beginPath(); x.arc(p.x, p.y, p.lump || p.r, 0, 7); x.fill(); } else if (p.slide) { x.beginPath(); x.arc(p.x + 1.5, p.y + 1.5, 2.3, 0, 7); x.fill(); } else x.fillRect(p.x, p.y, 2.2, 2.2); }
       x.globalAlpha = 1; x.fillStyle = '#fff';
       for (const f of flakes) if (f.layer === 1) { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
       const bk = bokeh(); for (const f of flakes) if (f.layer === 2) { const rr = f.r * 1.8; x.drawImage(bk, f.x - rr, f.y - rr, rr * 2, rr * 2); }
@@ -519,7 +578,10 @@
     let bx = -1, by = -1;
     addEventListener('pointermove', e => { // 포인터로 쓸면 눈이 털려 떨어진다 (빛·렌즈 없음)
       if (!on || e.pointerType === 'touch') return; const x = e.clientX, y = e.clientY, dx = bx < 0 ? 0 : x - bx, sp = bx < 0 ? 0 : Math.hypot(dx, y - by); bx = x; by = y; if (sp < 2) return;
-      const R = 14; for (const z of zones) { if (!z.vis || x < z.x0 - R || x > z.x0 + z.cw * CELL + R || y < z.y0 - R || y > z.y0 + z.ch * CELL + R) continue;
+      const R = 14; for (const z of zones) { if (z.panel) { if (!z.vis || z.g < 1 || x < z.x0 - R || x > z.x0 + z.w + R || y < z.y0 - HMAX - R || y > z.y0 + R) continue;
+          for (let i = 0; i < z.n; i++) { const px = z.x0 + i * z.st, sy = z.y0 + z.dr[i] - z.h[i]; if (Math.abs(px - x) > R || Math.abs(sy - y) > R || z.h[i] < .3) continue; const m = z.h[i] * .7; z.h[i] -= m; if (Math.random() < m * .25) puffs.push({ x: px, y: sy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); }
+          continue; }
+        if (!z.vis || x < z.x0 - R || x > z.x0 + z.cw * CELL + R || y < z.y0 - R || y > z.y0 + z.ch * CELL + R) continue;
         for (let gy = 0; gy < z.ch; gy++) for (let gx = 0; gx < z.cw; gx++) { const i = gy * z.cw + gx; if (!z.S[i]) continue; const cx = z.x0 + gx * CELL, cy = z.y0 + gy * CELL; if (Math.hypot(cx - x, cy - y) > R) continue; z.S[i] = 0; if (Math.random() < .4) puffs.push({ x: cx, y: cy, vx: Math.max(-160, Math.min(160, dx * 5)) + (Math.random() - .5) * 50, vy: -30 - Math.random() * 60, life: 1 }); } }
     }, { passive: true });
     addEventListener('resize', () => { if (on) { size(); byKey.clear(); zoneT = 0; } });
@@ -531,8 +593,15 @@
       document.body.appendChild(cv); size(); zoneT = 0; last = performance.now(); raf = requestAnimationFrame(frame);
     }
     function flush(dir) { // 달이 넘어갈 때: 칸 위 눈이 떠나는 달과 같은 방향으로 미끄러지며 사라지고, 새 달 칸에는 물결이 끝날 즈음 다시 내려앉는다
-      if (!on) return; for (const z of zones) { if (!z.vis) continue; for (let i = 0; i < z.S.length; i++) if (z.S[i]) puffs.push({ x: z.x0 + (i % z.cw) * CELL, y: z.y0 + ((i / z.cw) | 0) * CELL, vx: -dir * (220 + Math.random() * 80), vy: -10 + Math.random() * 20, life: 1, slide: true }); }
-      zones = []; byKey.clear(); zoneT = performance.now() - 420;
+      if (!on) return; const t0 = performance.now();
+      ghosts = []; // 쌓인 눈 더미가 떠나는 달 칸(앱의 .cal-ghost 복제본)에 얹힌 채 함께 스윽 빠지고, 바람에 조금 뒤처지며 흩날려 사라진다
+      const gc = document.querySelectorAll('.cal-ghost .cell:not(.empty)'); let k = 0;
+      for (const z of zones) { if (!z.panel) continue; const el = gc[k++]; if (!z.vis) continue; const i0 = zones.indexOf(z), col = i0 % 7, row = i0 / 7 | 0, ord = ((dir > 0 ? col : 6 - col) + row) * .012;
+        ghosts.push({ z, el, x0: z.x0, y0: z.y0, t0: t0 + ord * 1000, dir, path: pilePath(z, 0), sh: pilePath(z, 1.8) });
+        for (let i = 0; i < z.n; i += 3) { const hh = z.h[i] * z.g; if (hh < 1.5 || Math.random() < .4) continue; puffs.push({ swoosh: 1, x: z.x0 + i * z.st, y: z.y0 + z.dr[i] - hh * Math.random(), vx: -dir * (160 + Math.random() * 200), vy: -14 - Math.random() * 36, r: .9 + Math.random() * 1.2, t: -ord - .08 - Math.random() * .22, ph: Math.random() * 7, dl: .15 + Math.random() * .3, life: 1 }); } }
+      if (RM.matches) { puffs = puffs.filter(p => !p.swoosh); ghosts = []; } else { arrive = { t: t0, dir }; if (tm) { clearTimeout(tm); tm = 0; raf = requestAnimationFrame(frame); } }
+      for (const z of zones) { if (!z.vis || z.panel) continue; for (let i = 0; i < z.S.length; i++) if (z.S[i]) puffs.push({ x: z.x0 + (i % z.cw) * CELL, y: z.y0 + ((i / z.cw) | 0) * CELL, vx: -dir * (220 + Math.random() * 80), vy: -10 + Math.random() * 20, life: 1, slide: true }); }
+      zones = []; byKey.clear(); zoneT = performance.now() - 420; draw();
     }
     return { set, flush, get source() { return src; } };
   })();
