@@ -690,10 +690,9 @@
       const shade = new Path2D(), snow = new Path2D(), r = CELL * .78;
       for (const z of zones) if (z.vis && z.panel) pileDraw(x, z, D);
       if (ghosts.length) { const now = performance.now(), T = 560; ghosts = ghosts.filter(g => now - g.t0 < T && !(g.el && !g.el.isConnected && g.att)); const ops = new Map();
-        for (const g of ghosts) { const e = Math.max(0, (now - g.t0) / T), ee = e * e; let ox = -g.dir * 150 * ee, oy = -6 * e, op = 1 - ee, sx = 1;
-          if (g.el && g.el.isConnected) { g.att = 1; const r = g.el.getBoundingClientRect(), cal = g.el.closest('.cal-ghost'); if (!ops.has(cal)) ops.set(cal, +getComputedStyle(cal).opacity); ox = r.left - g.x0 - g.dir * 40 * ee; oy = r.top + 1.2 - g.y0 - 5 * e; op = Math.min(op, ops.get(cal) * 1.15);
-            if (cal._curl) { sx = Math.min(1.2, r.width / (g.el.offsetWidth || 1)); ox = r.left - g.x0 * sx; oy = r.top + 1.2 - g.y0; op = Math.min(op, g.dir > 0 ? +getComputedStyle(g.el).opacity : 1 - e * 3.2); } } // 해 넘김: 눈도 칸과 함께 좁아지고 사라진다
-          x.save(); x.globalAlpha = Math.max(0, op); x.translate(ox, oy); x.scale(sx, 1); x.fillStyle = D ? 'rgba(0,0,0,.42)' : 'rgba(40,64,92,.2)'; x.fill(g.sh); x.fillStyle = '#fbfdff'; x.fill(g.path); x.restore(); } }
+        for (const g of ghosts) { const e = Math.max(0, (now - g.t0) / T), ee = e * e; let ox = -g.dir * 150 * ee, oy = -6 * e, op = 1 - ee;
+          if (g.el && g.el.isConnected) { g.att = 1; const r = g.el.getBoundingClientRect(), cal = g.el.closest('.cal-ghost'); if (!ops.has(cal)) ops.set(cal, +getComputedStyle(cal).opacity); ox = r.left - g.x0 - g.dir * 40 * ee; oy = r.top + 1.2 - g.y0 - 5 * e; op = Math.min(op, ops.get(cal) * 1.15); }
+          x.save(); x.globalAlpha = Math.max(0, op); x.translate(ox, oy); x.fillStyle = D ? 'rgba(0,0,0,.42)' : 'rgba(40,64,92,.2)'; x.fill(g.sh); x.fillStyle = '#fbfdff'; x.fill(g.path); x.restore(); } }
       for (const z of zones) { if (!z.vis || z.panel) continue; const { cw, ch, S } = z;
         for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) { const i = gy * cw + gx; if (!S[i]) continue; const cx = z.x0 + gx * CELL + CELL / 2, cy = z.y0 + gy * CELL + CELL / 2;
           if (gy + 1 >= ch || !S[i + cw]) { shade.moveTo(cx + r, cy + 1.3); shade.arc(cx, cy + 1.3, r, 0, 7); } snow.moveTo(cx + r, cy); snow.arc(cx, cy, r, 0, 7); } }
@@ -1238,7 +1237,6 @@
   function monthIn() {
     monRaf = 0; const k = monthNow(); if (k == null) return; if (ON) setTimeout(() => ON && sky.move(), monKey == null ? 0 : 520); if (monKey == null) { monKey = k; return; }
     if (k === monKey) return; const dir = k > monKey ? 1 : -1; monKey = k; snowfall.flush(dir); if (!ON || RM.matches) return;
-    const cg = document.getElementById('calGrid'); if (cg && cg._turning) return; // 해 넘김(motion.js)은 장이 넘어가며 드러난다
     const cells = [...document.querySelectorAll('.cal:not(.cal-ghost) .cell')]; const cols = 7;
     cells.forEach((c, i) => { const col = i % cols, row = (i / cols) | 0; const order = dir > 0 ? col + row : (cols - 1 - col) + row;
       c.animate([{ opacity: .4, transform: `translateX(${dir * 18}px) scale(.97)` }, { opacity: 1, transform: 'none' }], { duration: S_POP.ms, easing: S_POP.e, delay: order * 10, fill: 'backwards' }); });

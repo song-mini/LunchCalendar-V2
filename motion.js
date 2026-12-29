@@ -11,7 +11,6 @@
    - 회식 배너 펼침: 점 → 가는 선 → 양쪽으로 열림 → 글자 솟음 (art-deco)
    - D-day 맞춤: 숫자가 오른쪽부터 한 자리씩 자리를 잡음 (hologram-hud rolling value)
    - 하늘 수채 번짐: 날씨·시간대가 바뀌면 예전 하늘이 물결 앞면으로 번지며 걷힘 (watercolor) — fx.js 가 부름
-   - 해 넘김: 연도가 바뀌는 달 이동(12월↔1월, 연도 화살표)에서만 달력 한 장이 왼쪽을 축으로 휘며 넘어감 (유리 칸 그대로)
    - 투표 물결: 투표하면 그 줄의 유리가 누른 자리에서부터 한 번 출렁임 (효과 켜짐일 때)
    팔레트·다크 스퀴지와 네온 점등은 index.html switchTheme / _squeegee 에 있다.
    움직임 줄이기면 모두 건너뛴다(동그라미·불은 정지 상태로만).
@@ -160,9 +159,8 @@
   const origSw = window.sw;
   if(typeof origSw === 'function'){
     window.sw = function(y, m){
-      const before = mkey(), y0 = curYear, g = document.getElementById('calGrid'), sx = g && g._dragX || 0;
+      const before = mkey();
       const r = origSw.apply(this, arguments);
-      if(y0 !== curYear && !still()) turnPage(g, curYear > y0 ? 1 : -1, sx);
       if(before !== mkey() && !still()){
         const wrap = document.getElementById('monthTabs');
         const idx = MONTHS.indexOf(cur);
@@ -172,70 +170,6 @@
       }
       return r;
     };
-  }
-
-  /* ---------- 해 넘김: 해가 바뀌면 달력 한 장이 왼쪽 제본을 축으로 살짝 휘며 넘어간다 ----------
-     따로 종이를 만들지 않고 유리 칸을 그대로 쓴다. 일곱 열이 휘어진 한 장처럼 이어져서 바깥쪽 열이 먼저 들리고 안쪽이 따라온다.
-     밑에 깔린 달은 장이 지나간 자리까지만 보여 두 달이 겹쳐 보이지 않는다. 이전 해로 가면 같은 움직임을 거꾸로 — 넘어갔던 장이 되돌아와 덮인다. */
-  function turnPage(g, dir, sx){
-    const ghost = document.querySelector('.cal-ghost');
-    if(!g || !ghost || !ghost.offsetWidth) return;
-    if(g._turnStop) g._turnStop();
-    ghost._curl = true; g._turning = true;
-    g.classList.remove('flip-next', 'flip-prev');
-    ghost.style.animation = 'none'; ghost.style.zIndex = dir > 0 ? '2' : '';
-    const T = 900, N = 26, page = dir > 0 ? ghost : g, under = dir > 0 ? g : ghost, anims = [], shades = [];
-    const W = page.offsetWidth, H = page.offsetHeight, cx = W / 2, cy = H / 2, P = Math.max(1400, W * 3.4);
-    const items = [...page.children].filter(c => c.offsetWidth), ox = g === page ? g.offsetLeft : 0, oy = g === page ? g.offsetTop : 0;
-    // 칸의 자리 (달력 왼쪽 위 기준) → 열
-    const at = items.map(c => ({ c, x: c.offsetLeft, y: c.offsetTop }));
-    if(getComputedStyle(page).position === 'static') at.forEach(o => { o.x -= ox; o.y -= oy; });
-    const xs = [...new Set(at.map(o => Math.round(o.x)))].sort((a, b) => a - b);
-    const smooth = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
-    // 시각마다 각 열의 각도와 이어진 자리를 미리 셈해 둔다
-    const frames = Array.from({ length: N + 1 }, (_, i) => {
-      const e = 1 - Math.pow(1 - i / N, 1.7), p = dir > 0 ? e : 1 - e, cols = [];   // 바로 움직이기 시작해 끝에서 가라앉는다
-      let X = 0, Z = 0, edge = 0;
-      xs.forEach((x, k) => {
-        const lead = 1 - (k + 1) / xs.length, th = Math.PI / 2 * smooth(p * 1.34 - .34 * lead), w = (k + 1 < xs.length ? xs[k + 1] : W) - x;
-        cols.push({ X, Z, th });
-        X += w * Math.cos(th); Z += w * Math.sin(th);
-        edge = Math.max(edge, cx + (X - cx) * P / (P - Z));
-      });
-      return { cols, edge };
-    });
-    const opt = { duration: T, easing: 'linear', fill: 'both' };
-    at.forEach(o => {
-      const k = xs.indexOf(Math.round(o.x)); if(k < 0) return;
-      const dow = o.c.classList.contains('dow');
-      o.c.style.transformOrigin = (cx - o.x) + 'px ' + (cy - o.y) + 'px';
-      anims.push(o.c.animate(frames.map(f => { const q = f.cols[k]; return {
-        transform: 'perspective(' + P + 'px) translate3d(' + (q.X - cx).toFixed(2) + 'px,0,' + q.Z.toFixed(2) + 'px) rotateY(' + (-q.th * 180 / Math.PI).toFixed(2) + 'deg) translateX(' + (cx - o.x).toFixed(2) + 'px)',
-        opacity: dow ? Math.pow(Math.cos(q.th), 5) : smooth((Math.cos(q.th) - .04) / .4) }; }), opt));   // 요일 글자는 위 월 선택 줄에 겹치기 전에 먼저 흐려진다
-      if(!o.c.classList.contains('cell') || o.c.classList.contains('empty')) return;
-      // 들릴수록 그늘이 진다
-      const sh = document.createElement('span'); sh.setAttribute('aria-hidden', 'true');
-      sh.style.cssText = 'position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(24,34,58,.26),rgba(24,34,58,.08))';
-      o.c.append(sh); shades.push(sh);
-      anims.push(sh.animate(frames.map(f => ({ opacity: Math.sin(f.cols[k].th) })), opt));
-    });
-    const M = 40;   // 칸 그림자·왕관이 잘리지 않게 바깥 여유
-    anims.push(under.animate(frames.map(f => ({ clipPath: 'inset(-' + M + 'px -' + M + 'px -' + M + 'px ' + (f.edge >= W - .5 ? W + M : f.edge < 1 ? -M : f.edge).toFixed(1) + 'px)' })), opt));
-    if(sx) anims.push(ghost.animate([{ transform: 'translateX(' + sx + 'px)' }, { transform: 'none' }], { duration: 200, easing: GTL_EASE.out }));
-    let live = true;
-    const stop = g._turnStop = () => {
-      if(!live) return; live = false; g._turning = false; g._turnStop = null;
-      anims.forEach(a => a.cancel()); shades.forEach(e => e.remove()); at.forEach(o => { o.c.style.transformOrigin = ''; }); ghost.remove();
-    };
-    anims[0].onfinish = stop; setTimeout(stop, T + 200);
-    // 폰은 위쪽 오늘 카드 높이가 바뀌며 달력이 움직인다 — 지난 장도 새 달력 자리를 따라간다
-    const follow = () => {
-      if(!live) return; if(!ghost.isConnected) return stop();
-      const d = g.getBoundingClientRect().top - ghost.getBoundingClientRect().top;
-      if(Math.abs(d) > .3) ghost.style.top = parseFloat(ghost.style.top) + d + 'px';
-      requestAnimationFrame(follow);
-    };
-    follow();
   }
 
   /* ---------- 투표 물결: 누른 자리에서 물결 고리가 퍼지며 그 줄의 유리가 한 번 출렁인다 ----------
