@@ -138,7 +138,12 @@
   .lgfx .today-card .today-row,.lgfx .modal .inp,.lgfx .modal .btn,.lgfx .modal button.lm-add,.lgfx .lgac-it,.lgfx .lgac-ink{border-radius:12px!important}
   .lgfx .lgac{border-radius:18px}
   .lgfx .modal{border-radius:28px!important}
-  @media (max-width:720px){.lgfx .title-bar,.lgfx .today-card,.lgfx .dinner-banner{border-radius:20px!important}.lgfx .cell{border-radius:11px!important}}
+  @media (max-width:720px){.lgfx .title-bar,.lgfx .today-card,.lgfx .dinner-banner{border-radius:20px!important}.lgfx .cell{border-radius:11px!important}
+    /* 폰: 스크롤되는 글자가 상단 바에 겹쳐 보이지 않게 판을 더 채우고, 칸도 조금 더 하얗게 해 아이콘·날짜가 또렷하게 */
+    :root:not([data-theme="dark"]).lgfx[data-glass="on"] .title-bar{background:color-mix(in oklch,var(--surface-solid) 90%,transparent)!important}
+    [data-theme="dark"].lgfx[data-glass="on"] .title-bar{background:color-mix(in oklch,var(--surface) 92%,transparent)!important}
+    :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):not(.today):not(.wknd):not(.hol):not(.off){background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.52))}
+    :root{--lg-side:0px}.window-body{padding-left:0!important;padding-right:0!important}}
   /* 월 목록 — 글자는 진하게, 지금 달은 흰 알약, 후보 있는 달은 점 */
   .lgfx[data-glass="on"] .tabs-wrap{background:color-mix(in oklch,var(--surface) 56%,transparent)!important}
   .lgfx .tabs-wrap .tab{color:var(--text)!important;font-weight:600;transition:background-color .2s,box-shadow .2s}

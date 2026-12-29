@@ -109,6 +109,7 @@
     if(still() || !s) return;
     g.querySelectorAll('.chip[data-eid]').forEach(c => {
       if(s.chips.has(c.dataset.eid)) return;
+      if(!c.offsetWidth) c = c.closest('.cell').querySelector('.chip');  // 폰은 칸마다 아이콘 하나만 보인다
       c.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }],
         { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       setTimeout(() => sonar(c), 140);
