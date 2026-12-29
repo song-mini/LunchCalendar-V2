@@ -35,6 +35,10 @@
     --ease:      cubic-bezier(.25, 1, .4, 1);
     --ease-out:  cubic-bezier(.22, 1, .36, 1);
     --ease-spring: cubic-bezier(.3, 1.12, .45, 1);
+    /* 움직임 곡선은 이 네 개(나타남 out · 사라짐 in · 오감 io · 튕김 pop)와 스프링만 쓴다. JS 는 같은 값의 GTL_EASE */
+    --ease-in:  cubic-bezier(.4, 0, 1, 1);
+    --ease-io:  cubic-bezier(.45, .05, .55, .95);
+    --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
     --dur-fast: .15s;
     --dur:      .2s;
 
@@ -280,8 +284,8 @@
   .ti-circle-dot{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E"); }
   .ti-clipboard-list{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2'/%3E%3Cpath d='M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M9 12l.01 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3Cpath d='M9 16l.01 0'/%3E%3Cpath d='M13 16l2 0'/%3E%3C/svg%3E"); }
   .ti-cloud{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'/%3E%3C/svg%3E"); }
+  .ti-crown{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z'/%3E%3C/svg%3E"); }
   .ti-dice-5{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='8' cy='8' r='1.5'/%3E%3Ccircle cx='16' cy='8' r='1.5'/%3E%3Ccircle cx='12' cy='12' r='1.5'/%3E%3Ccircle cx='8' cy='16' r='1.5'/%3E%3Ccircle cx='16' cy='16' r='1.5'/%3E%3C/g%3E%3C/svg%3E"); }
-  .ti-heart-filled{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z'/%3E%3C/svg%3E"); }
   .ti-help{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M12 17l0 .01'/%3E%3Cpath d='M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4'/%3E%3C/svg%3E"); }
   .ti-info-circle{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 9h.01'/%3E%3Cpath d='M11 12h1v4h1'/%3E%3C/svg%3E"); }
   .ti-map-pin{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0'/%3E%3Cpath d='M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z'/%3E%3C/svg%3E"); }
@@ -293,7 +297,6 @@
   .ti-thumb-up{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3'/%3E%3C/svg%3E"); }
   .ti-tools-kitchen-2{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12zm0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3'/%3E%3C/svg%3E"); }
   .ti-trash{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l16 0'/%3E%3Cpath d='M10 11l0 6'/%3E%3Cpath d='M14 11l0 6'/%3E%3Cpath d='M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12'/%3E%3Cpath d='M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3'/%3E%3C/svg%3E"); }
-  .ti-trophy{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21l8 0'/%3E%3Cpath d='M12 17l0 4'/%3E%3Cpath d='M7 4l10 0'/%3E%3Cpath d='M17 4v8a5 5 0 0 1 -10 0v-8'/%3E%3Cpath d='M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3C/svg%3E"); }
   .ti-x{ --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6l-12 12'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E"); }
 
   /* ============================================================
@@ -991,7 +994,7 @@
     animation: twk-in .46s var(--ease-spring) both;
     transform-origin: top left;
   }
-  .twk-panel.closing { animation: twk-out .2s cubic-bezier(.4, 0, .8, .4) forwards; pointer-events: none; }
+  .twk-panel.closing { animation: twk-out .2s var(--ease-in) forwards; pointer-events: none; }
   @keyframes twk-in {
     0%   { opacity: 0; transform: translateY(-10px) scale(.62, .5); }
     30%  { opacity: 1; }
@@ -1038,7 +1041,7 @@
   }
   .twk-title .ti { font-size: 16px; color: var(--text-2); }
   .twk-close {
-    width: 28px; height: 28px; border-radius: var(--r-sm);
+    width: 28px; height: 28px; border-radius: 9999px;
     border: 0; background: transparent; cursor: pointer;
     color: var(--text-3); display: grid; place-items: center;
     transition: all var(--dur-fast) var(--ease-out);
@@ -1234,15 +1237,15 @@
   .sync-dot.error { background:#e5484d; box-shadow: 0 0 0 3px rgba(229,72,77,.16); }
   /* 저장이 끝난 순간 — 점이 살짝 커지며 체크로 바뀌었다가 다시 점으로 (1.4초, 한 번) */
   .sync-dot{ position: relative; }
-  .sync-dot.saved{ animation: sync-saved 1.4s cubic-bezier(.22,1,.36,1); }
+  .sync-dot.saved{ animation: sync-saved 1.4s var(--ease-out); }
   .sync-dot.saved::after{ content:""; position:absolute; left:50%; top:45%; width:4px; height:7px; border:solid #fff; border-width:0 1.6px 1.6px 0;
-    transform: translate(-50%,-50%) rotate(45deg) scale(.4); opacity:0; animation: sync-check 1.4s cubic-bezier(.22,1,.36,1); }
+    transform: translate(-50%,-50%) rotate(45deg) scale(.4); opacity:0; animation: sync-check 1.4s var(--ease-out); }
   @keyframes sync-saved{ 0%{ transform:scale(1); } 18%,70%{ transform:scale(2.1); } 100%{ transform:scale(1); } }
   @keyframes sync-check{ 0%,10%{ opacity:0; transform:translate(-50%,-50%) rotate(45deg) scale(.4); } 26%,66%{ opacity:1; transform:translate(-50%,-50%) rotate(45deg) scale(.5); } 82%,100%{ opacity:0; } }
   @media (prefers-reduced-motion: reduce){ .sync-dot.saved, .sync-dot.saved::after{ animation: none; } }
 
   .icon-btn{
-    width: 32px; height: 32px; border: 1px solid var(--bd); border-radius: var(--r-sm);
+    width: 32px; height: 32px; border: 1px solid var(--bd); border-radius: 9999px;
     background: var(--surface-solid); cursor: pointer;
     display:flex; align-items:center; justify-content:center;
     color: var(--text-2);
@@ -1471,17 +1474,20 @@
   .cell.wknd{ background: var(--wk-bg); border-color: var(--wk-bd); }
   .cell.hol{ background: var(--hol-bg); border-color: var(--hol-bd); }
   .cell.off{ background: var(--off-bg); border-color: var(--off-bd); }
+  /* 오늘 — 왼쪽 위젯의 오늘 동그라미와 같은 강조색 */
   .cell.today{
+    --today-bg: color-mix(in oklch, var(--accent) 4%, var(--surface-solid));   /* 공휴일 칸(분홍)과 헷갈리지 않게 옅게 */
     background: var(--today-bg);
-    border: 1.5px solid var(--teal);
+    border: 1.5px solid var(--accent);
   }
+  [data-theme="dark"] .cell.today{ --today-bg: color-mix(in oklch, var(--accent) 7%, transparent); }
 
   /* 다크 — 칸 경계가 배경에 묻혀 칸 구분이 안 되던 것: 테두리를 한 단계 진하게 + 위쪽 빛 한 줄 */
   [data-theme="dark"] .cell{ background: var(--surface-2); border-color: var(--bd-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.25); }
   [data-theme="dark"] .cell.wknd{ background: var(--wk-bg); border-color: var(--wk-bd); }
   [data-theme="dark"] .cell.hol{ background: var(--hol-bg); border-color: var(--hol-bd); }
   [data-theme="dark"] .cell.off{ background: var(--off-bg); border-color: var(--off-bd); }
-  [data-theme="dark"] .cell.today{ background: var(--today-bg); border-color: var(--teal); }
+  [data-theme="dark"] .cell.today{ background: var(--today-bg); border-color: var(--accent); }
   /* 다크의 .cell 배경 규칙이 빈 칸(이전·다음 달 자리)까지 칠하던 것 */
   [data-theme="dark"] .cell.empty{ background: transparent; border: none; box-shadow: none; }
 
@@ -1491,13 +1497,13 @@
     position: absolute; inset: -1.5px;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow: 0 0 0 4px var(--teal-glow);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 24%, transparent);
     opacity: 0;   /* 예전엔 계속 깜빡였다 — 이제 '오늘로 가기' 때만 한 번 (.cell.today.ping) */
   }
-  .cell.today.ping::before{ animation: today-ring-pulse 1.1s cubic-bezier(.45, .05, .55, .95) 2; }
+  .cell.today.ping::before{ animation: today-ring-pulse 1.1s var(--ease-io) 2; }
 
   .dn{ font-family: var(--ff-numeric); font-size: 16px; line-height: 1; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; color: var(--text-2); }
-  .cell.today .dn{ color: var(--teal); }
+  .cell.today .dn{ color: var(--accent); }
   .dn.sun{ color: var(--sun); }
   .dn.sat{ color: var(--sat); }
 
@@ -1531,9 +1537,9 @@
   .chip-count { margin-top: 2px; font-family: var(--ff-numeric); font-size: 10.5px; color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
   .chip-count.voted { color: var(--accent); }
   /* 새 1위 — 테두리가 한 번 반짝이고 왕관이 살짝 튐 */
-  .top-new { animation: topNew .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .top-new { animation: topNew .9s var(--ease-out) both; }
   .top-new .rank .ti { display: inline-block; }
-  .top-new .chip-crown, .top-new .erank, .top-new .rank .ti { animation: topCrown .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+  .top-new .chip-crown, .top-new .erank, .top-new .rank .ti { animation: topCrown .5s var(--ease-pop) both; }
   @keyframes topNew {
     0%   { outline: 2px solid color-mix(in srgb, var(--accent) 0%, transparent); outline-offset: 0; }
     22%  { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 1px; }
@@ -1543,7 +1549,9 @@
   @media (prefers-reduced-motion: reduce){ .top-new, .top-new .chip-crown, .top-new .erank, .top-new .rank .ti { animation: none; } }
   /* 폰 전용 표시 — 식기 아이콘 + 후보 수 (글자는 칸을 눌러 여는 창에서) */
   .chip-ic, .chip-n, .ym-toggle { display: none; }
-  .chip-crown { font-size: 10px; flex-shrink: 0; line-height: 1; display: inline-block; }
+  .chip-crown { font-size: 11px; flex-shrink: 0; line-height: 1; display: inline-block; margin-top: 2px; color: #d4a02b; }
+  .chip-crown .ti { display: block; }
+  .msub .ti-thumb-up { font-size: 12px; vertical-align: -1px; }
   .vote-num { display: inline-block; vertical-align: bottom; overflow: hidden; }
   .vote-num.rolling { animation: vote-roll .25s var(--ease-spring); }
 
@@ -1610,7 +1618,7 @@
   .mtitle{ font-family: var(--ff-display); font-size: 16px; font-weight: 600; letter-spacing: -.32px; color: var(--text); }
   .msub{ margin-top: 3px; font-size: 12px; color: var(--text-3); }
   .mclose{
-    width: 30px; height: 30px; border: 0; border-radius: var(--r-sm);
+    width: 30px; height: 30px; border: 0; border-radius: 9999px;
     background: transparent; cursor: pointer; color: var(--text-2);
     display:flex; align-items:center; justify-content:center;
     transition: all var(--dur-fast) var(--ease-out);
@@ -1679,14 +1687,14 @@
   .evote:hover i{ transform: scale(1.15) rotate(-8deg); }
 
   .edel{
-    width: 26px; height: 26px; border: 0; border-radius: var(--r-sm);
+    width: 26px; height: 26px; border: 0; border-radius: 9999px;
     background: transparent; cursor: pointer; color: var(--text-3);
     display:flex; align-items:center; justify-content:center;
     transition: all var(--dur-fast) var(--ease-out);
   }
   .edel:hover{ background: var(--hol-bg); color: var(--hol-t); }
   .emap{
-    width: 26px; height: 26px; border-radius: var(--r-sm); color: var(--text-3);
+    width: 26px; height: 26px; border-radius: 9999px; color: var(--text-3);
     display:flex; align-items:center; justify-content:center; text-decoration: none;
     transition: all var(--dur-fast) var(--ease-out);
   }
@@ -1797,7 +1805,7 @@
   .erow.dice-winner { animation: dice-winner 1.4s var(--ease-spring); border-color: var(--teal); }
   .evote.popping i { animation: vote-pop .5s var(--ease-spring); display: inline-block; }
   .evote.bumping { animation: count-bump .35s var(--ease-spring); }
-  .erow.removing {
+  .erow.removing, .pm-row.removing {
     animation: row-collapse .28s var(--ease-out) forwards;
     overflow: hidden; pointer-events: none;
   }
@@ -1824,7 +1832,7 @@
   .erow .edit-form .inp { padding: 0 10px; height: 32px; font-size: 12.5px; }
   .erow .edit-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
   .eedit, .esave, .ecancel {
-    width: 26px; height: 26px; border: 0; border-radius: var(--r-sm);
+    width: 26px; height: 26px; border: 0; border-radius: 9999px;
     background: transparent; cursor: pointer; color: var(--text-3);
     display:flex; align-items:center; justify-content:center;
     transition: all var(--dur-fast) var(--ease-out);
@@ -1959,11 +1967,8 @@
   .pm-warn{ margin-bottom: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--off-bg); color: var(--off-t); }
   .pm-top{ display: flex; gap: 8px; margin-bottom: 10px; }
   .pm-search{ flex: 1; min-width: 0; }
-  .pm-add{
-    flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 0 14px; border: 0; border-radius: var(--r-sm);
-    background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .pm-add[disabled]{ opacity: .35; cursor: default; }
+  .pm-add{ flex: none; height: 40px; }
+  .pm-add[disabled]{ opacity: .35; cursor: default; transform: none; }
   .pm-del{
     display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 9999px;
     background: transparent; color: var(--text-3); cursor: pointer;
@@ -1972,7 +1977,7 @@
   .pm-list{ max-height: min(56vh, 460px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
   .pm-row{
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--bd);
+    padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--bd);
   }
   .pm-row.hidden-place .pm-name span{ color: var(--text-3); text-decoration: line-through; }
   .pm-name{ display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -2002,7 +2007,7 @@
   .erow.winner .erank{
     background: linear-gradient(135deg, #f2c94c, #d4a02b);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 6px -2px rgba(212,160,43,.5);
-    font-size: 13px;
+    color: #4a3200; font-size: 14px;
   }
   .einfo{ flex: 1; min-width: 0; }
   .eacts{ display: flex; gap: 2px; flex-shrink: 0; align-items: center; }
@@ -2075,7 +2080,7 @@
   .ds-day.empty{ visibility: hidden; }
   .ds-day.today-mark::after{
     content: ''; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
-    width: 4px; height: 4px; border-radius: 50%; background: var(--teal);
+    width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
   }
   .ds-day.sel{
     background: linear-gradient(180deg, color-mix(in oklch, var(--accent) 86%, white), var(--accent));
@@ -2193,8 +2198,8 @@
   }
   /* 0.12초 만에 쾅 내려찍고(가속) 눌렸다가 두 번 작게 튀며 자리 잡음 */
   @keyframes stamp-in{
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-24deg); filter: blur(2px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-    26%  { opacity: 1; transform: translate(-50%, -50%) scale(.88) rotate(-10deg); filter: none; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-24deg); filter: blur(2px); animation-timing-function: var(--ease-in); }
+    26%  { opacity: 1; transform: translate(-50%, -50%) scale(.88) rotate(-10deg); filter: none; animation-timing-function: var(--ease-out); }
     46%  { transform: translate(-50%, -50%) scale(1.07) rotate(-11.5deg); animation-timing-function: ease-in-out; }
     66%  { transform: translate(-50%, -50%) scale(.97) rotate(-10.8deg); animation-timing-function: ease-in-out; }
     84%  { transform: translate(-50%, -50%) scale(1.015) rotate(-11deg); }
@@ -2293,7 +2298,7 @@
     position: absolute; top: 0; left: 0;
     width: 7px; height: 11px; border-radius: 2px;
     opacity: 0;
-    animation: confetti-fall 1.5s cubic-bezier(.22,1,.36,1) forwards;
+    animation: confetti-fall 1.5s var(--ease-out) forwards;
     will-change: transform, opacity;
   }
   .confetti-emoji{
@@ -2301,7 +2306,7 @@
     font-size: 19px; line-height: 1;
     opacity: 0;
     pointer-events: none;
-    animation: confetti-fall 1.8s cubic-bezier(.22,1,.36,1) forwards;
+    animation: confetti-fall 1.8s var(--ease-out) forwards;
     will-change: transform, opacity;
   }
   @keyframes confetti-fall {
@@ -2316,7 +2321,7 @@
     background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.8) 0%, rgba(255,255,255,.4) 35%, rgba(255,255,255,0) 70%);
     filter: blur(2.5px);
     opacity: 0;
-    animation: steam-rise 1.8s cubic-bezier(.32,.0,.4,1) forwards;
+    animation: steam-rise 1.8s var(--ease-out) forwards;
     will-change: transform, opacity;
   }
   [data-theme="dark"] .steam-wisp{
@@ -2979,6 +2984,14 @@
    팀 GTL 캘린더 — 메인 스크립트 (데이터 로드 · 실시간 · 렌더 · 모달)
 ================================================================== */
 
+// CSS 의 --ease-* 와 같은 값 (WAAPI 는 var() 를 못 읽는다). polish.js · fx.js · motion.js 도 이걸 쓴다
+const GTL_EASE = {
+  out: 'cubic-bezier(.22, 1, .36, 1)',      // 나타남·자리 잡음
+  in:  'cubic-bezier(.4, 0, 1, 1)',         // 사라짐
+  io:  'cubic-bezier(.45, .05, .55, .95)',  // 한쪽에서 다른 쪽으로
+  pop: 'cubic-bezier(.34, 1.56, .64, 1)',   // 튕김
+};
+
 const YEAR_START = 2026;
 const YEAR_END   = 2030;
 const YEARS = (()=>{ const a=[]; for(let y=YEAR_START; y<=YEAR_END; y++) a.push(y); return a; })();
@@ -3128,7 +3141,7 @@ function showConfirm(msg, confirmLabel){
       m.animate([
         { opacity: 0, transform: 'scale(0.96) translateY(8px)' },
         { opacity: 1, transform: 'scale(1) translateY(0)' }
-      ], { duration: 280, easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.1)' });
+      ], { duration: 280, easing: GTL_EASE.out });
     });
   });
 }
@@ -3154,7 +3167,7 @@ function resolveConfirm(ev, ov, val){
       { opacity: 0, transform: 'scale(0.97) translateY(4px)' }
     ], {
       duration: 200,
-      easing: 'cubic-bezier(.45, .05, .55, .95)',
+      easing: GTL_EASE.io,
       fill: 'forwards'
     });
     anim.onfinish = finalize;
@@ -3438,6 +3451,7 @@ async function loadDinners(){
     const byPlace = {};
     vRes.data.forEach(v => (byPlace[v.place_id] = byPlace[v.place_id]||new Set()).add(v.voter_id));
     pRes.data.forEach(p => {
+      if(_pendingDeletes.has('d'+p.id)) return;   // 되돌리기를 기다리는 삭제는 다시 살리지 않는다
       const d = list.find(x => x.id === p.dinner_id);
       if(d) d.places.push({ id:p.id, name:p.name, memo:p.memo||'', voters: byPlace[p.id]||new Set() });
     });
@@ -3653,74 +3667,67 @@ async function updateEntryAsync(entryId, name, memo){
 // 줄 접힘 애니메이션을 기다리는 시간. 효과 레이어(fx.js)가 켜져 있으면 줄을 접지 않고 제자리에서 흩뜨리므로
 // 금방 다시 그려 아래 줄이 바로 올라오게 한다.
 function _removeWait(){ return document.documentElement.classList.contains('lgfx') && !prefersReducedMotion() ? 70 : 240; }
-// 행 삭제 (점심 후보·회식 장소 공통) — 줄이 접히는 애니메이션 뒤 화면에서 먼저 빼고,
-// 저장이 실패하면 제자리에 되돌린다. detach() 는 로컬 데이터에서 빼고 되돌리는 함수를 돌려준다.
-async function _deleteRow(rowId, table, id, detach){
-  const els = document.querySelectorAll('[data-eid="'+rowId+'"], [data-entry-id="'+rowId+'"]');
-  els.forEach(el => el.classList.add('removing'));
-  if(els.length){ await new Promise(r => setTimeout(r, _removeWait())); }
-  const restore = detach();
-  if(restore) rerender();
-  setSyncState('sv');
-  const { error } = await sb.from(table).delete().eq('id', id);
-  if(error){
-    if(restore) restore();
-    rerender(); setSyncState('err'); showToast('삭제 실패: '+error.message, 'err');
-    return;
-  }
-  setSyncState('ok');
-}
-// 점심 후보 삭제 — 확인창 대신 '되돌리기' 토스트. 화면에선 바로 빼고, 서버 삭제는 5초 뒤에 한다.
+// 후보 삭제(점심·회식 장소 공통) — 확인창 대신 '되돌리기' 토스트. 화면에선 바로 빼고, 서버 삭제는 5초 뒤에 한다.
 // 그 사이 되돌리기를 누르면 서버에는 아무 일도 없었던 것. 페이지를 떠나면 미뤄 둔 삭제를 바로 보낸다.
 const UNDO_MS = 5000;
-const _pendingDeletes = new Map();   // entryId -> run()
-async function deleteEntryWithUndo(entryId){
-  const f = findEntry(entryId); if(!f) return;
-  if(_pendingDeletes.has(entryId)) return;
-  const els = document.querySelectorAll('[data-eid="'+entryId+'"], [data-entry-id="'+entryId+'"]');
+const _pendingDeletes = new Map();   // 점심 후보 id 또는 'd'+장소 id -> run()
+// key: 화면의 data-eid 이자 대기 목록 키 · detach(): 로컬 데이터에서 빼고, 되돌리는 함수를 준다 · reinsert(): 이미 지워졌을 때 다시 넣기
+async function _deleteWithUndo({ key, name, table, id, detach, reinsert }){
+  if(_pendingDeletes.has(key)) return;
+  const els = document.querySelectorAll('[data-eid="'+key+'"], [data-entry-id="'+key+'"]');
+  if([...els].some(el => el.classList.contains('removing'))) return;   // 연타
   els.forEach(el => el.classList.add('removing'));
   if(els.length){ await new Promise(r => setTimeout(r, _removeWait())); }
-  const list = D[f.y][f.m][f.d].entries;
-  const i = list.indexOf(f.entry);
-  if(i >= 0) list.splice(i, 1);
+  const putBack = detach();
   rerender();
-  const restore = () => {
-    const l = ensureDay(f.y, f.m, f.d).entries;
-    if(!l.includes(f.entry)) l.splice(Math.min(f.idx, l.length), 0, f.entry);
-    rerender();
-  };
+  const restore = () => { putBack(); rerender(); };
   // pending → (deleting → deleted | failed) 또는 undone
   let state = 'pending', timer = null, runP = null;
   const run = () => {
     if(state !== 'pending') return runP;
     state = 'deleting';
     clearTimeout(timer);
-    _pendingDeletes.delete(entryId);
+    _pendingDeletes.delete(key);
     runP = (async () => {
       setSyncState('sv');
-      const { error } = await sb.from('entries').delete().eq('id', entryId);
+      const { error } = await sb.from(table).delete().eq('id', id);
       if(error){ state = 'failed'; restore(); setSyncState('err'); showToast('삭제 실패: '+error.message, 'err'); return; }
       state = 'deleted';
       setSyncState('ok');
     })();
     return runP;
   };
-  _pendingDeletes.set(entryId, run);
+  _pendingDeletes.set(key, run);
   timer = setTimeout(run, UNDO_MS);
-  showToast('\u2018' + f.entry.name + '\u2019 삭제했어요', null, {
+  showToast('\u2018' + name + '\u2019 삭제했어요', null, {
     icon: 'ti-trash', action: '되돌리기', duration: UNDO_MS,
     onAction: async () => {
       if(state === 'pending'){
         state = 'undone';
         clearTimeout(timer);
-        _pendingDeletes.delete(entryId);
+        _pendingDeletes.delete(key);
         restore();
         return;
       }
       // 탭을 옮기는 사이 삭제가 이미 저장됐으면 — 같은 후보와 표를 다시 넣는다
       if(state === 'deleting') await runP;
-      if(state === 'deleted') _reinsertEntry(f.y, f.m, f.d, f.entry);
+      if(state === 'deleted') reinsert();
     }
+  });
+}
+function deleteEntryWithUndo(entryId){
+  const f = findEntry(entryId); if(!f) return;
+  return _deleteWithUndo({
+    key: entryId, name: f.entry.name, table: 'entries', id: entryId,
+    detach: () => {
+      const list = D[f.y][f.m][f.d].entries, i = list.indexOf(f.entry);
+      if(i >= 0) list.splice(i, 1);
+      return () => {
+        const l = ensureDay(f.y, f.m, f.d).entries;
+        if(!l.includes(f.entry)) l.splice(Math.min(f.idx, l.length), 0, f.entry);
+      };
+    },
+    reinsert: () => _reinsertEntry(f.y, f.m, f.d, f.entry),
   });
 }
 async function _reinsertEntry(y, m, d, entry){
@@ -3906,7 +3913,7 @@ const _HERO_SPRING = (() => {
 function _morphSidebar(el, h0, ghost, oldRect, mode){
   if(prefersReducedMotion() || typeof el.animate !== 'function') return;
   const h1 = el.offsetHeight;
-  const easing = CSS.supports('animation-timing-function', 'linear(0, 1)') ? _HERO_SPRING : 'cubic-bezier(.22, 1, .36, 1)';
+  const easing = CSS.supports('animation-timing-function', 'linear(0, 1)') ? _HERO_SPRING : GTL_EASE.out;
   el.getAnimations().forEach(a => { if(a.id === 'hero-h') a.cancel(); });
   if(Math.abs(h1 - h0) > 2){
     const a = el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 700, easing });
@@ -3923,7 +3930,7 @@ function _morphSidebar(el, h0, ghost, oldRect, mode){
     ghost.animate([
       { opacity: 1, transform: 'none', filter: 'blur(0)' },
       { opacity: 0, transform: 'translateY(' + (mode === 'today' ? -10 : 10) + 'px) scale(.97)', filter: 'blur(4px)' }
-    ], { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).onfinish = () => ghost.remove();
+    ], { duration: 220, easing: GTL_EASE.in, fill: 'forwards' }).onfinish = () => ghost.remove();
   }
   const body = el.querySelector('.body-inner:not(.hero-ghost)');
   if(!body) return;
@@ -3932,7 +3939,7 @@ function _morphSidebar(el, h0, ghost, oldRect, mode){
     parts.forEach((c, i) => c.animate([
       { opacity: 0, transform: 'translateY(-8px)', filter: 'blur(3px)' },
       { opacity: 1, transform: 'none', filter: 'blur(0)' }
-    ], { duration: 380, delay: 120 + i * 50, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
+    ], { duration: 380, delay: 120 + i * 50, easing: GTL_EASE.out, fill: 'backwards' }));
     return;
   }
   // 이번 달로 돌아옴 — 제목 → 1위 카드 → 2~4위 → 버튼 순서로 위에서 톡톡 내려앉음
@@ -3954,7 +3961,7 @@ function _morphSidebar(el, h0, ghost, oldRect, mode){
     clip.appendChild(sh);
     lead.appendChild(clip);
     sh.animate([{ transform: 'translateX(-120%) skewX(-18deg)' }, { transform: 'translateX(320%) skewX(-18deg)' }],
-      { duration: 900, delay: 520, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both' }).onfinish = () => clip.remove();
+      { duration: 900, delay: 520, easing: GTL_EASE.io, fill: 'both' }).onfinish = () => clip.remove();
   }
 }
 function _renderSidebarHero(el){
@@ -3991,12 +3998,12 @@ function _renderSidebarHero(el){
 
   const leaderHTML = leader ? `
     <div class="today-leader" data-entry-id="${leader.id}"${leader.voters.size ? ' data-top="'+leader.id+'"' : ''} onclick="openModalForToday(${t.d})">
-      <div class="rank"><i class="ti ti-trophy"></i>1위</div>
+      <div class="rank"><i class="ti ti-crown"></i>1위</div>
       <div class="name">${esc(leader.name)}${skip && isRecent(leader) ? '<span class="recent-tag">최근</span>' : ''}</div>
       ${leader.memo ? '<div class="memo">'+esc(leader.memo)+'</div>' : ''}
       ${placeTagsHTML(leader.name)}
       <div class="vote-row">
-        <i class="ti ti-heart-filled"></i>
+        <i class="ti ti-thumb-up"></i>
         <span class="voter-count"><span class="vote-num">${leader.voters.size}</span>표</span>
       </div>
     </div>
@@ -4014,7 +4021,7 @@ function _renderSidebarHero(el){
         <div class="today-row${skip && isRecent(e) ? ' recent' : ''}" data-entry-id="${e.id}" onclick="openModalForToday(${t.d})">
           <span class="rk">${i + 2}.</span>
           <span class="nm">${esc(e.name)}${skip && isRecent(e) ? '<span class="recent-tag">최근</span>' : ''}</span>
-          <span class="vcnt"><i class="ti ti-heart-filled"></i><span class="vote-num">${e.voters.size}</span></span>
+          <span class="vcnt"><i class="ti ti-thumb-up"></i><span class="vote-num">${e.voters.size}</span></span>
         </div>
       `).join('')}
     </div>
@@ -4239,6 +4246,8 @@ function renderDscCal(){
       (dis?' disabled':'')+(taken?' title="이미 회식이 있는 날이에요"':'')+
       ' onclick="dscPick('+d+')">'+(taken?'🍻':d)+'</button>';
   }
+  // 늘 여섯 줄 — 달마다 줄 수가 달라 창 높이와 ‹ › 버튼 자리가 튀지 않게
+  for(let i=firstDay+dim;i<42;i++) out += '<span class="ds-day empty"></span>';
   g.innerHTML = out;
 
   // 이동 범위: 이번 달 ~ 마지막 지원 연도 12월
@@ -4272,6 +4281,12 @@ function dscNav(delta){
   if(idx < minIdx || idx > maxIdx) return;
   dscView = { y: YEARS[Math.floor(idx/12)], m: (idx%12)+1 };
   renderDscCal();
+  if(prefersReducedMotion()) return;
+  // 넘기는 방향에서 새 달이 밀려 들어온다
+  const slide = (el, px) => el && el.animate([{ transform: 'translateX(' + delta*px + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 320, easing: GTL_EASE.out });
+  document.querySelectorAll('#dscGrid .ds-day').forEach(el => slide(el, 36));
+  slide(document.getElementById('dscMonth'), 14);
 }
 
 function dscPick(d){
@@ -4372,14 +4387,39 @@ async function onAddDinnerPlaceClick(dinnerId){
   if(n) n.focus();
 }
 
-async function onDeleteDinnerPlaceClick(placeId){
-  const ok = await showConfirm('이 장소 후보를 삭제할까요?', '삭제');
-  if(!ok) return;
-  await _deleteRow('d'+placeId, 'dinner_places', placeId, () => {
-    const f = findDinnerPlace(placeId); if(!f) return null;
-    f.dinner.places.splice(f.idx, 1);
-    return () => f.dinner.places.splice(f.idx, 0, f.place);
+function onDeleteDinnerPlaceClick(placeId){
+  const f = findDinnerPlace(placeId); if(!f) return;
+  const dinnerId = f.dinner.id, place = f.place;
+  return _deleteWithUndo({
+    key: 'd'+placeId, name: place.name, table: 'dinner_places', id: placeId,
+    detach: () => {
+      const now = findDinnerPlace(placeId);
+      if(now) now.dinner.places.splice(now.idx, 1);
+      return () => {
+        const d = findDinner(dinnerId);   // 그사이 회식이 취소됐으면 되돌릴 곳이 없다
+        if(d && !findDinnerPlace(placeId)){ d.places.push(place); d.places.sort((a,b)=>a.id-b.id); }
+      };
+    },
+    reinsert: () => _reinsertDinnerPlace(dinnerId, place),
   });
+}
+async function _reinsertDinnerPlace(dinnerId, place){
+  if(!findDinner(dinnerId)) return;
+  setSyncState('sv');
+  const { data, error } = await sb.from('dinner_places').insert({
+    dinner_id: dinnerId, name: place.name, memo: place.memo||'', created_by: MY_VOTER_ID
+  }).select('id,dinner_id,name,memo').single();
+  if(error){ setSyncState('err'); showToast('되돌리기 실패: '+error.message, 'err'); return; }
+  const voters = [...place.voters];
+  if(voters.length){
+    const vr = await sb.from('dinner_votes').insert(voters.map(v => ({ place_id: data.id, voter_id: v })));
+    if(vr && vr.error) console.warn('표 되살리기 실패', vr.error);
+  }
+  const f = findDinnerPlace(data.id), d = findDinner(dinnerId);
+  if(f) voters.forEach(v => f.place.voters.add(v));
+  else if(d){ d.places.push({ id:data.id, name:data.name, memo:data.memo||'', voters:new Set(voters) }); d.places.sort((a,b)=>a.id-b.id); }
+  rerender();
+  setSyncState('ok');
 }
 
 function toggleDinnerVoteAsync(placeId){
@@ -4474,7 +4514,7 @@ function buildDinnerModalShellHTML(d){
             <i class="ti ti-calendar-x"></i>회식 취소
           </button>
           <span style="display:inline-flex;gap:8px">
-            <button class="btn btn-ghost" id="dinnerDiceBtn" type="button" onclick="rollDinnerDice()" style="display:none">🎲 골라줘</button>
+            <button class="btn btn-ghost" id="dinnerDiceBtn" type="button" onclick="rollDinnerDice()" style="display:none"><i class="ti ti-dice-5"></i>골라줘</button>
             <button class="btn btn-primary" type="button" onclick="onAddDinnerPlaceClick(${d.id})">
               <i class="ti ti-plus"></i>후보 추가
             </button>
@@ -4500,14 +4540,13 @@ function refreshDinnerModalContent(d, modalEl){
   modalEl = modalEl || document.querySelector('.modal[data-dinner-id="'+d.id+'"]');
   if(!modalEl) return;
   const sorted = d.places.slice().sort((a,b)=> (b.voters.size - a.voters.size) || (a.id - b.id));
-  const maxV = sorted.length ? sorted[0].voters.size : 0;
 
-  const html = sorted.length ? sorted.map(p => {
+  const html = sorted.length ? sorted.map((p, i) => {
     const v = p.voters.size, my = p.voters.has(MY_VOTER_ID);
-    const win = v > 0 && v === maxV;
+    const win = i === 0 && v > 0;
     return `
-    <div class="erow${win?' winner':''}" data-eid="d${p.id}">
-      ${win ? '<span class="chip-crown">👑</span>' : '<span class="edot"></span>'}
+    <div class="erow${win?' winner':''}" data-eid="d${p.id}"${win?' data-top="d'+p.id+'"':''}>
+      <div class="erank">${win?'<i class="ti ti-crown"></i>':(i+1)}</div>
       <div style="flex:1;min-width:0">
         <div class="ename">${esc(p.name)}</div>
         ${p.memo ? '<div class="ememo">'+esc(p.memo)+'</div>' : ''}
@@ -4676,7 +4715,7 @@ function sw(y, m){
   if(!glided && at && typeof at.animate === 'function' && !prefersReducedMotion()){
     at.animate(
       [{ transform: 'scale(.9)' }, { transform: 'scale(1)' }],
-      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+      { duration: 320, easing: GTL_EASE.out }
     );
   }
 }
@@ -4850,7 +4889,7 @@ function _rollYearLabel(oldY, newY){
     { transform: 'translateY(' + (dir * 70) + '%)', opacity: 0, filter: 'blur(3px)' },
     { transform: 'translateY(' + (dir * -8) + '%)', opacity: 1, filter: 'blur(0)', offset: .6 },
     { transform: 'none', opacity: 1, filter: 'blur(0)' }
-  ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  ], { duration: 420, easing: GTL_EASE.out });
 }
 
 function changeMonth(delta){
@@ -4998,9 +5037,9 @@ function render(animate){
       if(ci===0 && sorted.some(x => x.voters.has(MY_VOTER_ID))) c.classList.add('day-voted');  // 폰 아이콘 색 — 그날 어디든 투표했으면
       c.dataset.eid = e.id;
       if(isTop) c.dataset.top = e.id;
-      c.innerHTML=(isTop ? '<span class="chip-crown">👑</span>' : '<span class="chip-dot"></span>')+
+      c.innerHTML=(isTop ? '<span class="chip-crown"><i class="ti ti-crown"></i></span>' : '<span class="chip-dot"></span>')+
         '<span class="chip-txt">'+esc(e.name)+(e.memo?' · '+esc(e.memo):'')+'</span>'+
-        (v>0 ? '<span class="chip-count'+(my?' voted':'')+'">👍 <span class="vote-num">'+v+'</span></span>' : '')+
+        (v>0 ? '<span class="chip-count'+(my?' voted':'')+'"><i class="ti ti-thumb-up"></i><span class="vote-num">'+v+'</span></span>' : '')+
         (ci===0 ? '<span class="chip-ic"><i class="ti ti-tools-kitchen-2"></i></span><span class="chip-n">'+sorted.length+'</span>' : '');
       c.onclick=ev=>{ ev.stopPropagation(); openModal(dn); };
       cell.appendChild(c);
@@ -5034,7 +5073,7 @@ function render(animate){
   if(animate){
     // 리플이 퍼지기 시작할 때 진원지(오늘 칸)에서 소나 링을 쏜다
     const tc = g.querySelector('.cell.today');
-    if(tc) setTimeout(() => { if(tc.isConnected && window._sonar) window._sonar(tc, 'var(--teal)', 2); }, 240);
+    if(tc) setTimeout(() => { if(tc.isConnected && window._sonar) window._sonar(tc, 'var(--accent)', 2); }, 240);
     // 빅데이트 플립 등 첫 진입 연출은 한 번만
     setTimeout(() => document.documentElement.classList.add('intro-done'), 1200);
   }
@@ -5125,7 +5164,7 @@ function buildModalShellHTML(dn){
         <div class="mhdr">
           <div class="mhdr-titles">
             <div class="mtitle">${MN[cur]} ${dn}일 <span class="lm-dow">${dow}요일</span></div>
-            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · 👍 <b id="mVotes">0</b>표</span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
+            <div class="msub"><b id="mCount">0</b>개 후보<span id="mVotesWrap" hidden> · <i class="ti ti-thumb-up"></i> <b id="mVotes">0</b>표</span>${h?' · <span class="msub-hl">'+esc(h)+'</span>':''}${isOff?' · 공동 휴무':''}${dnr?' · 🍻 회식일':''}</div>
           </div>
           <button class="mclose" type="button" onclick="closeMod()" aria-label="닫기"><i class="ti ti-x"></i></button>
         </div>
@@ -5187,7 +5226,7 @@ function _flipPlay(root, sel, snap){
     el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }],
       CSS.supports('animation-timing-function', 'linear(0, 1)')
         ? { duration: 560, easing: _HERO_SPRING }      // 살짝 스프링 — 빈자리로 올라와 톡 자리 잡음
-        : { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        : { duration: 420, easing: GTL_EASE.out });
   });
 }
 // 표 수가 바뀌면 숫자가 굴러 바뀐다 (늘면 아래에서, 줄면 위에서 살짝 올라와 앉음),
@@ -5205,7 +5244,7 @@ function _fxSnap(root){
 function _rollNum(n, a, b){
   if(!n || typeof n.animate !== 'function' || isNaN(a) || isNaN(b) || a === b || prefersReducedMotion()) return;
   n.animate([{ transform: 'translateY(' + (b > a ? '.6em' : '-.6em') + ')', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    { duration: 280, easing: GTL_EASE.out });
 }
 function _fxPlay(root, s){
   if(!root || !s) return;
@@ -5272,7 +5311,7 @@ function refreshModalContent(dn, modalEl){
     }
     return `
     <div class="erow${win?' winner':''}" data-eid="${e.id}"${win?' data-top="'+e.id+'"':''}>
-      <div class="erank">${win?'👑':(i+1)}</div>
+      <div class="erank">${win?'<i class="ti ti-crown"></i>':(i+1)}</div>
       <div class="einfo">
         <div class="ename">${esc(e.name)}</div>
         ${e.memo?'<div class="ememo">'+esc(e.memo)+'</div>':''}
@@ -5509,11 +5548,23 @@ async function onPlaceAdd(){
   _refreshPlaceManager();
   showToast('\u2018' + st.name + '\u2019 추가했어요', 'ok');
 }
-function onPlaceRemove(name){
-  savePlace(name, { removed:true }).then(() => _refreshPlaceManager());
+async function onPlaceRemove(name, btn){
+  if(!_placesReady){ savePlace(name, {}); return; }   // 저장할 표가 없으면 안내만
+  const row = btn && btn.closest('.pm-row');
+  if(row){
+    if(row.classList.contains('removing')) return;
+    row.classList.add('removing');   // fx.js 가 이 표시를 보고 점심 후보처럼 흩어지게 한다
+    await new Promise(r => setTimeout(r, _removeWait()));
+  }
+  const set = removed => {
+    const saved = savePlace(name, { removed });
+    _refreshPlaceManager(true);      // 저장을 기다리지 않고 바로 — 아래 줄이 올라오거나 자리를 내준다
+    saved.then(() => _refreshPlaceManager());
+  };
+  set(true);
   showToast('\u2018' + name + '\u2019 목록에서 뺐어요', '', {
     icon: 'ti-trash', action: '되돌리기', duration: 5000,
-    onAction: () => savePlace(name, { removed:false }).then(() => _refreshPlaceManager()),
+    onAction: () => set(false),
   });
 }
 function placeRowsHTML(){
@@ -5524,7 +5575,7 @@ function placeRowsHTML(){
     const p = placeInfo(n) || { price:0, hidden:false };
     const nm = esc(n).replace(/'/g, '&#39;');
     const js = "'" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + "'";
-    return '<div class="pm-row' + (p.hidden ? ' hidden-place' : '') + '">' +
+    return '<div class="pm-row' + (p.hidden ? ' hidden-place' : '') + '" data-eid="p' + esc(_menuKey(n)) + '">' +
       '<div class="pm-name"><span>' + nm + '</span>' +
         '<a class="emap" href="' + mapUrl(n) + '" target="_blank" rel="noopener" aria-label="네이버지도"><i class="ti ti-map-pin"></i></a></div>' +
       '<div class="pm-ctrls">' +
@@ -5533,14 +5584,20 @@ function placeRowsHTML(){
         '</div>' +
         '<button type="button" class="pm-hide' + (p.hidden ? ' on' : '') + '" aria-pressed="' + p.hidden + '" onclick="savePlace(' + js + ',{hidden:' + !p.hidden + '})" title="랜덤 추가에서 빼기">' +
           '<span>랜덤 제외</span><span class="twk-switch"></span></button>' +
-        '<button type="button" class="pm-del" onclick="onPlaceRemove(' + js + ')" aria-label="목록에서 삭제" title="목록에서 삭제"><i class="ti ti-x"></i></button>' +
+        '<button type="button" class="pm-del" onclick="onPlaceRemove(' + js + ',this)" aria-label="목록에서 삭제" title="목록에서 삭제"><i class="ti ti-x"></i></button>' +
       '</div>' +
     '</div>';
   }).join('');
 }
-function _refreshPlaceManager(){
+function _refreshPlaceManager(move){
   const box = document.getElementById('pmList');
-  if(box) box.innerHTML = placeRowsHTML();
+  const html = placeRowsHTML();
+  // 내용이 그대로면 다시 그리지 않는다 — 저장이 끝나 한 번 더 불릴 때 올라오던 줄이 뚝 멈추지 않게
+  if(box && (box._html !== html || !box.firstChild)){
+    const snap = move ? _flipSnap(box, '.pm-row') : null;
+    box.innerHTML = box._html = html;
+    if(snap) _flipPlay(box, '.pm-row', snap);
+  }
   const add = document.getElementById('pmAdd');
   if(add) add.disabled = !_pmAddState().ok;
   const cnt = document.getElementById('pmCount');
@@ -5565,7 +5622,7 @@ function openPlaceManager(){
           <input class="inp pm-search" id="pmSearch" type="search" maxlength="30" placeholder="식당 검색 또는 새 식당 이름" autocomplete="off"
                  oninput="_pmQuery=this.value;_refreshPlaceManager()"
                  onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();onPlaceAdd()}" />
-          <button class="pm-add" id="pmAdd" type="button" onclick="onPlaceAdd()" disabled><i class="ti ti-plus"></i>추가</button>
+          <button class="btn btn-primary pm-add" id="pmAdd" type="button" onclick="onPlaceAdd()" disabled><i class="ti ti-plus"></i>추가</button>
         </div>
         <div class="pm-list" id="pmList">${placeRowsHTML()}</div>
       </div>
@@ -5726,7 +5783,7 @@ setInterval(() => {
       { transform: 'perspective(400px) rotateX(-90deg)', opacity: 0 },
       { transform: 'perspective(400px) rotateX(8deg)', opacity: 1, offset: .7 },
       { transform: 'none', opacity: 1 }
-    ], { duration: 700, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    ], { duration: 700, easing: GTL_EASE.out });
   }
 }, 60*1000);
 

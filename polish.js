@@ -42,7 +42,7 @@
         return '<div class="cp-row">' +
           '<span class="cp-dot'+(my?' voted':'')+'"></span>' +
           '<span class="cp-name">'+esc(e.name)+'</span>' +
-          (v>0 ? '<span class="cp-count'+(my?' voted':'')+'">👍 '+v+'</span>' : '') +
+          (v>0 ? '<span class="cp-count'+(my?' voted':'')+'"><i class="ti ti-thumb-up"></i> '+v+'</span>' : '') +
           '</div>';
       }).join('');
     const r = cell.getBoundingClientRect();
@@ -195,7 +195,7 @@
         Object.assign(d.style, { left: cx + 'px', top: cy + 'px', width: sz + 'px', height: sz + 'px' });
         getHost().appendChild(d);
         d.animate([{ transform: 'translate(-50%, -50%)', opacity: .9 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist * .7 + 'px)) scale(.6)', opacity: 0 }],
-          { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'forwards' }).onfinish = () => d.remove();
+          { duration: 420 + Math.random() * 200, easing: GTL_EASE.out, fill: 'forwards' }).onfinish = () => d.remove();
       }
     }, 120);
   }
@@ -260,7 +260,7 @@
      다시 쏙 들어간다. 콘텐츠를 찌그러뜨리는 scale 대신 clip-path 창을 칸 크기에서
      모달 크기로 넓히면서 위치만 옮긴다. 출발점이 없으면(키보드·설정 패널 등)
      살짝 기울어진 채 떠오르는 기본 진입. */
-  const ORIGIN_SEL = '.cell, .more-lnk, .today-leader, .today-row, .ti-add, .today-empty, .bd-wd, .dinner-banner, .dinner-tag, .help-btn, [data-twk-dinner-open]';
+  const ORIGIN_SEL = '.cell, .more-lnk, .today-leader, .today-row, .ti-add, .today-empty, .bd-wd, .dinner-banner, .dinner-tag, .icon-btn, [data-twk-dinner-open]';
   let _lastOrigin = null;   // 마지막 클릭 { el, t } — 모달을 연 클릭인지 시간으로 판별
   let _openOrigin = null;   // 지금 열린 모달의 출발점 — 닫을 때 다시 찾아 들어갈 단서들
   document.addEventListener('click', e => {
@@ -283,7 +283,7 @@
       entryId: row ? row.getAttribute('data-entry-id') : null,
       cls: el.classList.contains('dinner-banner') ? '.dinner-banner'
          : el.classList.contains('ti-add') ? '.today-card .ti-add'
-         : el.classList.contains('help-btn') ? '.help-btn' : null,
+         : el.getAttribute('onclick') ? '.title-bar .icon-btn[onclick="' + el.getAttribute('onclick') + '"]' : null,
     };
   }
   function visibleRect(el){
@@ -319,7 +319,7 @@
 
   // 폰(≤720px)에선 모달이 아래에서 올라오는 시트 — 위쪽 손잡이·제목 줄을 아래로 끌면 닫힌다
   const SHEET_MQ = matchMedia('(max-width: 720px)');
-  const SHEET_EASE = 'cubic-bezier(.2, .9, .25, 1)';
+  const SHEET_EASE = GTL_EASE.out;
   function bindSheetDrag(m){
     if(m._sheetDrag) return;
     m._sheetDrag = true;
@@ -388,20 +388,20 @@
           { ...from, opacity: 0 },
           { opacity: 1, offset: .2 },
           { ...MORPH_OPEN, opacity: 1 }
-        ], { duration: 520, easing: 'cubic-bezier(.2, .85, .25, 1)' });
+        ], { duration: 520, easing: GTL_EASE.out });
       } else {
         // 출발점이 없으면 제자리에서 살짝 커지며 나타난다 (예전의 3D 기울기는 걷어냄)
         m.animate([
           { opacity: 0, transform: 'scale(.96)' },
           { opacity: 1, transform: 'scale(1)' }
-        ], { duration: 380, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+        ], { duration: 380, easing: GTL_EASE.out });
       }
       // 내용은 창이 거의 열렸을 때 위에서부터 차례로 떠오른다
       [...m.children].forEach((c, i) => {
         c.animate([
           { opacity: 0, transform: 'translateY(4px)' },
           { opacity: 1, transform: 'translateY(0)' }
-        ], { duration: 340, delay: (or ? 110 : 80) + i * 45, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
+        ], { duration: 340, delay: (or ? 110 : 80) + i * 45, easing: GTL_EASE.out, fill: 'backwards' });
       });
     });
   }
@@ -427,20 +427,20 @@
       const from = m.style.transform || 'translateY(0)';
       m.style.transform = '';
       anim = m.animate([{ transform: from }, { transform: 'translateY(105%)' }],
-        { duration: dur, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' });
+        { duration: dur, easing: GTL_EASE.in, fill: 'forwards' });
     } else if(target){
       dur = 400;
       anim = m.animate([
         { ...MORPH_OPEN, opacity: 1 },
         { opacity: 1, offset: .72 },
         { ...morphFrom(m.getBoundingClientRect(), target.r), opacity: 0 }
-      ], { duration: dur, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' });
+      ], { duration: dur, easing: GTL_EASE.io, fill: 'forwards' });
     } else {
       dur = 200;
       anim = m.animate([
         { opacity: 1, transform: 'scale(1)' },
         { opacity: 0, transform: 'scale(.96)' }
-      ], { duration: dur, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+      ], { duration: dur, easing: GTL_EASE.in, fill: 'forwards' });
     }
     let done = false;
     const end = () => {
@@ -450,7 +450,7 @@
       if(target && target.el.isConnected && typeof target.el.animate === 'function'){
         target.el.animate(
           [{ transform: 'scale(.98)' }, { transform: 'scale(1)' }],
-          { duration: 320, easing: 'cubic-bezier(.2, .9, .25, 1)' }
+          { duration: 320, easing: GTL_EASE.out }
         );
         sonar(target.el, 'var(--accent)', 1);
       }

@@ -25,9 +25,9 @@
     pts[n] = '1'; return { e: 'linear(' + pts.join(',') + ')', ms: Math.round(raw.length * dt * 1000) };
   }
   const hasLinear = CSS.supports('animation-timing-function', 'linear(0, 1)');
-  const S_POP = hasLinear ? springCurve(.72, 17) : { e: 'cubic-bezier(.2,.9,.3,1.12)', ms: 420 };
-  const S_INK = hasLinear ? springCurve(.8, 24) : { e: 'cubic-bezier(.25,.9,.3,1.05)', ms: 300 };
-  const S_PRESS = hasLinear ? springCurve(.42, 22) : { e: 'cubic-bezier(.3,1.6,.5,1)', ms: 420 };
+  const S_POP = hasLinear ? springCurve(.72, 17) : { e: GTL_EASE.pop, ms: 420 };
+  const S_INK = hasLinear ? springCurve(.8, 24) : { e: GTL_EASE.pop, ms: 300 };
+  const S_PRESS = hasLinear ? springCurve(.42, 22) : { e: GTL_EASE.pop, ms: 420 };
   const anim = (el, kf, o) => {
     if (!el || !el.animate) return null;
     if (RM.matches) { const last = kf[kf.length - 1]; return el.animate([{ opacity: kf[0].opacity ?? 1 }, { opacity: last.opacity ?? 1 }], { duration: Math.min(160, o.ms || 160), fill: o.fill || 'none' }); }
@@ -74,7 +74,7 @@
     box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1.5px 0 rgba(30,45,80,.10),inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 .5px rgba(30,45,80,.16),0 22px 44px -22px rgba(25,40,80,.45),0 3px 8px -4px rgba(25,40,80,.18)!important}
   :root:not([data-theme="dark"]).lgfx .lg-shine{box-shadow:inset 0 16px 22px -16px rgba(255,255,255,1),inset 0 -12px 20px -14px rgba(30,45,80,.16)}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):not(.today):not(.wknd):not(.hol):not(.off){background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26))}
-  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){border-color:rgba(255,255,255,.7)}
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):not(.today){border-color:rgba(255,255,255,.7)}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(180deg,color-mix(in oklch,var(--wk-bg) 55%,transparent),color-mix(in oklch,var(--wk-bg) 30%,transparent))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):hover{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.45))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(30,45,80,.08),0 0 0 .5px rgba(30,45,80,.12),0 8px 18px -12px rgba(25,40,80,.32)}
@@ -89,9 +89,13 @@
   [data-theme="dark"].lgfx[data-glass="on"] .modal{background:color-mix(in oklch,var(--surface) 58%,transparent)!important;
     -webkit-backdrop-filter:blur(26px) saturate(160%) brightness(.86);backdrop-filter:blur(26px) saturate(160%) brightness(.86);border-color:rgba(255,255,255,.08)!important}
   /* 팝업 안 후보 줄·입력칸도 불투명 대신 얇은 유리 */
-  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea){background:rgba(255,255,255,.55)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(30,45,80,.1)}
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea,.st-tile,.pm-row){background:rgba(255,255,255,.55)!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(30,45,80,.1)}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .modal .erow:hover{background:rgba(255,255,255,.72)!important}
-  [data-theme="dark"].lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important}
+  [data-theme="dark"].lgfx[data-glass="on"] .modal :is(.erow,.inp,textarea,.st-tile,.pm-row){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important}
+  .lgfx .modal :is(.st-segs,.pm-price){background:rgba(30,45,80,.07);border-color:transparent}
+  [data-theme="dark"].lgfx .modal :is(.st-segs,.pm-price){background:rgba(255,255,255,.07)}
+  .lgfx .modal .st-bar{background:rgba(30,45,80,.09)}
+  [data-theme="dark"].lgfx .modal .st-bar{background:rgba(255,255,255,.09)}
   .lgfx .modal>.lg-shine::after,.lgfx .modal>.lg-shine .lg-rg{display:none}
   .lgfx .dow:not(.sun):not(.sat){color:color-mix(in oklch,var(--text) 72%,transparent)}
   #lgsnow{position:fixed;inset:0;width:100vw;height:100vh;z-index:61;pointer-events:none}
@@ -127,13 +131,13 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   [data-theme="dark"].lgfx .lg-shine::after{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 60%)}
   /* 호버: 칸이 살짝 떠오르며 날씨 색으로 빛난다 */
-  .lgfx[data-glass="on"] .cell:not(.empty){transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s,background-color .2s}
+  .lgfx[data-glass="on"] .cell:not(.empty){transition:transform .35s var(--ease-pop),box-shadow .3s,background-color .2s}
   .lgfx[data-glass="on"] .cell:not(.empty):hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 16px 30px -14px rgba(30,50,100,.38),0 0 30px -4px color-mix(in srgb,var(--wxA) 70%,transparent)}
   .lgfx .tabs-wrap .tab:not(.active):hover,.lgfx .title-bar .icon-btn:hover{background:rgba(255,255,255,.45)!important;box-shadow:0 0 16px -4px color-mix(in srgb,var(--wxA) 70%,transparent)}
   [data-theme="dark"].lgfx .tabs-wrap .tab:not(.active):hover{background:rgba(255,255,255,.1)!important}
   /* 모서리 통일 — 바깥 판 24 · 안쪽 카드 16 · 칸 14 · 작은 줄 12 · 알약 999 (안쪽 = 바깥 − 여백) */
   .lgfx .title-bar,.lgfx .today-card,.lgfx .dinner-banner{border-radius:24px!important}
-  .lgfx .today-card .today-leader,.lgfx .erow,.lgfx .dice-btn{border-radius:16px!important}
+  .lgfx .today-card .today-leader,.lgfx .erow,.lgfx .pm-row,.lgfx .st-tile,.lgfx .dice-btn{border-radius:16px!important}
   .lgfx .cell{border-radius:14px!important}
   .lgfx .today-card .today-row,.lgfx .modal .inp,.lgfx .modal .btn,.lgfx .modal button.lm-add,.lgfx .lgac-it,.lgfx .lgac-ink{border-radius:12px!important}
   .lgfx .lgac{border-radius:18px}
@@ -271,7 +275,7 @@
       const leg = first => {
         if (!m.isConnected) return; const nx = pick();
         const a = m.animate([{ transform: tf(cur), opacity: first ? 0 : cur.o }, { transform: tf(nx), opacity: nx.o }],
-          { duration: first ? rnd(1800, 2600) : rnd(9000, 18000), easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' });
+          { duration: first ? rnd(1800, 2600) : rnd(9000, 18000), easing: GTL_EASE.io, fill: 'forwards' });
         a.onfinish = () => { cur = nx; m.style.transform = tf(cur); m.style.opacity = cur.o; a.cancel(); leg(false); };
       };
       setTimeout(() => leg(true), i * 260);
@@ -906,10 +910,10 @@
   addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; px = e.clientX; py = e.clientY; pulseT = performance.now() + 350; kick(); }, { passive: true });
 
   /* ---------- 유리 위 버튼 누름 ---------- */
-  const PRESS = '.title-bar button,.tabs-wrap button,.tabs-wrap .tab,.today-card button,.toast button,.twk-panel button,.lgfx-sw button';
+  const PRESS = '.title-bar button,.modal button,.tabs-wrap button,.tabs-wrap .tab,.today-card button,.toast button,.twk-panel button,.lgfx-sw button';
   addEventListener('pointerdown', e => {
-    if (!ON || RM.matches) return; const b = e.target.closest(PRESS); if (!b) return;
-    const a = b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92,.9)' }], { duration: 120, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+    if (!ON || RM.matches) return; const b = e.target.closest(PRESS); if (!b || b.disabled) return;
+    const a = b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92,.9)' }], { duration: 120, easing: GTL_EASE.out, fill: 'forwards' });
     const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); a.cancel(); b.animate([{ transform: 'scale(.92,.9)' }, { transform: 'scale(1)' }], { duration: S_PRESS.ms, easing: S_PRESS.e }); };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }, true);
@@ -935,7 +939,7 @@
   .lgac-nm{flex:1;min-width:0;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lgac-nm mark{background:none;color:var(--accent,#d0603c);font-weight:700}
   .lgac-fly{position:fixed;z-index:100001;pointer-events:none;white-space:nowrap;font-weight:600;color:var(--accent,#d0603c)}
-  .lg-filled{animation:lgFill .7s cubic-bezier(.2,.8,.3,1)}
+  .lg-filled{animation:lgFill .7s var(--ease-out)}
   @keyframes lgFill{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--accent,#d0603c) 45%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 
 `;
@@ -1071,7 +1075,7 @@
   function close(instant) {
     if (!AC) return; const { el, inp } = AC; AC = null; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant');
     if (instant || RM.matches) { el.remove(); return; }
-    const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${el.classList.contains('up') ? 4 : -4}px) scale(.97)` }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${el.classList.contains('up') ? 4 : -4}px) scale(.97)` }], { duration: 150, easing: GTL_EASE.in, fill: 'forwards' });
     a.onfinish = () => el.remove();
   }
   function pick(i) {
@@ -1083,7 +1087,7 @@
       document.body.appendChild(fly);
       const tx = b.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) - a.left, ty = b.top + (b.height - a.height) / 2 - a.top;
       const sc = (parseFloat(cs.fontSize) || 15) / (parseFloat(getComputedStyle(nm).fontSize) || 15);
-      fly.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${tx}px,${ty}px) scale(${sc})`, opacity: 1, offset: .85 }, { transform: `translate(${tx}px,${ty}px) scale(${sc})`, opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = () => fly.remove();
+      fly.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${tx}px,${ty}px) scale(${sc})`, opacity: 1, offset: .85 }, { transform: `translate(${tx}px,${ty}px) scale(${sc})`, opacity: 0 }], { duration: 380, easing: GTL_EASE.out }).onfinish = () => fly.remove();
       inp.style.color = 'transparent'; setTimeout(() => { inp.style.color = ''; }, 320);
     }
     inp.value = name; inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1172,8 +1176,8 @@
   }
   function fallbackDel(g, r, el) {
     g.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(1.02,.9)', filter: 'brightness(1.15)', offset: .18 }, { transform: 'translateX(10px) scale(1,.96)', filter: 'blur(2px) brightness(1.3)' }],
-      { duration: 480, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
-    const m = g.animate([{ '--lgp': '-20%' }, { '--lgp': '-20%', offset: .1 }, { '--lgp': '110%' }], { duration: 480, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'forwards' });
+      { duration: 480, easing: GTL_EASE.out, fill: 'forwards' });
+    const m = g.animate([{ '--lgp': '-20%' }, { '--lgp': '-20%', offset: .1 }, { '--lgp': '110%' }], { duration: 480, easing: GTL_EASE.io, fill: 'forwards' });
     g.style.webkitMaskImage = g.style.maskImage = 'linear-gradient(90deg,transparent var(--lgp),#000 calc(var(--lgp) + 22%))';
     m.onfinish = () => g.remove(); setTimeout(() => g.remove(), 1200);
     setTimeout(() => dust(r, el.isConnected ? el : g), 110);
@@ -1237,7 +1241,7 @@
   const rlCss = `
   .lgr-card{position:relative;will-change:transform;background:var(--surface-solid)!important;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 .5px rgba(0,0,0,.08),0 10px 22px -12px rgba(20,30,60,.45)!important}
   .lgr-card.lgr-pick{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,white),0 0 26px -4px color-mix(in srgb,var(--accent) 55%,transparent),0 16px 30px -14px rgba(20,30,60,.5)!important}
-  .lgfx .erow.removing{animation:none!important}
+  .lgfx :is(.erow,.pm-row).removing{animation:none!important}
   .lgfx .dice-btn.lgr-spin .dice{animation:lgrDice .5s linear infinite}
   @keyframes lgrDice{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.lgfx .dice-btn.lgr-spin .dice{animation:none}}`;
@@ -1287,7 +1291,7 @@
     const tf = s => `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${s.r.toFixed(2)}deg) scale(${s.s.toFixed(3)})`;
     const live = [];
     const go = (i, to, ms, e, delay) => { const s = st[i]; const from = tf(s); Object.assign(s, to);
-      live.push(rows[i].animate([{ transform: from }, { transform: tf(s) }], { duration: ms, easing: e || 'cubic-bezier(.3,.8,.3,1)', delay: delay || 0, fill: 'forwards' })); };
+      live.push(rows[i].animate([{ transform: from }, { transform: tf(s) }], { duration: ms, easing: e || GTL_EASE.out, delay: delay || 0, fill: 'forwards' })); };
     rows.forEach(r => r.classList.add('lgr-card'));
     z();
     // 1) 모으기 — 아래 카드부터 차례로, 살짝 비뚤게
@@ -1298,8 +1302,8 @@
       const at = t + c * 210;
       setTimeout(() => {
         const i = order[order.length - 1]; const side = c % 2 ? 1 : -1;
-        go(i, { y: st[i].hy - lift, x: st[i].hx + side * 14, r: side * 9 }, 105, 'cubic-bezier(.3,0,.4,1)');
-        setTimeout(() => { order.unshift(order.pop()); z(); go(i, { y: st[i].hy + rnd(-2, 2), x: st[i].hx + rnd(-3, 3), r: rnd(-5, 5) }, 105, 'cubic-bezier(.2,.7,.3,1)'); }, 105);
+        go(i, { y: st[i].hy - lift, x: st[i].hx + side * 14, r: side * 9 }, 105, GTL_EASE.io);
+        setTimeout(() => { order.unshift(order.pop()); z(); go(i, { y: st[i].hy + rnd(-2, 2), x: st[i].hx + rnd(-3, 3), r: rnd(-5, 5) }, 105, GTL_EASE.out); }, 105);
       }, at);
     }
     t += 3 * 210 + 60;
@@ -1408,7 +1412,7 @@
   .lgopt .twk-switch{margin-left:auto}
   .lgopt.on .twk-switch{background:var(--accent)}
   .lgopt.on .twk-switch::after{transform:translateX(12px)}
-  .lgopt .twk-switch::after{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .lgopt .twk-switch::after{transition:transform .25s var(--ease-pop)}
   .lgopt[disabled]{opacity:.45;cursor:default}`;
   st.textContent = css + ACCSS + swCss + optCss + rlCss;
   const PREVIEW_UI = /[?&]fxpreview\b/.test(location.search); // 시간·날씨 미리보기 버튼은 ?fxpreview 일 때만 (실제 화면은 서울 실시간)

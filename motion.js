@@ -7,6 +7,7 @@
    - 저녁 불: 저녁·밤이 되면 칸마다 은은한 불이 오늘 칸부터 차례로 켜짐 (paper-lantern)
    - 후보 톡: 새 후보 칩이 0.6배에서 살짝 넘치며 커지고 링이 퍼짐 (transit-map 정거장)
    - 회식 태그 착지: 새 회식 태그가 위에서 내려앉으며 그림자가 또렷해지고 링 (transit-map 환승역)
+   - 새해: 1월 첫 주에 처음 열면 연도 숫자가 작년에서 올해로 한 번 굴러 넘어감
    - 회식 배너 펼침: 점 → 가는 선 → 양쪽으로 열림 → 글자 솟음 (art-deco)
    - D-day 맞춤: 숫자가 오른쪽부터 한 자리씩 자리를 잡음 (hologram-hud rolling value)
    - 하늘 수채 번짐: 날씨·시간대가 바뀌면 예전 하늘이 물결 앞면으로 번지며 걷힘 (watercolor) — fx.js 가 부름
@@ -42,7 +43,7 @@
   const mkey = () => curYear + '-' + cur;
   let lastKey = '';
   const hash = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
-  const SPRING_OUT = 'cubic-bezier(.34, 1.56, .64, 1)';
+  const SPRING_OUT = GTL_EASE.pop;
   const sonar = (el, c) => { if(window._sonar && el && el.isConnected) window._sonar(el, c || 'var(--accent)', 1); };
 
   /* ---------- 3. 공휴일 색연필 ---------- */
@@ -62,7 +63,7 @@
       const n = 12, jag = Array.from({ length: n + 1 }, (_, k) => (hash(k * 7.3 + +cell.dataset.dn) - .5) * 14);
       const poly = x => 'polygon(0 0, ' + jag.map((j, k) => (x + j).toFixed(1) + 'px ' + (k / n * 100).toFixed(1) + '%').join(', ') + ', 0 100%)';
       const delay = 300 + i++ * 140;
-      layer.animate([{ clipPath: poly(-16) }, { clipPath: poly(W + 16) }], { duration: 560, delay, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
+      layer.animate([{ clipPath: poly(-16) }, { clipPath: poly(W + 16) }], { duration: 560, delay, easing: GTL_EASE.io, fill: 'both' });
       // 다 칠하면 결이 가라앉아 원래 칸 색만 남는다
       const fade = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: delay + 560, fill: 'forwards' });
       const end = () => { cell.style.removeProperty('--hol-bg'); cell.style.removeProperty('isolation'); layer.remove(); };
@@ -86,7 +87,7 @@
         { clipPath: 'inset(0 0 0% 0)', opacity: 1, offset: .42 },
         { clipPath: 'inset(0 0 0% 0)', opacity: 1, offset: .62 },
         { clipPath: 'inset(0 0 0% 0)', opacity: 0 }
-      ], { duration: 1500, delay: 320, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
+      ], { duration: 1500, delay: 320, easing: GTL_EASE.io, fill: 'both' });
       a.onfinish = a.oncancel = () => { sh.remove(); cell.style.removeProperty('isolation'); };
       // 팻말: 위쪽 가운데 핀을 축으로 감쇠 진자처럼 흔들리다 멈춤
       const tag = cell.querySelector('.off-tag'); if(!tag) return;
@@ -111,7 +112,7 @@
       if(s.chips.has(c.dataset.eid)) return;
       if(!c.offsetWidth) c = c.closest('.cell').querySelector('.chip');  // 폰은 칸마다 아이콘 하나만 보인다
       c.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }],
-        { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        { duration: 300, easing: GTL_EASE.out });
       setTimeout(() => sonar(c), 140);
     });
     g.querySelectorAll('.cell[data-dn]').forEach(cell => {
@@ -122,7 +123,7 @@
         { transform: 'translateY(-6px) scale(1.15)', opacity: 1, filter: 'blur(.5px) drop-shadow(0 6px 5px rgba(0,0,0,.2))', offset: .7 },
         { transform: 'translateY(0) scale(1.08, .9)', filter: 'none', offset: .85 },
         { transform: 'none', filter: 'none' }
-      ], { duration: 460, easing: 'cubic-bezier(.55, 0, .7, .4)' });
+      ], { duration: 460, easing: GTL_EASE.in });
       setTimeout(() => sonar(t), 330);
     });
   }
@@ -152,7 +153,7 @@
     const clip = document.createElement('span'); clip.className = 'mo-clip';
     const inner = document.createElement('span'); inner.textContent = txt;
     clip.appendChild(inner); el.appendChild(clip);
-    inner.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 420, delay, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'both' });
+    inner.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 420, delay, easing: GTL_EASE.out, fill: 'both' });
   }
   const origSw = window.sw;
   if(typeof origSw === 'function'){
@@ -170,6 +171,52 @@
     };
   }
 
+  /* ---------- 새해: 1월 첫 주에 처음 열면 연도가 작년에서 올해로 한 번 굴러 넘어간다 (기기마다 한 해 한 번) ---------- */
+  const NY_KEY = 'gtl-ny';
+  let nyFrom = (() => {
+    const t = new Date(), y = t.getFullYear();
+    if(still() || t.getMonth() !== 0 || t.getDate() > 7 || !YEARS.includes(y)) return 0;
+    try { return localStorage.getItem(NY_KEY) === String(y) ? 0 : y - 1; } catch(_){ return 0; }
+  })();
+  let nyT0 = 0;
+  // 연도가 보이는 곳 — PC 는 연도 글자, 폰은 '2027년 1월' 버튼
+  const yearNode = () => {
+    const el = [...document.querySelectorAll('#monthTabs .year-label, #monthTabs .ym-toggle')].find(e => e.offsetWidth);
+    const tn = el && el.firstChild;
+    return tn && tn.nodeType === 3 && tn.nodeValue.startsWith(String(nyFrom + 1)) ? tn : null;
+  };
+  function rollYear(tn, at){   // at: 연출이 시작된 뒤 지난 시간 — 도중에 탭이 다시 그려져도 이어서 굴러간다
+    const a = String(nyFrom), b = String(nyFrom + 1), box = document.createElement('span');
+    [...b].forEach((c, i) => {
+      if(a[i] === c){ box.append(c); return; }
+      const clip = document.createElement('span'); clip.className = 'mo-clip'; clip.style.position = 'relative';
+      const nw = document.createElement('span'), old = document.createElement('span');
+      nw.textContent = c; old.textContent = a[i]; old.setAttribute('aria-hidden', 'true');
+      old.style.cssText = 'position:absolute;left:0;top:0';
+      clip.append(nw, old); box.append(clip);
+      const o = { duration: 900, delay: 1100, easing: GTL_EASE.io, fill: 'both' };
+      nw.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], o).currentTime = at;
+      const out = old.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], o);
+      out.currentTime = at;
+      out.onfinish = () => old.remove();
+    });
+    box.append(tn.nodeValue.slice(b.length));   // '년 1월'도 한 덩어리로 — 폰 버튼은 flex 라 나누면 사이가 벌어진다
+    tn.replaceWith(box);
+  }
+  const origTabs = window.renderTabs;
+  if(nyFrom && typeof origTabs === 'function'){
+    window.renderTabs = function(){
+      const r = origTabs.apply(this, arguments);
+      if(!nyFrom || curYear !== nyFrom + 1) return r;
+      const tn = yearNode(); if(!tn) return r;
+      if(typeof _loaded !== 'undefined' && !_loaded){ tn.nodeValue = nyFrom + tn.nodeValue.slice(4); return r; }  // 불러오는 동안은 작년 숫자로
+      if(!nyT0){ nyT0 = performance.now(); try { localStorage.setItem(NY_KEY, String(nyFrom + 1)); } catch(_){} }
+      const at = performance.now() - nyT0;
+      if(at < 2000) rollYear(tn, at); else nyFrom = 0;
+      return r;
+    };
+  }
+
   /* ---------- 8·9. 회식 배너 펼침 · D-day 맞춤 ---------- */
   function unfold(b){
     if(still() || !b || typeof b.animate !== 'function') return;
@@ -178,9 +225,9 @@
       { clipPath: 'inset(' + h + 'px 50% ' + h + 'px 50% round 999px)', opacity: .4 },
       { clipPath: 'inset(' + (h - 1) + 'px 0% ' + (h - 1) + 'px 0% round 999px)', opacity: 1, offset: .38 },
       { clipPath: 'inset(0px 0% 0px 0% round 28px)', opacity: 1 }
-    ], { duration: 760, easing: 'cubic-bezier(.65, 0, .25, 1)' });
+    ], { duration: 760, easing: GTL_EASE.io });
     [...b.children].forEach((c, i) => c.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 380, delay: 420 + i * 70, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' }));
+      { duration: 380, delay: 420 + i * 70, easing: GTL_EASE.out, fill: 'both' }));
   }
   function lockDday(el, txt){
     if(still() || !el) return;
