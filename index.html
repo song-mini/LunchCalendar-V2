@@ -1699,11 +1699,23 @@
     transition: all var(--dur-fast) var(--ease-out);
   }
   .emap:hover{ background: var(--surface-3); color: var(--accent); }
-  .ptags{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ptags{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; }
   .ptag{
     padding: 1px 7px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; line-height: 1.6;
     color: var(--text-2); background: var(--surface-3); font-variant-numeric: tabular-nums;
   }
+
+  /* 먹고 난 평가 — 그날 1위에만 붙는 작은 두 버튼 */
+  .rate{
+    border: 1px solid var(--bd); background: transparent; cursor: pointer; font-family: inherit;
+    padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 600; line-height: 1.6; color: var(--text-2);
+    font-variant-numeric: tabular-nums; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .rate:hover{ border-color: var(--bd-strong); color: var(--text); }
+  .rate:active{ transform: scale(.95); }
+  .rate.on{ background: var(--accent-soft); border-color: var(--accent-bd); color: var(--accent); }
+  .rate b{ font-weight: 700; margin-left: 3px; }
+  @media (pointer: coarse){ .rate{ padding: 5px 12px; font-size: 12px; } }
 
   .empty-state{ text-align:center; padding: 22px 0 14px; color: var(--text-3); font-size: 13px; }
   .empty-state i{ display:block; margin: 0 auto 8px; font-size: 26px; opacity: .35; }
@@ -1979,9 +1991,10 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--bd);
   }
-  .pm-row.hidden-place .pm-name span{ color: var(--text-3); text-decoration: line-through; }
+  .pm-row.hidden-place .pm-name span:first-child{ color: var(--text-3); text-decoration: line-through; }
   .pm-name{ display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); }
   .pm-name span{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm-name .pm-rate{ flex-shrink: 0; margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--text-3); }
   .pm-ctrls{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pm-price{ display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--surface-3); }
   .pm-price button{ border: 0; background: transparent; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 9999px; font-size: 11.5px; color: var(--text-3); cursor: pointer; }
@@ -2852,6 +2865,11 @@
     {key:'김밥천국', name:'김밥천국', price:1, hidden:false},
   ];
 
+  const ratings = [
+    {key:'백채김치찌개', voter_id:'p1', good:true},{key:'백채김치찌개', voter_id:'p2', good:true},
+    {key:'이바돔감자탕', voter_id:'p1', good:false},
+  ];
+
   function makeFilter(rows){
     const ctx = { rows: rows.slice(), filters: [] };
     const api = {
@@ -2864,7 +2882,7 @@
     };
     return api;
   }
-  const tables = { entries, votes, dinners, dinner_places, dinner_votes, places };
+  const tables = { entries, votes, dinners, dinner_places, dinner_votes, places, ratings };
   const idCounters = { entries: 100, dinners: 50, dinner_places: 500 };
 
   // Mock realtime — mirrors Supabase postgres_changes so the app code path
@@ -2915,8 +2933,8 @@
       },
       // upsert(rec, { onConflict: 'key' }) — 같은 키가 있으면 합치고 없으면 넣는다
       upsert(rec, opts){
-        const k = (opts && opts.onConflict) || 'key';
-        const cur = arr.find(r => r[k] === rec[k]);
+        const ks = ((opts && opts.onConflict) || 'key').split(',');
+        const cur = arr.find(r => ks.every(k => r[k] === rec[k]));
         if(cur){ Object.assign(cur, rec); rtEmit(name, 'UPDATE', cur, cur); }
         else { const row = Object.assign({}, rec); arr.push(row); rtEmit(name, 'INSERT', row, null); }
         return Promise.resolve({ data: null, error: null });
@@ -3315,7 +3333,8 @@ async function loadAll(){
     fetchAllRows(o => sb.from('entries').select('id,year,month,day,name,memo', o).in('year', YEARS).order('id'), afterId),
     fetchAllRows(o => sb.from('votes').select('entry_id,voter_id', o).order('entry_id').order('voter_id'), afterVote('entry_id')),
     loadDinners(),
-    loadPlaces()
+    loadPlaces(),
+    loadRatings()
   ]);
   const { data: entries, error: e1 } = entriesRes;
   if(e1){ setSyncState('err'); console.error(e1); return false; }
@@ -3412,11 +3431,11 @@ function subscribePlaces(){
 }
 function placeInfo(name){ return PLACES.get(_menuKey(name)) || null; }
 function mapUrl(name){ return 'https://map.naver.com/p/search/' + encodeURIComponent(name); }
-// 가격대 태그 (정보가 있을 때만)
-function placeTagsHTML(name){
+// 가격대 태그 (정보가 있을 때만) + 같은 줄에 붙일 평가 버튼
+function placeTagsHTML(name, extra = ''){
   const p = placeInfo(name);
-  if(!p || !p.price) return '';
-  return '<div class="ptags"><span class="ptag" title="' + PRICE_DESC[p.price] + '">' + PRICE_LABEL[p.price] + '</span></div>';
+  const tag = p && p.price ? '<span class="ptag" title="' + PRICE_DESC[p.price] + '">' + PRICE_LABEL[p.price] + '</span>' : '';
+  return tag || extra ? '<div class="ptags">' + tag + extra + '</div>' : '';
 }
 // 식당 정보 한 줄 수정 — 화면 먼저 바꾸고 저장, 실패하면 되돌린다
 async function savePlace(name, patch){
@@ -3436,6 +3455,119 @@ async function savePlace(name, patch){
   }
   setSyncState('ok');
 }
+/* ---------- 먹고 난 평가(ratings) ---------- */
+// 식당마다 한 사람이 하나씩 '또 갈래'(good) / '글쎄'. 같은 버튼을 다시 누르면 지워진다. 랜덤 추가에서 뽑힐 확률에 쓴다.
+// 테이블이 없으면(schema.sql 미적용) 버튼만 안 보이고 나머지는 그대로 동작한다.
+let RATINGS = new Map();         // key -> Map(voter_id -> good)
+let _ratingsReady = false, _ratingsSubscribed = false;
+const _ratingBusy = new Set();
+function _setRating(key, voter, good){
+  let m = RATINGS.get(key);
+  if(good == null){ if(m){ m.delete(voter); if(!m.size) RATINGS.delete(key); } return; }
+  if(!m) RATINGS.set(key, m = new Map());
+  m.set(voter, good);
+}
+async function loadRatings(){
+  try{
+    const res = await fetchAllRows(o => sb.from('ratings').select('key,voter_id,good', o).order('key').order('voter_id'),
+      (q, last) => q.or('key.gt.' + pgQuote(last.key) + ',and(key.eq.' + pgQuote(last.key) + ',voter_id.gt.' + pgQuote(last.voter_id) + ')'));
+    if(res.error) throw res.error;
+    RATINGS = new Map();
+    res.data.forEach(r => _setRating(r.key, r.voter_id, !!r.good));
+    _ratingsReady = true;
+  }catch(e){
+    if(_ratingsReady){ console.warn('[평가] 다시 받기 실패 — 이전 값 유지', e && e.message); return; }
+    console.warn('[평가] 로드 실패 — supabase/ratings.sql 실행이 필요할 수 있어요:', e && e.message);
+  }
+}
+function subscribeRatings(){
+  if(_ratingsSubscribed || !_ratingsReady || !sb) return;
+  _ratingsSubscribed = true;
+  sb.channel('gtl-ratings')
+    .on('postgres_changes',{event:'*',schema:'public',table:'ratings'}, p => {
+      const r = p.eventType === 'DELETE' ? p.old : p.new;
+      _setRating(r.key, r.voter_id, p.eventType === 'DELETE' ? null : !!r.good);
+      scheduleRerender();
+      if(window._refreshPlaceManager) window._refreshPlaceManager();
+    })
+    .subscribe(_onChannelStatus);
+}
+function ratingOf(name){
+  let good = 0, bad = 0;
+  const m = RATINGS.get(_menuKey(name));
+  if(m) m.forEach(g => g ? good++ : bad++);
+  return { good, bad, my: m ? m.get(MY_VOTER_ID) : undefined };
+}
+// 그날 1위(후보가 하나뿐이면 그 후보)에만, 점심을 먹었을 시각부터 — 지난 날이거나 오늘 12시 이후
+function rateHTML(e, isTop, y, m, d){
+  if(!_ratingsReady || !isTop || /구내식당|^휴무$/.test(_menuKey(e.name))) return '';
+  const now = new Date(), day = new Date(y, m - 1, d), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(day > today || (+day === +today && now.getHours() < 12)) return '';
+  const r = ratingOf(e.name);
+  const b = (good, txt, n) => '<button type="button" class="rate' + (r.my === good ? ' on' : '') + '" aria-pressed="' + (r.my === good) +
+    '" onclick="event.stopPropagation();onRateClick(' + e.id + ',' + good + ')">' + txt + (n ? '<b>' + n + '</b>' : '') + '</button>';
+  return b(true, '또 갈래', r.good) + b(false, '글쎄', r.bad);
+}
+async function onRateClick(entryId, good){
+  const f = findEntry(entryId); if(!f) return;
+  const key = _menuKey(f.entry.name);
+  if(_ratingBusy.has(key)) return;               // 저장 중 연타 무시
+  _ratingBusy.add(key);
+  try{
+    const was = ratingOf(f.entry.name).my, next = was === good ? null : good;
+    _setRating(key, MY_VOTER_ID, next);
+    rerender(); setSyncState('sv');
+    const { error } = next == null
+      ? await sb.from('ratings').delete().match({ key, voter_id: MY_VOTER_ID })
+      : await sb.from('ratings').upsert({ key, voter_id: MY_VOTER_ID, good: next, updated_at: new Date().toISOString() }, { onConflict: 'key,voter_id' });
+    if(error){
+      _setRating(key, MY_VOTER_ID, was);
+      rerender(); setSyncState('err'); showToast('평가 저장 실패', 'err'); return;
+    }
+    setSyncState('ok');
+  } finally { _ratingBusy.delete(key); }
+}
+
+/* ---------- 날씨 맞춤 ---------- */
+// 식당 이름으로 메뉴 종류를 짐작한다. 시원한 면을 먼저 봐야 '막국수'가 국물로 잡히지 않는다.
+const _COOL_RE = /냉면|막국수|밀면|콩국수|메밀|모밀|소바|쫄면|비빔|물회|샐러드|포케|초계/;
+const _SOUP_RE = /국밥|찌개|찌게|전골|해장|육개장|순대국|사골|곰탕|설렁|감자탕|삼계|마라|탕화|탕$|짬뽕|홍콩반점|칼국수|국수|라멘|쇼텐|우동|면관|포베이|쌀국수|샤브|수제비|두부촌|순두부|만두|뚝배기|국물|훠궈|어묵|떡국/;
+function menuMood(name){
+  const k = _menuKey(name);
+  return _COOL_RE.test(k) && !/순두부/.test(k) ? 'cool' : _SOUP_RE.test(k) ? 'soup' : '';
+}
+// 지금 서울 날씨. fx.js 가 받아 둔 값이 있으면 그걸, 없으면(효과 끔) 서버에 한 번 물어본다. 느리면 날씨 없이 뽑는다.
+async function _weatherNow(){
+  if(window.__gtlWeather) return window.__gtlWeather;
+  try{
+    const r = await fetch('/api/weather', { signal: AbortSignal.timeout(1500) });
+    const j = r.ok ? await r.json() : null;
+    return j && j.kind ? j : null;
+  }catch(_){ return null; }
+}
+// 날씨에 맞는 종류와 토스트에 쓸 말. 평범한 날씨면 null
+function weatherWant(w){
+  if(!w) return null;
+  const t = typeof w.temp === 'number' ? w.temp : null;
+  if(t != null && t >= 26) return { mood: 'cool', why: '더운 날엔' };
+  if(w.kind === 'rain') return { mood: 'soup', why: '비 오는 날엔' };
+  if(w.kind === 'snow') return { mood: 'soup', why: '눈 오는 날엔' };
+  if(t != null && t <= 5) return { mood: 'soup', why: '추운 날엔' };
+  return null;
+}
+// 랜덤 추가에서 뽑힐 비중: 날씨에 맞으면 3배, '또 갈래' 하나마다 1.4배·'글쎄' 하나마다 0.6배 (0.15~4배 안에서)
+function pickWeight(name, want){
+  const r = ratingOf(name);
+  const liked = Math.min(4, Math.max(.15, Math.pow(1.4, r.good) * Math.pow(.6, r.bad)));
+  return liked * (want && menuMood(name) === want.mood ? 3 : 1);
+}
+function weightedPick(pool, want){
+  const ws = pool.map(n => pickWeight(n, want));
+  let x = Math.random() * ws.reduce((a, b) => a + b, 0);
+  for(let i = 0; i < pool.length; i++){ x -= ws[i]; if(x < 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+
 /* ---------- 회식: load + realtime ---------- */
 async function loadDinners(){
   try{
@@ -3768,6 +3900,7 @@ function _animateVote(entryId, becameVoted){
       const btns = document.querySelectorAll('[data-eid="'+entryId+'"] .evote');
       for(const b of btns){
         const r = b.getBoundingClientRect();
+        if(window._voteWave) window._voteWave(entryId, b);
         if(r.width){ _spawnPlusOne(r); if(window._voteBurst) window._voteBurst(b); break; }
       }
     }
@@ -4001,7 +4134,7 @@ function _renderSidebarHero(el){
       <div class="rank"><i class="ti ti-crown"></i>1위</div>
       <div class="name">${esc(leader.name)}${skip && isRecent(leader) ? '<span class="recent-tag">최근</span>' : ''}</div>
       ${leader.memo ? '<div class="memo">'+esc(leader.memo)+'</div>' : ''}
-      ${placeTagsHTML(leader.name)}
+      ${placeTagsHTML(leader.name, rateHTML(leader, leader.voters.size > 0 || entries.length === 1, t.y, t.m, t.d))}
       <div class="vote-row">
         <i class="ti ti-thumb-up"></i>
         <span class="voter-count"><span class="vote-num">${leader.voters.size}</span>표</span>
@@ -4755,7 +4888,7 @@ function _cloneCalGhost(g, forward){
     ghost.style.left = (r.left - pr.left - op.clientLeft + op.scrollLeft) + 'px';
     ghost.style.top  = (r.top  - pr.top  - op.clientTop  + op.scrollTop) + 'px';
     ghost.addEventListener('animationend', e => { if(e.target === ghost) ghost.remove(); });
-    setTimeout(() => ghost.remove(), 700);
+    setTimeout(() => { if(!ghost._curl) ghost.remove(); }, 700);   // 종이 넘김(motion.js) 중이면 거기서 치운다
   };
 }
 
@@ -5315,7 +5448,7 @@ function refreshModalContent(dn, modalEl){
       <div class="einfo">
         <div class="ename">${esc(e.name)}</div>
         ${e.memo?'<div class="ememo">'+esc(e.memo)+'</div>':''}
-        ${placeTagsHTML(e.name)}
+        ${placeTagsHTML(e.name, rateHTML(e, win || sorted.length === 1, curYear, cur, dn))}
       </div>
       <div class="eacts">
         <a class="emap" href="${mapUrl(e.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 보기" title="네이버지도에서 보기"><i class="ti ti-map-pin"></i></a>
@@ -5388,8 +5521,12 @@ async function onRandomAddClick(dn, btn){
   const fresh = all.filter(n => !recent.has(_menuKey(n)));
   const pool = fresh.length ? fresh : all;
   if(!pool.length){ showToast('랜덤으로 고를 식당이 아직 없어요', 'err'); return; }
-  const name = pool[Math.floor(Math.random() * pool.length)];
   _randBusy = true;
+  // 날씨는 오늘 칸에만 — 다른 날의 날씨는 모른다
+  const t = todayInfo(), y0 = curYear, m0 = cur;
+  const want = t.y === curYear && t.m === cur && t.d === dn ? weatherWant(await _weatherNow()) : null;
+  if(openDay !== dn || curYear !== y0 || cur !== m0){ _randBusy = false; return; }   // 날씨를 기다리는 사이 창을 닫았으면 넣지 않는다
+  const name = weightedPick(pool, want);
   const inp = document.getElementById('nName');
   // 입력칸에서 이름이 몇 번 바뀌다 멈춘다 — 무엇이 들어가는지 보이게
   if(inp && !prefersReducedMotion() && pool.length > 1){
@@ -5405,7 +5542,7 @@ async function onRandomAddClick(dn, btn){
   _randBusy = false;
   if(inp) inp.value = '';
   es.name = '';
-  if(ok) showToast('\u2018' + name + '\u2019 후보에 넣었어요', 'ok');
+  if(ok) showToast((want && menuMood(name) === want.mood ? want.why + ' ' : '') + '\u2018' + name + '\u2019! 후보에 넣었어요', 'ok');
 }
 
 function onEditClick(entryId){
@@ -5573,10 +5710,11 @@ function placeRowsHTML(){
   if(!names.length) return '<div class="st-empty">' + (q ? '목록에 없어요 · 추가를 누르면 새로 넣어요' : '아직 식당이 없어요') + '</div>';
   return names.map(n => {
     const p = placeInfo(n) || { price:0, hidden:false };
+    const rt = ratingOf(n), rtTxt = [rt.good ? '또 갈래 ' + rt.good : '', rt.bad ? '글쎄 ' + rt.bad : ''].filter(Boolean).join(' · ');
     const nm = esc(n).replace(/'/g, '&#39;');
     const js = "'" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + "'";
     return '<div class="pm-row' + (p.hidden ? ' hidden-place' : '') + '" data-eid="p' + esc(_menuKey(n)) + '">' +
-      '<div class="pm-name"><span>' + nm + '</span>' +
+      '<div class="pm-name"><span>' + nm + '</span>' + (rtTxt ? '<span class="pm-rate">' + rtTxt + '</span>' : '') +
         '<a class="emap" href="' + mapUrl(n) + '" target="_blank" rel="noopener" aria-label="네이버지도"><i class="ti ti-map-pin"></i></a></div>' +
       '<div class="pm-ctrls">' +
         '<div class="pm-price" role="group" aria-label="가격대">' +
@@ -6067,6 +6205,7 @@ setInterval(() => {
   subscribe();
   subscribeDinners();
   subscribePlaces();
+  subscribeRatings();
 })();
 </script>
 </body>

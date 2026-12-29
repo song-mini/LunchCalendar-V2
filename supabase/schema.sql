@@ -219,4 +219,37 @@ CREATE POLICY "anyone inserts places" ON public.places FOR INSERT WITH CHECK (tr
 CREATE POLICY "anyone updates places" ON public.places FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "anyone deletes places" ON public.places FOR DELETE USING (true);
 
+
+-- ===========================================================
+-- 8) 먹고 난 평가 — ratings  (이것만 실행하려면 supabase/ratings.sql)
+-- ===========================================================
+CREATE TABLE IF NOT EXISTS public.ratings (
+  key         text        NOT NULL CHECK (char_length(key) >= 1 AND char_length(key) <= 40),
+  voter_id    text        NOT NULL CHECK (char_length(voter_id) >= 1 AND char_length(voter_id) <= 64),
+  good        boolean     NOT NULL,
+  updated_at  timestamptz DEFAULT now(),
+  PRIMARY KEY (key, voter_id)
+);
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.ratings;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+ALTER TABLE public.ratings ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.ratings TO anon, authenticated, service_role;
+
+DROP POLICY IF EXISTS "anyone reads ratings"   ON public.ratings;
+DROP POLICY IF EXISTS "anyone inserts ratings" ON public.ratings;
+DROP POLICY IF EXISTS "anyone updates ratings" ON public.ratings;
+DROP POLICY IF EXISTS "anyone deletes ratings" ON public.ratings;
+
+CREATE POLICY "anyone reads ratings"   ON public.ratings FOR SELECT USING (true);
+CREATE POLICY "anyone inserts ratings" ON public.ratings FOR INSERT WITH CHECK (true);
+CREATE POLICY "anyone updates ratings" ON public.ratings FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "anyone deletes ratings" ON public.ratings FOR DELETE USING (true);
+
 -- Verify with:  SELECT count(*) FROM public.entries;

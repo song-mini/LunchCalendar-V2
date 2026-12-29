@@ -1243,6 +1243,75 @@
   }
 
 
+  /* ---------- 성에: 눈 오는 날 창을 열면 가장자리에 성에가 껴 있다가 안쪽부터 녹아 물러나고, 물방울 몇 개가 흘러내린다 ----------
+     깃털 모양 결정은 창 크기마다 한 번 그려 두고, 매 프레임은 1/5 크기 지도로 어디까지 남았는지만 정해 겹친다. 글자는 가리지 않게 가장자리에만 */
+  const FROST_T = 2300;
+  function frostTexture(w, h, d) {
+    const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); const x = c.getContext('2d'); x.scale(d, d); x.lineCap = 'round';
+    const lit = root.getAttribute('data-theme') !== 'dark';
+    const g = (x0, y0, x1, y1) => { const G = x.createLinearGradient(x0, y0, x1, y1); G.addColorStop(0, lit ? 'rgba(196,216,238,.72)' : 'rgba(214,230,250,.42)'); G.addColorStop(1, 'rgba(214,230,250,0)'); return G; };
+    const B = Math.min(46, w * .11);
+    x.fillStyle = g(0, 0, B, 0); x.fillRect(0, 0, B, h); x.fillStyle = g(w, 0, w - B, 0); x.fillRect(w - B, 0, B, h);
+    x.fillStyle = g(0, 0, 0, B); x.fillRect(0, 0, w, B); x.fillStyle = g(0, h, 0, h - B); x.fillRect(0, h - B, w, B);
+    const white = new Path2D(), thin = new Path2D();
+    const fern = (px, py, a, len) => { // 살짝 휘는 줄기에서 60도로 잔가지가 뻗는다
+      const n = Math.max(4, len / 5 | 0), bend = (Math.random() - .5) * .07; white.moveTo(px, py);
+      for (let i = 1; i <= n; i++) { a += bend; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; white.lineTo(px, py);
+        const bl = len * .34 * (1 - i / (n + 1)) * (.6 + Math.random() * .6);
+        for (const sd of [-1, 1]) { const ba = a + sd * 1.05, ex = px + Math.cos(ba) * bl, ey = py + Math.sin(ba) * bl; thin.moveTo(px, py); thin.lineTo(ex, ey);
+          for (const f of [.45, .75]) { const qx = px + (ex - px) * f, qy = py + (ey - py) * f, tl = bl * .3 * (1.2 - f); thin.moveTo(qx, qy); thin.lineTo(qx + Math.cos(ba + sd * .9) * tl, qy + Math.sin(ba + sd * .9) * tl); thin.moveTo(qx, qy); thin.lineTo(qx + Math.cos(ba - sd * .9) * tl, qy + Math.sin(ba - sd * .9) * tl); } } }
+    };
+    const per = 2 * (w + h);
+    for (let s = 0; s < per; s += 5 + Math.random() * 9) {
+      let px, py, a, k = s; if (k < w) { px = k; py = 0; a = Math.PI / 2; } else if ((k -= w) < h) { px = w; py = k; a = Math.PI; } else if ((k -= h) < w) { px = w - k; py = h; a = -Math.PI / 2; } else { k -= w; px = 0; py = h - k; a = 0; }
+      const corner = Math.max(0, 1 - Math.hypot(Math.min(px, w - px), Math.min(py, h - py)) / 130);
+      fern(px, py, a + (Math.random() - .5) * 1.1, (7 + Math.pow(Math.random(), 1.8) * 25) * (1 + corner * 1.7) * Math.min(1, w / 420));
+    }
+    if (lit) { x.strokeStyle = 'rgba(92,128,170,.34)'; x.save(); x.translate(.7, .9); x.lineWidth = 1.1; x.stroke(white); x.lineWidth = .6; x.stroke(thin); x.restore(); }
+    x.strokeStyle = lit ? 'rgba(255,255,255,.95)' : 'rgba(236,244,255,.75)'; x.lineWidth = .95; x.stroke(white); x.lineWidth = .5; x.stroke(thin);
+    return c;
+  }
+  function frost() {
+    if (!ON || !WXON || W.kind !== 'snow' || RM.matches || RT.matches) return;
+    const m = document.querySelector('#mw .modal'); if (!m || m.querySelector('.lg-frost')) return;
+    const w = m.clientWidth, h = m.clientHeight; if (!w || !h) return;
+    const d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.className = 'lg-frost'; cv.setAttribute('aria-hidden', 'true');
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;pointer-events:none;border-radius:inherit;z-index:4`;
+    if (getComputedStyle(m).position === 'static') m.style.position = 'relative';
+    m.appendChild(cv);
+    const tex = frostTexture(w, h, d), x = cv.getContext('2d'), K = 5, mw = Math.ceil(w / K), mh = Math.ceil(h / K);
+    const mk = document.createElement('canvas'); mk.width = mw; mk.height = mh; const mx = mk.getContext('2d'), im = mx.createImageData(mw, mh), F = new Float32Array(mw * mh);
+    // 가장자리까지 거리(모서리는 더 깊게) + 울퉁불퉁 → 값이 클수록 먼저 녹는다
+    const p1 = Math.random() * 9, p2 = Math.random() * 9;
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) { const X = i * K, Y = j * K, a = Math.min(X, w - X), b = Math.min(Y, h - Y);
+      const e = Math.min(a, b) - 26 * Math.max(0, 1 - Math.hypot(a, b) / 120); F[j * mw + i] = e + Math.sin(X * .045 + p1) * 6 + Math.sin(Y * .06 + p2 + X * .02) * 6 + Math.sin((X + Y) * .13 + p1) * 3; }
+    const beads = Array.from({ length: Math.max(5, Math.min(11, w / 48 | 0)) }, () => ({ x: 10 + Math.random() * (w - 20), y: 6 + Math.random() * 30, r: 1.6 + Math.random() * 1.9, at: 600 + Math.random() * 1000, v: 0, go: 26 + Math.random() * 60 }));
+    for (const s of [0, 1]) for (let i = 0; i < 3; i++) beads.push({ x: s ? w - 5 - Math.random() * 12 : 5 + Math.random() * 12, y: h * (.2 + Math.random() * .5), r: 1.6 + Math.random() * 1.7, at: 500 + Math.random() * 1000, v: 0, go: 50 + Math.random() * 90 });
+    const t0 = performance.now(); let last = t0;
+    const step = now => {
+      if (!cv.isConnected) return; const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (t > FROST_T + 900 || !ON) return cv.remove();
+      const q = Math.max(0, Math.min(1, (t - 350) / (FROST_T - 350))), lv = 74 - 104 * q * (.55 + .45 * q);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cv.width, cv.height);
+      if (q < 1) {
+        for (let i = 0; i < F.length; i++) { const v = (lv - F[i]) / 14; im.data[i * 4 + 3] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255; }
+        mx.putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(mk, 0, 0, mw * K * d, mh * K * d); x.globalCompositeOperation = 'source-in'; x.drawImage(tex, 0, 0); x.globalCompositeOperation = 'source-over';
+      }
+      x.setTransform(d, 0, 0, d, 0, 0);
+      for (const b of beads) { const u = t - b.at; if (u < 0) continue; const grow = Math.min(1, u / 260);
+        if (u > 260 && b.go > 0) { b.v = Math.min(120, b.v + 190 * dt); b.y += b.v * dt; b.go -= b.v * dt; }
+        const al = Math.max(0, Math.min(1, (FROST_T + 800 - t) / 500)), r = b.r * grow; if (r < .3 || b.y > h - 3) continue; x.globalAlpha = al;
+        if (b.v) { const G = x.createLinearGradient(0, b.y - 26, 0, b.y); G.addColorStop(0, 'rgba(150,180,215,0)'); G.addColorStop(1, 'rgba(150,180,215,.35)'); x.fillStyle = G; x.fillRect(b.x - r * .5, b.y - 26, r, 26); }
+        const G = x.createRadialGradient(b.x, b.y, r * .2, b.x, b.y, r * 1.1); G.addColorStop(0, 'rgba(235,244,255,.55)'); G.addColorStop(.8, 'rgba(96,126,164,.6)'); G.addColorStop(1, 'rgba(96,126,164,0)');
+        x.fillStyle = G; x.beginPath(); x.ellipse(b.x, b.y, r, r * 1.2, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(b.x - r * .3, b.y - r * .4, r * .28, 0, 7); x.fill(); }
+      x.globalAlpha = 1; requestAnimationFrame(step);
+    };
+    step(t0);
+  }
+  const origOpenFx = window._animateModalOpen;
+  window._animateModalOpen = function () { const r = origOpenFx && origOpenFx.apply(this, arguments); frost(); return r; };
+
   /* ---------- 메뉴 정해줘 ---------- */
   const origRoll = window.rollDice;
   /* 메뉴 정해줘 — 새 창 없이 지금 화면(오늘 카드)에서 고른다. 후보가 사이드바에 다 안 보이면 앱처럼 오늘 창을 열어 그 목록에서 고른다 */
