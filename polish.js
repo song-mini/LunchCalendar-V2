@@ -172,6 +172,30 @@
       setTimeout(() => ring.remove(), 1000 + i * 180);
     }
   }
+  // 창이 닫혀 돌아온 자리 — 유리 위로 빛 한 줄기가 비스듬히 스치고 가장자리가 은은하게 빛났다 사라진다
+  // (강조색 테두리가 퍼지던 것은 깜빡이는 경고처럼 보여 뺌)
+  function gleam(el){
+    if(REDUCE || !el || !el.isConnected) return;
+    const r = el.getBoundingClientRect();
+    if(!r.width) return;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const a = dark ? .3 : .9, sky = 'var(--wxA, #cfe0f2)';
+    const box = document.createElement('div');
+    box.className = 'gleam';
+    box.style.cssText = 'position:fixed;overflow:hidden;pointer-events:none;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width +
+      'px;height:' + r.height + 'px;border-radius:' + (getComputedStyle(el).borderRadius || '12px') +
+      ';box-shadow:inset 0 0 18px -2px rgba(255,255,255,' + a + '),0 0 22px 2px color-mix(in srgb,' + sky + ' 45%,rgba(255,255,255,' + a * .8 + '))';
+    const band = document.createElement('div');
+    const w = Math.max(56, Math.min(r.width * .7, 220));
+    band.style.cssText = 'position:absolute;top:-20%;height:140%;left:0;width:' + w + 'px;' +
+      'background:linear-gradient(90deg,transparent,rgba(255,255,255,' + a * .45 + ') 35%,rgba(255,255,255,' + a + ') 50%,rgba(255,255,255,' + a * .45 + ') 65%,transparent)';
+    box.appendChild(band);
+    getHost().appendChild(box);
+    band.animate([{ transform: 'translateX(' + -w * 1.3 + 'px) skewX(-18deg)' }, { transform: 'translateX(' + (r.width + w * .3) + 'px) skewX(-18deg)' }],
+      { duration: 620, easing: GTL_EASE.io, fill: 'both' });
+    box.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 760, easing: 'linear', fill: 'both' }).onfinish = () => box.remove();
+    setTimeout(() => box.remove(), 1200);
+  }
   // 당첨 도장 — 당첨 카드 오른쪽에 쾅 찍힌다
   const STAMP_TEXTS = ['오늘은 이거!', '당첨!', '오늘은 여기!', '이걸로 가자!'];
   function stamp(el){
@@ -452,7 +476,7 @@
           [{ transform: 'scale(.98)' }, { transform: 'scale(1)' }],
           { duration: 320, easing: GTL_EASE.out }
         );
-        sonar(target.el, 'var(--accent)', 1);
+        gleam(target.el);
       }
     };
     anim.onfinish = end;
