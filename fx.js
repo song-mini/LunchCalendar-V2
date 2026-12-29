@@ -78,6 +78,14 @@
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell.wknd:not(.today){background:linear-gradient(180deg,color-mix(in oklch,var(--wk-bg) 55%,transparent),color-mix(in oklch,var(--wk-bg) 30%,transparent))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty):hover{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.45))}
   :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell:not(.empty){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(30,45,80,.08),0 0 0 .5px rgba(30,45,80,.12),0 8px 18px -12px rgba(25,40,80,.32)}
+  /* 오늘 칸 — 흰 판으로 채우지 않는다. 다른 칸과 같은 반투명 유리에 강조색 테두리와 은은한 글로우만 (사용자 요청) */
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .cell.today:not(.empty){background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,255,255,.24));border-color:color-mix(in srgb,var(--accent) 80%,transparent);
+    box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.6),inset 0 0 26px -4px color-mix(in srgb,var(--accent) 38%,rgba(255,255,255,.7)),0 0 24px 1px color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.62))}
+  [data-theme="dark"].lgfx[data-glass="on"] .cell.today:not(.empty){background:color-mix(in oklch,var(--surface-2) 62%,transparent);border-color:color-mix(in srgb,var(--accent) 62%,transparent);
+    box-shadow:inset 0 0 22px -8px color-mix(in srgb,var(--accent) 45%,transparent),0 0 24px -2px color-mix(in srgb,var(--accent) 38%,transparent)}
+  /* 오늘 위젯의 1위 카드도 불투명 대신 얇은 유리 */
+  :root:not([data-theme="dark"]).lgfx[data-glass="on"] .today-card .today-leader{background:rgba(255,255,255,.34);border-color:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 20px -6px rgba(255,255,255,.7)}
+  [data-theme="dark"].lgfx[data-glass="on"] .today-card .today-leader{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);box-shadow:0 0 20px -8px color-mix(in srgb,var(--accent) 40%,transparent)}
   /* 날짜 팝업(모달)도 판들과 같은 유리 — 글이 많으니 판보다 조금 더 흰 유리. 뒤 어둡기는 줄여 하늘이 비치게 */
   .lgfx .backdrop{background:radial-gradient(900px circle at var(--bx,50%) var(--by,50%),rgba(20,28,48,.10),rgba(20,28,48,.30))}
   [data-theme="dark"].lgfx .backdrop{background:radial-gradient(900px circle at var(--bx,50%) var(--by,50%),rgba(0,0,0,.30),rgba(0,0,0,.55))}
