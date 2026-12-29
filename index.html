@@ -4888,7 +4888,7 @@ function _cloneCalGhost(g, forward){
     ghost.style.left = (r.left - pr.left - op.clientLeft + op.scrollLeft) + 'px';
     ghost.style.top  = (r.top  - pr.top  - op.clientTop  + op.scrollTop) + 'px';
     ghost.addEventListener('animationend', e => { if(e.target === ghost) ghost.remove(); });
-    setTimeout(() => { if(!ghost._curl) ghost.remove(); }, 700);   // 종이 넘김(motion.js) 중이면 거기서 치운다
+    setTimeout(() => { if(!ghost._curl) ghost.remove(); }, 700);   // 해 넘김(motion.js) 중이면 거기서 치운다
   };
 }
 

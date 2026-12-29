@@ -11,7 +11,7 @@
    - 회식 배너 펼침: 점 → 가는 선 → 양쪽으로 열림 → 글자 솟음 (art-deco)
    - D-day 맞춤: 숫자가 오른쪽부터 한 자리씩 자리를 잡음 (hologram-hud rolling value)
    - 하늘 수채 번짐: 날씨·시간대가 바뀌면 예전 하늘이 물결 앞면으로 번지며 걷힘 (watercolor) — fx.js 가 부름
-   - 종이 넘김: 연도가 바뀌는 달 이동(12월↔1월, 연도 화살표)에서만 지난 달력이 종이처럼 모서리부터 말려 넘어감
+   - 해 넘김: 연도가 바뀌는 달 이동(12월↔1월, 연도 화살표)에서만 달력 한 장이 왼쪽을 축으로 휘며 넘어감 (유리 칸 그대로)
    - 투표 물결: 투표하면 그 줄의 유리가 누른 자리에서부터 한 번 출렁임 (효과 켜짐일 때)
    팔레트·다크 스퀴지와 네온 점등은 index.html switchTheme / _squeegee 에 있다.
    움직임 줄이기면 모두 건너뛴다(동그라미·불은 정지 상태로만).
@@ -162,7 +162,7 @@
     window.sw = function(y, m){
       const before = mkey(), y0 = curYear, g = document.getElementById('calGrid'), sx = g && g._dragX || 0;
       const r = origSw.apply(this, arguments);
-      if(y0 !== curYear && !still()) curlPage(g, curYear > y0 ? 1 : -1, sx);
+      if(y0 !== curYear && !still()) turnPage(g, curYear > y0 ? 1 : -1, sx);
       if(before !== mkey() && !still()){
         const wrap = document.getElementById('monthTabs');
         const idx = MONTHS.indexOf(cur);
@@ -174,82 +174,68 @@
     };
   }
 
-  /* ---------- 종이 넘김: 해가 바뀌면 지난 달력(.cal-ghost)이 아래 모서리부터 원통에 감기듯 말려 넘어간다 ----------
-     종이를 접는 선 하나가 모서리에서 반대쪽으로 지나간다. 선 앞쪽은 복제본을 잘라 그대로 두고(clip-path),
-     선을 넘은 부분은 반지름 R 원통을 따라 휘어 뒷면이 보이게 캔버스에 그린다. 모든 브라우저에서 같은 모양이다. */
-  function curlPage(g, dir, sx){
+  /* ---------- 해 넘김: 해가 바뀌면 달력 한 장이 왼쪽 제본을 축으로 살짝 휘며 넘어간다 ----------
+     따로 종이를 만들지 않고 유리 칸을 그대로 쓴다. 일곱 열이 휘어진 한 장처럼 이어져서 바깥쪽 열이 먼저 들리고 안쪽이 따라온다.
+     밑에 깔린 달은 장이 지나간 자리까지만 보여 두 달이 겹쳐 보이지 않는다. 이전 해로 가면 같은 움직임을 거꾸로 — 넘어갔던 장이 되돌아와 덮인다. */
+  function turnPage(g, dir, sx){
     const ghost = document.querySelector('.cal-ghost');
     if(!g || !ghost || !ghost.offsetWidth) return;
-    ghost._curl = true;
+    if(g._turnStop) g._turnStop();
+    ghost._curl = true; g._turning = true;
     g.classList.remove('flip-next', 'flip-prev');
-    const dark = root.getAttribute('data-theme') === 'dark', PAD = 8, W = ghost.offsetWidth, H = ghost.offsetHeight;
-    ghost.style.animation = 'none'; ghost.style.transform = 'none'; ghost.style.zIndex = '3';
-    const paper = dark ? '#2a2a2e' : '#fbf9f4';
-    ghost.style.background = paper; ghost.style.boxShadow = '0 0 0 ' + PAD + 'px ' + paper; ghost.style.borderRadius = '10px';
-    ghost.animate([{ opacity: .0, transform: 'translateX(' + sx + 'px)' }, { opacity: 1, transform: 'none' }], { duration: sx ? 200 : 110, easing: 'ease-out' });
-    const cells = [...ghost.querySelectorAll('.cell:not(.empty)')].map(c => [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight]);
-    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60';
-    const dd = Math.min(2, devicePixelRatio || 1), VW = innerWidth, VH = innerHeight;
-    cv.width = Math.round(VW * dd); cv.height = Math.round(VH * dd); document.body.appendChild(cv);
-    const x = cv.getContext('2d'), page = [[-PAD, -PAD], [W + PAD, -PAD], [W + PAD, H + PAD], [-PAD, H + PAD]];
-    const T = 1150, t0 = performance.now() + 60;
-    let ok = true;
-    const end = () => { ok = false; cv.remove(); ghost.remove(); };
-    const step = now => {
-      if(!ok) return;
-      if(!ghost.isConnected) return end();   // 도중에 또 넘기면 앱이 복제본을 치운다
-      const p = Math.min(1, Math.max(0, (now - t0) / T)), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const a = .62 - .46 * e, nx = Math.cos(a) * dir, ny = Math.sin(a);
-      const dot = q => q[0] * nx + q[1] * ny, ds = page.map(dot), hi = Math.max(...ds), lo = Math.min(...ds);
-      const R = Math.max(20, Math.min(62, W * .065)) * (.5 + .5 * Math.sin(Math.PI * Math.min(1, e + .12)));
-      const s = hi - (hi - lo + R) * e;
-      // 반평면으로 자르기: sg=1 이면 선 너머(d≥c), -1 이면 선 앞쪽만 남긴다
-      const cut = (poly, c, sg) => { const out = [];
-        poly.forEach((A, i) => { const B = poly[(i + 1) % poly.length], da = (dot(A) - c) * sg, db = (dot(B) - c) * sg;
-          if(da >= 0) out.push(A);
-          if((da > 0 && db < 0) || (da < 0 && db > 0)){ const k = da / (da - db); out.push([A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k]); } });
-        return out; };
-      // 종이 위 점 → 말린 뒤 화면 자리
-      const bend = q => { const d = dot(q) - s; if(d <= 0) return q;
-        const to = d < Math.PI * R ? R * Math.sin(d / R) : -(d - Math.PI * R);
-        return [q[0] + nx * (to - d), q[1] + ny * (to - d)]; };
-      const trace = poly => { x.beginPath(); let first = true;
-        poly.forEach((A, i) => { const B = poly[(i + 1) % poly.length], n = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 10));
-          for(let k = 0; k < n; k++){ const q = bend([A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n]); first ? x.moveTo(q[0], q[1]) : x.lineTo(q[0], q[1]); first = false; } });
-        x.closePath(); };
-      const flat = cut(page, s, -1);
-      ghost.style.clipPath = flat.length > 2 ? 'polygon(' + flat.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')' : 'inset(50%)';
-      // 폰은 위쪽 오늘 카드 높이가 바뀌며 달력이 움직인다 — 종이도 새 달력 자리를 따라간다
-      const b = g.getBoundingClientRect(), gb = ghost.getBoundingClientRect();
-      if(p > .2 || !sx) ghost.style.left = parseFloat(ghost.style.left) + b.left - gb.left + 'px';
-      ghost.style.top = parseFloat(ghost.style.top) + b.top - gb.top + 'px';
-      const fade = p > .72 ? 1 - (p - .72) / .28 : 1;
-      x.setTransform(dd, 0, 0, dd, 0, 0); x.clearRect(0, 0, VW, VH);
-      x.setTransform(dd, 0, 0, dd, b.left * dd, b.top * dd); x.globalAlpha = fade;
-      const grad = (c0, c1, stops) => { const G = x.createLinearGradient(nx * c0, ny * c0, nx * c1, ny * c1); stops.forEach(([o, c]) => G.addColorStop(o, c)); return G; };
-      const roll = cut(page, s, 1);
-      if(roll.length > 2){
-        // 말려 올라가는 앞면 (좁은 띠) → 그 위로 뒷면
-        x.fillStyle = paper; trace(cut(roll, s + Math.PI * R / 2, -1)); x.fill();
-        x.fillStyle = grad(s, s + R, [[0, 'rgba(0,0,0,0)'], [1, dark ? 'rgba(0,0,0,.4)' : 'rgba(60,50,40,.22)']]); x.fill();
-        const back = cut(page, s + Math.PI * R / 2, 1);
-        if(back.length > 2){
-          x.save(); x.shadowColor = dark ? 'rgba(0,0,0,.6)' : 'rgba(40,34,28,.34)'; x.shadowBlur = R * .9 * dd; x.shadowOffsetX = dir * R * .12 * dd; x.shadowOffsetY = R * .22 * dd;
-          x.fillStyle = dark ? '#36363b' : '#f3efe6'; trace(back); x.fill(); x.restore();
-          // 얇은 종이라 앞면의 칸이 뒤에 희미하게 비친다
-          x.fillStyle = dark ? 'rgba(255,255,255,.035)' : 'rgba(90,76,58,.055)';
-          for(const [cx, cy, cw, ch] of cells){ const c = cut([[cx, cy], [cx + cw, cy], [cx + cw, cy + ch], [cx, cy + ch]], s + Math.PI * R / 2, 1); if(c.length > 2){ trace(c); x.fill(); } }
-          // 원통 음영: 바깥 모서리는 어둡고 어깨는 빛을 받고, 접힌 자리는 살짝 그늘
-          x.fillStyle = grad(s + R, s - R * 1.6, dark
-            ? [[0, 'rgba(0,0,0,.45)'], [.16, 'rgba(255,255,255,.1)'], [.36, 'rgba(0,0,0,.12)'], [.7, 'rgba(0,0,0,.05)'], [1, 'rgba(0,0,0,0)']]
-            : [[0, 'rgba(80,66,50,.34)'], [.16, 'rgba(255,255,255,.85)'], [.38, 'rgba(80,66,50,.12)'], [.7, 'rgba(80,66,50,.05)'], [1, 'rgba(80,66,50,0)']]);
-          trace(back); x.fill();
-        }
-      }
-      if(p < 1) requestAnimationFrame(step); else end();
+    ghost.style.animation = 'none'; ghost.style.zIndex = dir > 0 ? '2' : '';
+    const T = 900, N = 26, page = dir > 0 ? ghost : g, under = dir > 0 ? g : ghost, anims = [], shades = [];
+    const W = page.offsetWidth, H = page.offsetHeight, cx = W / 2, cy = H / 2, P = Math.max(1400, W * 3.4);
+    const items = [...page.children].filter(c => c.offsetWidth), ox = g === page ? g.offsetLeft : 0, oy = g === page ? g.offsetTop : 0;
+    // 칸의 자리 (달력 왼쪽 위 기준) → 열
+    const at = items.map(c => ({ c, x: c.offsetLeft, y: c.offsetTop }));
+    if(getComputedStyle(page).position === 'static') at.forEach(o => { o.x -= ox; o.y -= oy; });
+    const xs = [...new Set(at.map(o => Math.round(o.x)))].sort((a, b) => a - b);
+    const smooth = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+    // 시각마다 각 열의 각도와 이어진 자리를 미리 셈해 둔다
+    const frames = Array.from({ length: N + 1 }, (_, i) => {
+      const e = 1 - Math.pow(1 - i / N, 1.7), p = dir > 0 ? e : 1 - e, cols = [];   // 바로 움직이기 시작해 끝에서 가라앉는다
+      let X = 0, Z = 0, edge = 0;
+      xs.forEach((x, k) => {
+        const lead = 1 - (k + 1) / xs.length, th = Math.PI / 2 * smooth(p * 1.34 - .34 * lead), w = (k + 1 < xs.length ? xs[k + 1] : W) - x;
+        cols.push({ X, Z, th });
+        X += w * Math.cos(th); Z += w * Math.sin(th);
+        edge = Math.max(edge, cx + (X - cx) * P / (P - Z));
+      });
+      return { cols, edge };
+    });
+    const opt = { duration: T, easing: 'linear', fill: 'both' };
+    at.forEach(o => {
+      const k = xs.indexOf(Math.round(o.x)); if(k < 0) return;
+      const dow = o.c.classList.contains('dow');
+      o.c.style.transformOrigin = (cx - o.x) + 'px ' + (cy - o.y) + 'px';
+      anims.push(o.c.animate(frames.map(f => { const q = f.cols[k]; return {
+        transform: 'perspective(' + P + 'px) translate3d(' + (q.X - cx).toFixed(2) + 'px,0,' + q.Z.toFixed(2) + 'px) rotateY(' + (-q.th * 180 / Math.PI).toFixed(2) + 'deg) translateX(' + (cx - o.x).toFixed(2) + 'px)',
+        opacity: dow ? Math.pow(Math.cos(q.th), 5) : smooth((Math.cos(q.th) - .04) / .4) }; }), opt));   // 요일 글자는 위 월 선택 줄에 겹치기 전에 먼저 흐려진다
+      if(!o.c.classList.contains('cell') || o.c.classList.contains('empty')) return;
+      // 들릴수록 그늘이 진다
+      const sh = document.createElement('span'); sh.setAttribute('aria-hidden', 'true');
+      sh.style.cssText = 'position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(24,34,58,.26),rgba(24,34,58,.08))';
+      o.c.append(sh); shades.push(sh);
+      anims.push(sh.animate(frames.map(f => ({ opacity: Math.sin(f.cols[k].th) })), opt));
+    });
+    const M = 40;   // 칸 그림자·왕관이 잘리지 않게 바깥 여유
+    anims.push(under.animate(frames.map(f => ({ clipPath: 'inset(-' + M + 'px -' + M + 'px -' + M + 'px ' + (f.edge >= W - .5 ? W + M : f.edge < 1 ? -M : f.edge).toFixed(1) + 'px)' })), opt));
+    if(sx) anims.push(ghost.animate([{ transform: 'translateX(' + sx + 'px)' }, { transform: 'none' }], { duration: 200, easing: GTL_EASE.out }));
+    let live = true;
+    const stop = g._turnStop = () => {
+      if(!live) return; live = false; g._turning = false; g._turnStop = null;
+      anims.forEach(a => a.cancel()); shades.forEach(e => e.remove()); at.forEach(o => { o.c.style.transformOrigin = ''; }); ghost.remove();
     };
-    requestAnimationFrame(step);
+    anims[0].onfinish = stop; setTimeout(stop, T + 200);
+    // 폰은 위쪽 오늘 카드 높이가 바뀌며 달력이 움직인다 — 지난 장도 새 달력 자리를 따라간다
+    const follow = () => {
+      if(!live) return; if(!ghost.isConnected) return stop();
+      const d = g.getBoundingClientRect().top - ghost.getBoundingClientRect().top;
+      if(Math.abs(d) > .3) ghost.style.top = parseFloat(ghost.style.top) + d + 'px';
+      requestAnimationFrame(follow);
+    };
+    follow();
   }
 
   /* ---------- 투표 물결: 누른 자리에서 물결 고리가 퍼지며 그 줄의 유리가 한 번 출렁인다 ----------
